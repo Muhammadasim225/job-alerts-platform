@@ -223,3 +223,36 @@ def test_one_click_email_unsubscribe(client, db):
     assert client.post("/v1/email/unsubscribe", params={"token": token + "x"}).status_code == 400
     login = sign({"uid": user.id}, "login", 3600)  # a token for something else
     assert client.post("/v1/email/unsubscribe", params={"token": login}).status_code == 400
+
+
+def test_saved_listings_idempotent_and_export(user_client, db):
+    wcla = db.query(Listing).filter_by(external_id="portal-101334").one()
+    uom = db.query(Listing).filter_by(external_id="portal-101364").one()
+
+    assert user_client.put("/v1/me/saved/99999999").status_code == 404
+
+    r1 = user_client.put(f"/v1/me/saved/{wcla.id}")
+    assert r1.status_code == 200 and r1.json()["remind"] is True
+    # Idempotent PUT updates remind flag without duplicating
+    r2 = user_client.put(f"/v1/me/saved/{wcla.id}", json={"remind": False})
+    assert r2.status_code == 200 and r2.json()["remind"] is False
+    assert user_client.put(f"/v1/me/saved/{uom.id}", json={"remind": True}).status_code == 200
+
+    saved = user_client.get("/v1/me/saved").json()["items"]
+    assert len(saved) == 2
+    assert {s["listing"]["id"]: s["remind"] for s in saved} == {wcla.id: False, uom.id: True}
+
+    db.add(Alert(user_id=user_client.me["id"], listing_id=wcla.id, alert_type="new", status="sent"))
+    db.flush()
+
+    exp = user_client.get("/v1/me/export")
+    assert exp.status_code == 200
+    data = exp.json()
+    assert data["user"]["email"] == "ali@example.com"
+    assert len(data["saved_listings"]) == 2
+    assert len(data["alerts"]) == 1
+    assert "token_hash" not in exp.text
+
+    assert user_client.delete(f"/v1/me/saved/{wcla.id}").status_code == 204
+    assert user_client.delete(f"/v1/me/saved/{wcla.id}").status_code == 204
+    assert len(user_client.get("/v1/me/saved").json()["items"]) == 1

@@ -107,4 +107,53 @@ class EmailPrefsOut(BaseModel):
     email_alerts: bool
 
 
+class SaveIn(BaseModel):
+    remind: bool = True
+
+
+class SavedStatusOut(BaseModel):
+    listing_id: int
+    remind: bool
+    created_at: datetime
+
+
+class SavedItemOut(BaseModel):
+    listing: ListingSummary
+    remind: bool
+    created_at: datetime
+
+
+class SavedListOut(BaseModel):
+    items: list[SavedItemOut]
+
+
+class ExportAlertOut(BaseModel):
+    id: int
+    listing_id: int
+    alert_type: str
+    deadline: str | None = None
+    status: str
+    created_at: datetime
+    read_at: datetime | None = None
+
+
+class ExportSavedOut(BaseModel):
+    listing_id: int
+    remind: bool
+    created_at: datetime
+
+
+class ExportPushOut(BaseModel):
+    user_agent: str | None = None
+    created_at: datetime
+
+
+class UserExportOut(BaseModel):
+    exported_at: datetime
+    user: MeOut
+    saved_listings: list[ExportSavedOut]
+    alerts: list[ExportAlertOut]
+    push_devices: list[ExportPushOut]
+
+
 SessionOut.model_rebuild()

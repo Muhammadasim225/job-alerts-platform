@@ -5,18 +5,31 @@ All endpoints need "Authorization: Bearer <token>" from /v1/auth/verify.
 
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, HTTPException, Query, Request, status
+from fastapi import APIRouter, Body, HTTPException, Query, Request, status
 from sqlalchemy import delete, func, select, update
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app import queries
 from app.auth import USER
 from app.deps import DB
-from app.schemas_account import Inbox, MarkRead, MatchOut, MeOut, MePatch, PushEndpoint, PushSubscriptionIn
+from app.schemas_account import (
+    Inbox,
+    MarkRead,
+    MatchOut,
+    MeOut,
+    MePatch,
+    PushEndpoint,
+    PushSubscriptionIn,
+    SavedListOut,
+    SavedStatusOut,
+    SaveIn,
+    UserExportOut,
+)
 from app.schemas_internal import PreferenceIn, PreferenceOut
 from shared import notifications
 from shared.matching import matches_for_user
-from shared.models import Alert, Preference, PushSubscription, User
+from shared.models import Alert, Listing, Preference, PushSubscription, SavedListing, User
 from shared.security import is_push_endpoint_allowed
 
 router = APIRouter(prefix="/v1/me", tags=["account"])
@@ -168,3 +181,77 @@ def add_push_subscription(body: PushSubscriptionIn, request: Request, db: Sessio
 def remove_push_subscription(body: PushEndpoint, db: Session = DB, user: User = USER):
     db.execute(delete(PushSubscription).where(PushSubscription.user_id == user.id, PushSubscription.endpoint == body.endpoint))
     db.commit()
+
+
+@router.get("/saved", response_model=SavedListOut)
+def list_saved(db: Session = DB, user: User = USER):
+    """Listings the user saved ("Reminder lagayein"), newest first."""
+    rows = db.scalars(
+        select(SavedListing).where(SavedListing.user_id == user.id).order_by(SavedListing.created_at.desc(), SavedListing.id.desc())
+    ).all()
+    summaries = queries.listing_summaries(db, [r.listing_id for r in rows])
+    return {
+        "items": [
+            {"listing": summaries[r.listing_id], "remind": r.remind, "created_at": r.created_at}
+            for r in rows
+            if r.listing_id in summaries
+        ]
+    }
+
+
+@router.put("/saved/{listing_id}", response_model=SavedStatusOut)
+def save_listing(
+    listing_id: int,
+    body: SaveIn = Body(default_factory=SaveIn),
+    db: Session = DB,
+    user: User = USER,
+):
+    """Idempotently save a listing and set whether to send a deadline reminder."""
+    if db.get(Listing, listing_id) is None:
+        raise HTTPException(404, "Listing not found")
+    stmt = (
+        insert(SavedListing)
+        .values(user_id=user.id, listing_id=listing_id, remind=body.remind)
+        .on_conflict_do_update(constraint="uq_saved_user_listing", set_={"remind": body.remind})
+        .returning(SavedListing.listing_id, SavedListing.remind, SavedListing.created_at)
+    )
+    row = db.execute(stmt).one()
+    db.commit()
+    return {"listing_id": row.listing_id, "remind": row.remind, "created_at": row.created_at}
+
+
+@router.delete("/saved/{listing_id}", status_code=status.HTTP_204_NO_CONTENT)
+def unsave_listing(listing_id: int, db: Session = DB, user: User = USER):
+    """Remove a saved listing (idempotent)."""
+    db.execute(delete(SavedListing).where(SavedListing.user_id == user.id, SavedListing.listing_id == listing_id))
+    db.commit()
+
+
+@router.get("/export", response_model=UserExportOut)
+def export_my_data(db: Session = DB, user: User = USER):
+    """Download all personal data held for this account."""
+    saved = db.scalars(
+        select(SavedListing).where(SavedListing.user_id == user.id).order_by(SavedListing.created_at.desc())
+    ).all()
+    alerts = db.scalars(select(Alert).where(Alert.user_id == user.id).order_by(Alert.id.desc())).all()
+    devices = db.scalars(
+        select(PushSubscription).where(PushSubscription.user_id == user.id).order_by(PushSubscription.created_at.desc())
+    ).all()
+    return {
+        "exported_at": datetime.now(UTC),
+        "user": me_out(db, user),
+        "saved_listings": [{"listing_id": s.listing_id, "remind": s.remind, "created_at": s.created_at} for s in saved],
+        "alerts": [
+            {
+                "id": a.id,
+                "listing_id": a.listing_id,
+                "alert_type": a.alert_type,
+                "deadline": a.deadline.isoformat() if a.deadline else None,
+                "status": a.status,
+                "created_at": a.created_at,
+                "read_at": a.read_at,
+            }
+            for a in alerts
+        ],
+        "push_devices": [{"user_agent": d.user_agent, "created_at": d.created_at} for d in devices],
+    }
