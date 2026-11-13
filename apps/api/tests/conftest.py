@@ -4,7 +4,6 @@ transaction that is rolled back. Skipped if Postgres is unreachable."""
 
 import json
 import os
-import re
 
 # Endpoint tests must not share a rate-limit budget on the real Redis; the limiter
 # has its own tests (test_ratelimit.py) with a fake Redis.
@@ -26,7 +25,7 @@ import app.auth as auth
 import app.deps as deps
 from app.config import Settings
 from app.main import app
-from shared.db import normalize_url
+from shared.db import test_database_url
 from shared.repository import upsert_listing
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -34,25 +33,9 @@ FIXTURES = ROOT / "packages" / "shared" / "tests" / "fixtures"
 API_KEY = "test-internal-key"
 
 
-def _url() -> str | None:
-    if os.getenv("TEST_DATABASE_URL"):
-        return normalize_url(os.environ["TEST_DATABASE_URL"])
-    env = ROOT / ".env"
-    url = (
-        os.getenv("DATABASE_URL")
-        or next((l.split("=", 1)[1].strip() for l in env.read_text().splitlines() if l.startswith("DATABASE_URL=")), None)
-        if env.exists()
-        else os.getenv("DATABASE_URL")
-    )
-    if not url:
-        return None
-    url = re.sub(r"@[^:/]+(:\d+)?/", r"@127.0.0.1\1/", normalize_url(url))
-    return re.sub(r"/(\w+)$", r"/\1_apitest", url)
-
-
 @pytest.fixture(scope="session")
 def db_url():
-    url = _url()
+    url = test_database_url(ROOT, "_apitest")
     if not url:
         pytest.skip("no DATABASE_URL")
     admin_url, name = url.rsplit("/", 1)

@@ -6,8 +6,10 @@ DATABASE_URL comes from the environment (repo-root .env), e.g.
 """
 
 import os
+import re
 from contextlib import contextmanager
 from functools import lru_cache
+from pathlib import Path
 
 from sqlalchemy import create_engine
 from sqlalchemy.engine import Engine
@@ -20,6 +22,26 @@ def normalize_url(url: str) -> str:
         if url.startswith(prefix):
             return "postgresql+psycopg://" + url[len(prefix) :]
     return url
+
+
+def test_database_url(root: Path, suffix: str = "_test") -> str | None:
+    """Host-reachable URL for throwaway test DBs, honouring POSTGRES_HOST_PORT."""
+    if os.getenv("TEST_DATABASE_URL"):
+        return normalize_url(os.environ["TEST_DATABASE_URL"])
+    env_file = root / ".env"
+    env_vars: dict[str, str] = {}
+    if env_file.exists():
+        for line in env_file.read_text(encoding="utf8").splitlines():
+            if line.strip() and not line.lstrip().startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                env_vars[k.strip()] = v.strip()
+    url = os.getenv("DATABASE_URL") or env_vars.get("DATABASE_URL")
+    if not url:
+        return None
+    port = os.getenv("POSTGRES_HOST_PORT") or env_vars.get("POSTGRES_HOST_PORT")
+    host_part = f"@127.0.0.1:{port}/" if port else r"@127.0.0.1\1/"
+    url = re.sub(r"@[^:/]+(:\d+)?/", host_part, normalize_url(url))
+    return re.sub(r"/(\w+)$", rf"/\1{suffix}", url)
 
 
 def database_url() -> str:
