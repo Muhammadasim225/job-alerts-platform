@@ -34,7 +34,7 @@ More inputs:
 - **Attachment roles** (`tasks.attachment_role`): `advert` is parsed for posts and facts, `syllabus` gives the test
   content, and `sample_paper` / `other` are downloaded but never mixed into the record.
 - **Closed listings** are scraped and processed too, once (dedup), for the archive.
-- **Optional VLM OCR** (`nts/vlm.py`, deAPI + Nanonets-OCR-s): set `DEAPI_API_KEY` in `.env` and image adverts and
+- **Optional VLM OCR** (`nts/vlm.py`, deAPI + Nanonets-OCR-s): set `DEAPI_API_KEYS` in `.env` and image adverts and
   scanned pages are read by a vision-language model instead of Tesseract. Its HTML/Markdown tables are parsed
   directly. Results are cached per image hash, so a file is never paid for twice, and calls are capped per day
   (`VLM_MAX_CALLS_PER_DAY`, default 200 strips). Without a key, or if a call fails, Tesseract is used.
@@ -126,7 +126,7 @@ idempotent, so a crash or redelivery never processes or alerts twice.
 Records with `needs_review: true` list their `review_reasons`, for example: posts guessed from advert text, OCR
 used, deadline mismatch, or an unreadable file. Use these for the 50-listing spot check before launch.
 
-Storing records in Postgres is Phase 3. The JSON shape above is the input for that schema.
+Records are also written directly to Postgres (`packages/shared/src/shared/repository.py`) during Celery tasks.
 
 ## Environment variables
 

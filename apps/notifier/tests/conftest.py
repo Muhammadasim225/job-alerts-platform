@@ -3,7 +3,6 @@ The service commits for real, so every table is emptied after each test. Skipped
 Postgres is unreachable."""
 
 import os
-import re
 from pathlib import Path
 
 os.environ.pop("SENTRY_DSN", None)
@@ -13,27 +12,14 @@ import pytest
 from sqlalchemy import create_engine, text
 
 import config
-from shared.db import normalize_url, session_scope
+from shared.db import session_scope, test_database_url
 
 ROOT = Path(__file__).resolve().parents[3]
 
 
-def _url() -> str | None:
-    if os.getenv("TEST_DATABASE_URL"):
-        return normalize_url(os.environ["TEST_DATABASE_URL"])
-    env = ROOT / ".env"
-    url = os.getenv("DATABASE_URL")
-    if not url and env.exists():
-        url = next((l.split("=", 1)[1].strip() for l in env.read_text().splitlines() if l.startswith("DATABASE_URL=")), None)
-    if not url:
-        return None
-    url = re.sub(r"@[^:/]+(:\d+)?/", r"@127.0.0.1\1/", normalize_url(url))
-    return re.sub(r"/(\w+)$", r"/\1_notifytest", url)
-
-
 @pytest.fixture(scope="session")
 def db_url():
-    url = _url()
+    url = test_database_url(ROOT, "_notifytest")
     if not url:
         pytest.skip("no DATABASE_URL")
     admin_url, name = url.rsplit("/", 1)

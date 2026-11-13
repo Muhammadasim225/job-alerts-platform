@@ -5,33 +5,20 @@ The URL is TEST_DATABASE_URL, or DATABASE_URL from the repo-root .env with the
 host switched to 127.0.0.1 (IPv4: "localhost" may try IPv6 first and stall) and the database name suffixed with _test.
 """
 
-import os
-import re
 from pathlib import Path
 
 import pytest
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 
-from shared.db import normalize_url
+from shared.db import test_database_url
 
-
-def _test_url() -> str | None:
-    if os.getenv("TEST_DATABASE_URL"):
-        return normalize_url(os.environ["TEST_DATABASE_URL"])
-    env = Path(__file__).resolve().parents[3] / ".env"
-    url = os.getenv("DATABASE_URL")
-    if not url and env.exists():
-        url = next((l.split("=", 1)[1].strip() for l in env.read_text().splitlines() if l.startswith("DATABASE_URL=")), None)
-    if not url:
-        return None
-    url = re.sub(r"@[^:/]+(:\d+)?/", r"@127.0.0.1\1/", normalize_url(url))
-    return re.sub(r"/(\w+)$", r"/\1_test", url)
+ROOT = Path(__file__).resolve().parents[3]
 
 
 @pytest.fixture(scope="session")
 def db_url():
-    url = _test_url()
+    url = test_database_url(ROOT, "_test")
     if not url:
         pytest.skip("no DATABASE_URL / TEST_DATABASE_URL")
     admin_url, name = url.rsplit("/", 1)
