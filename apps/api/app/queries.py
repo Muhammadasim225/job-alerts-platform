@@ -6,12 +6,14 @@ aggregate over that page's posts (no per-row queries).
 """
 
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import Select, and_, distinct, exists, func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
+from shared.matching import PKT
 from shared.models import Listing, Program, Vacancy
+from shared.slugs import listing_path_slug
 
 SORTS = {
     "closing_soon": (Listing.last_date.asc().nulls_last(), Listing.id.desc()),
@@ -35,6 +37,9 @@ class ListingFilters:
     closing_after: date | None = None
     closing_before: date | None = None
     include_expired: bool = False
+    indexable: bool | None = None
+    education_level: list[str] | None = None
+    gender: str | None = None
 
 
 def _like(term: str) -> str:
@@ -50,6 +55,15 @@ def _vacancy_conditions(f: ListingFilters) -> list:
     if f.bps_min is not None or f.bps_max is not None:
         lo, hi = f.bps_min or 1, f.bps_max or 22
         conds.append(and_(Vacancy.bps_min.is_not(None), Vacancy.bps_min <= hi, Vacancy.bps_max >= lo))
+    if f.education_level:
+        conds.append(Vacancy.education_levels.overlap(f.education_level))
+    if f.gender:
+        if f.gender == "female":
+            conds.append(Vacancy.gender.in_(["any", "female"]))
+        elif f.gender == "male":
+            conds.append(Vacancy.gender.in_(["any", "male"]))
+        else:
+            conds.append(Vacancy.gender == f.gender)
     return conds
 
 
@@ -66,6 +80,8 @@ def apply_listing_filters(stmt: Select, f: ListingFilters, today: date) -> Selec
         stmt = stmt.where(Listing.cities.any(f.city))
     if not f.include_expired:
         stmt = stmt.where(or_(Listing.last_date.is_(None), Listing.last_date >= today))
+    if f.indexable is not None:
+        stmt = stmt.where(Listing.needs_review.is_(not f.indexable))
     if f.closing_after:
         stmt = stmt.where(Listing.last_date >= f.closing_after)
     if f.closing_before:
@@ -123,17 +139,22 @@ def summarize(listing: Listing, agg: dict, today: date) -> dict:
             "source",
             "external_id",
             "url",
+            "apply_url",
             "status",
             "kind",
             "title",
             "organization",
             "last_date",
+            "last_date_at",
             "provinces",
             "cities",
             "first_seen_at",
         )
     }
+    data["slug"] = listing_path_slug(listing.slug, listing.id) if listing.slug else None
+    data["org"] = listing.org
     data["is_expired"] = bool(listing.last_date and listing.last_date < today)
+    data["indexable"] = not listing.needs_review
     data["days_left"] = (listing.last_date - today).days if listing.last_date and not data["is_expired"] else None
     data["registration_open"] = (listing.advert_facts or {}).get("registration_open")
     data.update(agg)
@@ -143,7 +164,9 @@ def summarize(listing: Listing, agg: dict, today: date) -> dict:
 def search_listings(session: Session, f: ListingFilters, sort: str, limit: int, offset: int, today: date):
     base = apply_listing_filters(select(Listing), f, today)
     total = session.scalar(select(func.count()).select_from(base.order_by(None).subquery()))
-    listings = session.scalars(base.order_by(*SORTS[sort]).limit(limit).offset(offset)).all()
+    listings = session.scalars(
+        base.options(selectinload(Listing.org)).order_by(*SORTS[sort]).limit(limit).offset(offset)
+    ).all()
     agg = _post_aggregates(session, [l.id for l in listings])
     return [summarize(l, agg[l.id], today) for l in listings], total
 
@@ -152,7 +175,9 @@ def search_vacancies(session: Session, f: ListingFilters, limit: int, offset: in
     """Posts (not listings) matching the filters, earliest deadline first."""
     stmt = select(Vacancy, Listing).join(Listing, Listing.id == Vacancy.listing_id)
     # Listing-level filters only; post-level ones (field, BPS, text) apply to each post itself
-    listing_only = ListingFilters(**{**f.__dict__, "field": None, "bps_min": None, "bps_max": None, "q": None})
+    listing_only = ListingFilters(
+        **{**f.__dict__, "field": None, "bps_min": None, "bps_max": None, "education_level": None, "gender": None, "q": None}
+    )
     stmt = apply_listing_filters(stmt, listing_only, today)
     for cond in _vacancy_conditions(f):
         stmt = stmt.where(cond)
@@ -161,7 +186,10 @@ def search_vacancies(session: Session, f: ListingFilters, limit: int, offset: in
         stmt = stmt.where(or_(Vacancy.post_name.ilike(pattern, escape="\\"), Listing.title.ilike(pattern, escape="\\")))
     total = session.scalar(select(func.count()).select_from(stmt.order_by(None).subquery()))
     rows = session.execute(
-        stmt.order_by(Listing.last_date.asc().nulls_last(), Listing.id, Vacancy.position).limit(limit).offset(offset)
+        stmt.options(selectinload(Listing.org))
+        .order_by(Listing.last_date.asc().nulls_last(), Listing.id, Vacancy.position)
+        .limit(limit)
+        .offset(offset)
     ).all()
     agg = _post_aggregates(session, list({l.id for _, l in rows}))
     return [(v, summarize(l, agg[l.id], today)) for v, l in rows], total
@@ -178,11 +206,16 @@ def stats(session: Session, today: date) -> dict:
     closing = session.scalar(
         select(func.count()).select_from(Listing).where(live, Listing.last_date <= today + timedelta(days=7))
     )
+    day_start = datetime.combine(today, time.min, tzinfo=PKT)
+    checked_today = session.scalar(
+        select(func.count()).select_from(Listing).where(Listing.scraped_at >= day_start)
+    ) or 0
     return {
         "open_listings": by_kind,
         "open_posts": posts,
         "open_seats": seats,
         "closing_in_7_days": closing,
+        "checked_today": checked_today,
         "last_scraped_at": session.scalar(select(func.max(Listing.scraped_at))),
     }
 
@@ -219,7 +252,11 @@ def facets(session: Session, today: date) -> dict:
 def listing_summaries(session: Session, listing_ids: list[int], today: date | None = None) -> dict[int, dict]:
     """id -> summary for any set of listings, in three queries whatever its size."""
     today = today or date.today()
-    listings = session.scalars(select(Listing).where(Listing.id.in_(listing_ids))).all() if listing_ids else []
+    listings = (
+        session.scalars(select(Listing).options(selectinload(Listing.org)).where(Listing.id.in_(listing_ids))).all()
+        if listing_ids
+        else []
+    )
     agg = _post_aggregates(session, [l.id for l in listings])
     return {l.id: summarize(l, agg[l.id], today) for l in listings}
 
