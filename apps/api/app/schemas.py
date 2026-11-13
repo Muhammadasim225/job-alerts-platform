@@ -28,6 +28,20 @@ class SyllabusItem(BaseModel):
     weight_percent: int | None = None
 
 
+class OrgOut(ORM):
+    slug: str
+    name: str
+    short_name: str | None = None
+    kind: str
+    official_url: str | None = None
+
+
+class DeadlineChangeOut(ORM):
+    old_date: date | None
+    new_date: date | None
+    detected_at: datetime
+
+
 class VacancyOut(ORM):
     id: int
     position: int
@@ -42,6 +56,8 @@ class VacancyOut(ORM):
     age_min: int | None
     age_max: int | None
     qualification: str | None
+    education_levels: list[str] = []
+    gender: str | None = None
     experience: str | None
     experience_years_min: int | None
     mode: str | None
@@ -75,14 +91,19 @@ class ListingSummary(ORM):
     id: int
     source: str
     external_id: str
+    slug: str | None = None
     url: str
+    apply_url: str | None = None
     status: str
     kind: str
     title: str
     organization: str | None
+    org: OrgOut | None = None
     last_date: date | None
+    last_date_at: datetime | None = None
     days_left: int | None = None
     is_expired: bool
+    indexable: bool = True
     provinces: list[str]
     cities: list[str]
     posts_count: int = 0  # vacancies (jobs) or programmes (admissions/tests)
@@ -103,6 +124,7 @@ class ListingDetail(ListingSummary):
     vacancies: list[VacancyOut]
     programs: list[ProgramOut]
     attachments: list[AttachmentOut]
+    deadline_changes: list[DeadlineChangeOut] = []
     verified: bool
     updated_at: datetime
 
@@ -118,6 +140,7 @@ class Stats(BaseModel):
     open_posts: int
     open_seats: int
     closing_in_7_days: int
+    checked_today: int = 0
     last_scraped_at: datetime | None
 
 
@@ -132,3 +155,63 @@ class Filters(BaseModel):
     cities: list[FacetValue]
     fields: list[FacetValue]
     program_levels: list[FacetValue]
+
+
+class HubNearby(BaseModel):
+    slug: str
+    kind: str
+    label: str
+    open_count: int
+
+
+class HubSummary(BaseModel):
+    slug: str
+    kind: str
+    label: str
+    province: str | None = None
+    nearby: list[str] = []
+    open_count: int
+    female_count: int = 0
+    indexable: bool
+    last_scraped_at: datetime | None = None
+
+
+class HubDetail(BaseModel):
+    hub: HubSummary
+    nearby: list[HubNearby]
+    last_closed: ListingSummary | None = None
+    listings: Page[ListingSummary]
+
+
+class OrgDetail(BaseModel):
+    org: OrgOut
+    open_count: int
+    closed_count: int
+    indexable: bool
+    listings: Page[ListingSummary]
+
+
+class MatchCountOut(BaseModel):
+    count: int
+
+
+class SitemapEntry(BaseModel):
+    slug: str
+    kind: str | None = None
+    updated_at: datetime | None = None
+
+
+class SitemapOut(BaseModel):
+    items: list[SitemapEntry]
+
+
+class ReportIn(BaseModel):
+    listing_id: int = Field(ge=1)
+    reason: str = Field(min_length=2, max_length=40)
+    details: str | None = Field(default=None, max_length=1000)
+    email: str | None = Field(default=None, max_length=254)
+
+
+class ReportOut(BaseModel):
+    id: int
+    status: str
