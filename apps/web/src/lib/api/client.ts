@@ -1,4 +1,12 @@
-import type { HubSummary, ListingSummary, Page, SitemapOut, Stats } from "./types";
+import type {
+  HubDetail,
+  HubSummary,
+  ListingDetail,
+  ListingSummary,
+  Page,
+  SitemapOut,
+  Stats,
+} from "./types";
 
 const API_BASE =
   process.env.API_INTERNAL_URL ||
@@ -63,4 +71,23 @@ export async function getListings(params: {
 
 export async function getSitemap(type: "listings" | "hubs" | "orgs"): Promise<SitemapOut> {
   return fetchJson<SitemapOut>(`/v1/sitemap/${type}`, { items: [] }, { revalidate: 3600 });
+}
+
+export async function getListingBySlug(slug: string): Promise<ListingDetail | null> {
+  return fetchJson<ListingDetail | null>(
+    `/v1/listings/by-slug/${encodeURIComponent(slug)}`,
+    null,
+    { tags: ["listings"] }
+  );
+}
+
+export async function getHubDetail(
+  kind: "province" | "region" | "city" | "field",
+  slug: string
+): Promise<HubDetail | null> {
+  return fetchJson<HubDetail | null>(
+    `/v1/hubs/${kind}/${encodeURIComponent(slug)}`,
+    null,
+    { tags: ["listings", `hub:${slug}`] }
+  );
 }
