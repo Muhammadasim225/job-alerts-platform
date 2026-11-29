@@ -71,3 +71,80 @@ export interface SitemapEntry {
 export interface SitemapOut {
   items: SitemapEntry[];
 }
+
+export interface SyllabusItem {
+  subject: string;
+  weight_percent: number | null;
+}
+
+export interface VacancyOut {
+  id: number;
+  position: number;
+  post_name: string;
+  bps: number[];
+  bps_min: number | null;
+  bps_max: number | null;
+  field: string | null;
+  total_posts: number | null;
+  total_posts_shared: boolean;
+  fee_pkr: number | null;
+  age_min: number | null;
+  age_max: number | null;
+  qualification: string | null;
+  education_levels: string[];
+  gender: string | null;
+  experience: string | null;
+  experience_years_min: number | null;
+  mode: string | null;
+  test_syllabus: SyllabusItem[];
+}
+
+export interface ProgramOut {
+  id: number;
+  position: number;
+  name: string;
+  level: string | null;
+  subjects: string[];
+  duration: string | null;
+  eligibility: string[];
+  age_min: number | null;
+  age_max: number | null;
+  fee_pkr: number | null;
+  mode: string | null;
+  via_nts: boolean;
+  test_syllabus: SyllabusItem[];
+}
+
+export interface AttachmentOut {
+  name: string | null;
+  url: string;
+  role: string | null;
+  content_type: string | null;
+}
+
+export interface DeadlineChangeOut {
+  old_date: string | null;
+  new_date: string | null;
+  detected_at: string;
+}
+
+export interface ListingDetail extends ListingSummary {
+  department: string | null;
+  project_code: string | null;
+  announce_date: string | null;
+  test_date: string | null;
+  advert_facts: Record<string, unknown>;
+  vacancies: VacancyOut[];
+  programs: ProgramOut[];
+  attachments: AttachmentOut[];
+  deadline_changes: DeadlineChangeOut[];
+  verified: boolean;
+  updated_at: string;
+}
+
+export interface HubDetail {
+  hub: HubSummary;
+  nearby: { slug: string; kind: string; label: string; open_count: number }[];
+  last_closed: ListingSummary | null;
+  listings: Page<ListingSummary>;
+}
