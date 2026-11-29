@@ -86,13 +86,13 @@ export function Footer() {
             </Link>
             <Link
               className="text-[14px] text-surface-container-low hover:text-white py-1"
-              href="/jobs?kind=admission"
+              href="/admissions?track=bsn"
             >
               Nursing / BSN
             </Link>
             <Link
               className="text-[12px] font-semibold text-on-primary-container hover:underline pt-1 flex items-center gap-1"
-              href="/jobs?kind=admission"
+              href="/admissions"
             >
               <span>Sab admissions</span>
               <ArrowRight className="w-3.5 h-3.5" />

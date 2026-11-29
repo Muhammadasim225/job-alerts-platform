@@ -60,6 +60,7 @@ export async function getListings(params: {
   offset?: number;
   kind?: string;
   source?: string;
+  program_level?: string;
   q?: string;
   education_level?: string;
   gender?: string;
@@ -72,6 +73,7 @@ export async function getListings(params: {
   if (params.offset) qs.set("offset", String(params.offset));
   if (params.kind) qs.set("kind", params.kind);
   if (params.source) qs.set("source", params.source);
+  if (params.program_level) qs.set("program_level", params.program_level);
   if (params.q) qs.set("q", params.q);
   if (params.education_level) qs.set("education_level", params.education_level);
   if (params.gender) qs.set("gender", params.gender);

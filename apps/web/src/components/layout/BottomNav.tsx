@@ -14,7 +14,12 @@ const TABS = [
     match: (p: string) =>
       p.startsWith("/commissions") || p === "/nts" || p === "/ppsc" || p === "/fpsc",
   },
-  { href: "/jobs?kind=admission", label: "Admissions", icon: GraduationCap, match: () => false },
+  {
+    href: "/admissions",
+    label: "Admissions",
+    icon: GraduationCap,
+    match: (p: string) => p.startsWith("/admissions"),
+  },
   { href: "/alerts", label: "Alerts", icon: Bell, match: (p: string) => p.startsWith("/alerts") },
 ];
 
