@@ -7,7 +7,13 @@ import { Bell, Briefcase, Building2, CheckCircle2, GraduationCap } from "lucide-
 const TABS = [
   { href: "/", label: "Jobs", icon: Briefcase, match: (p: string) => p === "/" || p.startsWith("/jobs") },
   { href: "/#browse-section", label: "Shehar", icon: Building2, match: () => false },
-  { href: "/#commissions", label: "Commissions", icon: CheckCircle2, match: () => false },
+  {
+    href: "/commissions",
+    label: "Commissions",
+    icon: CheckCircle2,
+    match: (p: string) =>
+      p.startsWith("/commissions") || p === "/nts" || p === "/ppsc" || p === "/fpsc",
+  },
   { href: "/jobs?kind=admission", label: "Admissions", icon: GraduationCap, match: () => false },
   { href: "/alerts", label: "Alerts", icon: Bell, match: (p: string) => p.startsWith("/alerts") },
 ];
