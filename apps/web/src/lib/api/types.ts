@@ -148,3 +148,11 @@ export interface HubDetail {
   last_closed: ListingSummary | null;
   listings: Page<ListingSummary>;
 }
+
+export interface OrgDetail {
+  org: OrgSummary;
+  open_count: number;
+  closed_count: number;
+  indexable: boolean;
+  listings: Page<ListingSummary>;
+}

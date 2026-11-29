@@ -3,6 +3,7 @@ import type {
   HubSummary,
   ListingDetail,
   ListingSummary,
+  OrgDetail,
   Page,
   SitemapOut,
   Stats,
@@ -58,6 +59,7 @@ export async function getListings(params: {
   limit?: number;
   offset?: number;
   kind?: string;
+  source?: string;
   q?: string;
   education_level?: string;
   gender?: string;
@@ -69,6 +71,7 @@ export async function getListings(params: {
   if (params.limit) qs.set("limit", String(params.limit));
   if (params.offset) qs.set("offset", String(params.offset));
   if (params.kind) qs.set("kind", params.kind);
+  if (params.source) qs.set("source", params.source);
   if (params.q) qs.set("q", params.q);
   if (params.education_level) qs.set("education_level", params.education_level);
   if (params.gender) qs.set("gender", params.gender);
@@ -90,6 +93,21 @@ export async function getListingBySlug(slug: string): Promise<ListingDetail | nu
     `/v1/listings/by-slug/${encodeURIComponent(slug)}`,
     null,
     { tags: ["listings"] }
+  );
+}
+
+export async function getOrgDetail(
+  slug: string,
+  params: { status?: "open" | "closed" | "any"; limit?: number } = {}
+): Promise<OrgDetail | null> {
+  const qs = new URLSearchParams();
+  if (params.status) qs.set("status", params.status);
+  if (params.limit) qs.set("limit", String(params.limit));
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
+  return fetchJson<OrgDetail | null>(
+    `/v1/orgs/${encodeURIComponent(slug)}${suffix}`,
+    null,
+    { tags: ["listings", `org:${slug}`] }
   );
 }
 

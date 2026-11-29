@@ -8,7 +8,7 @@ import { useUIStore } from "@/lib/store/ui";
 const NAV_LINKS = [
   { href: "/jobs", label: "Jobs" },
   { href: "/#browse-section", label: "Shehar" },
-  { href: "/#commissions", label: "Commissions" },
+  { href: "/commissions", label: "Commissions" },
   { href: "/jobs?kind=admission", label: "Admissions" },
 ];
 
