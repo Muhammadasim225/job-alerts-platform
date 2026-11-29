@@ -1,9 +1,12 @@
-# Local stack. Start / update everything (recreates containers whose image changed):
-#   docker compose up -d --build
-# Use "up", not "start": "start" reuses old containers with their old images.
-# Ops dashboard (Flower) only when needed:  docker compose --profile ops up -d flower
+# Local stack — light by default (postgres + redis + migrate + api ≈ 300 MB RAM).
+# Heavy/optional services use profiles so nothing eats RAM unless requested:
+#   docker compose up -d                          # db, redis, migrate, api only
+#   docker compose up -d postgres redis           # db + redis only (for local uvicorn/pytest)
+#   docker compose --profile workers up -d        # + scraper-worker, beat, notifier, mailpit
+#   docker compose --profile web up -d            # + Next.js web container
+#   docker compose --profile ops up -d flower     # + Flower Celery UI
+#   docker compose stop                           # stop all when done
 
-# Every container: rotated logs (max 3 x 10 MB), so logs never fill the disk
 x-logging: &logging
   driver: json-file
   options:
@@ -16,10 +19,11 @@ services:
       context: .
       dockerfile: apps/api/Dockerfile
     image: lastbell-api:latest
-    restart: unless-stopped
+    restart: "no"
+    mem_limit: 256m
     logging: *logging
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     env_file:
       - .env
     depends_on:
@@ -38,13 +42,13 @@ services:
 
   postgres:
     image: postgres:16-alpine
-    restart: unless-stopped
+    restart: "no"
+    mem_limit: 256m
     logging: *logging
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
-    # Localhost only: reachable from this machine (tests, DB tools), not from the network
     ports:
       - "127.0.0.1:${POSTGRES_HOST_PORT:-5432}:5432"
     volumes:
@@ -57,11 +61,10 @@ services:
 
   redis:
     image: redis:7-alpine
-    restart: unless-stopped
+    restart: "no"
+    mem_limit: 96m
     logging: *logging
-    # AOF persistence: dedup state must survive restarts, or every listing looks new again
-    command: redis-server --appendonly yes
-    # Localhost only: Redis has no password, it must never be reachable from the network
+    command: redis-server --appendonly yes --maxmemory 64mb --maxmemory-policy noeviction
     ports:
       - "127.0.0.1:${REDIS_HOST_PORT:-6379}:6379"
     volumes:
@@ -72,10 +75,10 @@ services:
       timeout: 3s
       retries: 10
 
-  # One-off: bring the Postgres schema up to date (packages/shared migrations)
   migrate:
     image: lastbell-scrapers:latest
     command: python -m shared.migrate
+    mem_limit: 256m
     logging: *logging
     env_file:
       - .env
@@ -89,14 +92,13 @@ services:
       context: .
       dockerfile: apps/scrapers/Dockerfile
     image: lastbell-scrapers:latest
-    restart: unless-stopped
+    profiles: ["workers"]
+    restart: "no"
+    mem_limit: 768m
     logging: *logging
-    # scrape (1 at a time via lock) + process (parallel OCR) + default (reminders, housekeeping).
-    # Autoscale: 1 process while idle (most of the day), up to WORKER_CONCURRENCY during
-    # the daily run, so the worker does not hold 4 idle OCR processes in memory.
     command: >
       sh -c "celery -A celery_app worker -Q scrape,process,default
-      --autoscale=$${WORKER_CONCURRENCY:-4},1 --hostname=worker@%h --loglevel=INFO"
+      --autoscale=$${WORKER_CONCURRENCY:-2},1 --hostname=worker@%h --loglevel=INFO"
     env_file:
       - .env
     volumes:
@@ -106,7 +108,6 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
-    # Let a running OCR task finish on shutdown (unfinished ones are redelivered anyway)
     stop_grace_period: 60s
     healthcheck:
       test: ["CMD-SHELL", "celery -A celery_app inspect ping -d worker@$$HOSTNAME --timeout 10 | grep -q pong"]
@@ -116,9 +117,10 @@ services:
       retries: 3
 
   scraper-beat:
-    # Same image as scraper-worker (built once by that service)
     image: lastbell-scrapers:latest
-    restart: unless-stopped
+    profiles: ["workers"]
+    restart: "no"
+    mem_limit: 128m
     logging: *logging
     command: celery -A celery_app beat --loglevel=INFO --schedule=/app/data/celerybeat-schedule
     env_file:
@@ -131,14 +133,14 @@ services:
       scraper-worker:
         condition: service_started
 
-  # Sends alert emails (digests) and Web Push, and sign-in codes. Queue "notify";
-  # scale with: docker compose up -d --scale notifier=3
   notifier:
     build:
       context: .
       dockerfile: apps/notifier/Dockerfile
     image: lastbell-notifier:latest
-    restart: unless-stopped
+    profiles: ["workers"]
+    restart: "no"
+    mem_limit: 192m
     logging: *logging
     env_file:
       - .env
@@ -154,21 +156,39 @@ services:
       start_period: 30s
       retries: 3
 
-  # Local only: catches every email the notifier sends (nothing leaves the machine).
-  # Inbox UI: http://localhost:8025. In production, point SMTP_* at a real provider.
   mailpit:
     image: axllent/mailpit:latest
-    restart: unless-stopped
+    profiles: ["workers"]
+    restart: "no"
+    mem_limit: 64m
     logging: *logging
     ports:
       - "127.0.0.1:8025:8025"
 
-  # Celery dashboard: queues, workers, task history, failures. Only started on demand
-  # (profile "ops"). Bound to localhost and password-protected (FLOWER_BASIC_AUTH).
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    image: lastbell-web:latest
+    profiles: ["web"]
+    restart: "no"
+    mem_limit: 384m
+    logging: *logging
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      NEXT_PUBLIC_API_URL: http://127.0.0.1:8000
+      WEB_REVALIDATE_SECRET: ${WEB_REVALIDATE_SECRET:-}
+    ports:
+      - "127.0.0.1:3100:3100"
+    depends_on:
+      api:
+        condition: service_healthy
+
   flower:
     image: mher/flower:2.0
     profiles: ["ops"]
-    restart: unless-stopped
+    restart: "no"
+    mem_limit: 128m
     logging: *logging
     environment:
       CELERY_BROKER_URL: redis://redis:6379/0

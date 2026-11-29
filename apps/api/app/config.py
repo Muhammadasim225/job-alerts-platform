@@ -1,7 +1,36 @@
-"""API settings from the environment (repo-root .env via docker compose)."""
+"""API settings from the environment (repo-root .env via docker compose or local host)."""
 
 import os
+import re
 from dataclasses import dataclass, field
+from pathlib import Path
+
+
+def _load_host_env() -> None:
+    """When running uvicorn directly on the host (outside Docker), load repo-root .env
+    and map Docker service hostnames (postgres, redis) to loopback host ports."""
+    if os.getenv("DATABASE_URL"):
+        return
+    env_file = Path(__file__).resolve().parents[3] / ".env"
+    if not env_file.exists():
+        return
+    parsed: dict[str, str] = {}
+    for line in env_file.read_text(encoding="utf8").splitlines():
+        s = line.strip()
+        if s and not s.startswith("#") and "=" in s:
+            k, v = s.split("=", 1)
+            parsed[k.strip()] = v.strip()
+    pg_port = parsed.get("POSTGRES_HOST_PORT", "5432")
+    redis_port = parsed.get("REDIS_HOST_PORT", "6379")
+    if "DATABASE_URL" in parsed:
+        parsed["DATABASE_URL"] = re.sub(r"@postgres(:\d+)?/", f"@127.0.0.1:{pg_port}/", parsed["DATABASE_URL"])
+    if "REDIS_URL" in parsed:
+        parsed["REDIS_URL"] = re.sub(r"://redis(:\d+)?/", f"://127.0.0.1:{redis_port}/", parsed["REDIS_URL"])
+    for k, v in parsed.items():
+        os.environ.setdefault(k, v)
+
+
+_load_host_env()
 
 
 def _csv(value: str | None) -> list[str]:
