@@ -27,7 +27,7 @@ import { getHubDetail, getListingBySlug } from "@/lib/api/client";
 import type { ListingDetail } from "@/lib/api/types";
 import { formatBpsRange, formatFullDate, formatShortDate } from "@/lib/domain/dates";
 import { LastBellLogo } from "@/components/layout/LastBellLogo";
-import { ListingCard } from "@/components/listing/ListingCard";
+import { HubView } from "@/components/hub/HubView";
 import { EligibilityChecker } from "@/components/listing/EligibilityChecker";
 import { ReminderButton } from "@/components/listing/ReminderButton";
 import { ReportErrorButton } from "@/components/listing/ReportErrorModal";
@@ -40,9 +40,18 @@ function isListingSlug(slug: string): boolean {
   return LISTING_SLUG_RE.test(slug);
 }
 
-async function resolveHub(slug: string) {
+async function resolveHub(
+  slug: string,
+  params: {
+    education_level?: string;
+    gender?: string;
+    bps_min?: number;
+    bps_max?: number;
+    sort?: "closing_soon" | "newest" | "closing_last";
+  } = {}
+) {
   for (const kind of ["city", "province", "region", "field"] as const) {
-    const hub = await getHubDetail(kind, slug);
+    const hub = await getHubDetail(kind, slug, params);
     if (hub) return hub;
   }
   return null;
@@ -91,54 +100,41 @@ function collectSyllabus(listing: ListingDetail) {
 
 export default async function JobsSlugPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { slug } = await params;
 
   if (!isListingSlug(slug)) {
-    const hubData = await resolveHub(slug);
+    const sp = await searchParams;
+    const str = (k: string) => (typeof sp[k] === "string" ? sp[k] : undefined);
+    const num = (k: string) => {
+      const v = str(k);
+      if (!v) return undefined;
+      const n = Number.parseInt(v, 10);
+      return Number.isFinite(n) ? n : undefined;
+    };
+    const sortParam = str("sort");
+    const sort =
+      sortParam === "newest" || sortParam === "closing_last" ? sortParam : "closing_soon";
+
+    const hubData = await resolveHub(slug, {
+      education_level: str("education_level"),
+      gender: str("gender"),
+      bps_min: num("bps_min"),
+      bps_max: num("bps_max"),
+      sort,
+    });
     if (!hubData) notFound();
-    return (
-      <div className="w-full max-w-5xl mx-auto px-4 md:px-8 py-6 flex flex-col gap-5">
-        <nav aria-label="Breadcrumbs" className="flex items-center gap-1.5 text-[12px] font-semibold text-on-surface-variant">
-          <Link className="hover:text-primary flex items-center gap-1" href="/">
-            <Home className="w-3.5 h-3.5" />
-            <span>Home</span>
-          </Link>
-          <span>›</span>
-          <span className="text-primary">{hubData.hub.label}</span>
-        </nav>
 
-        <div className="flex flex-col gap-1">
-          <h1 className="text-[24px] md:text-[30px] font-bold text-on-surface">
-            Latest Govt Jobs in {hubData.hub.label} ({hubData.hub.open_count} Open)
-          </h1>
-          <p className="text-[14px] text-on-surface-variant">
-            {hubData.hub.label} ki verified government vacancies aur official apply links.
-          </p>
-        </div>
+    const femaleHub =
+      hubData.hub.female_count > 0
+        ? await getHubDetail(hubData.hub.kind, hubData.hub.slug, { gender: "female", limit: 4 })
+        : null;
 
-        {hubData.listings.items.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {hubData.listings.items.map((item) => (
-              <ListingCard key={item.id} item={item} />
-            ))}
-          </div>
-        ) : (
-          <div className="p-4 bg-surface-container-lowest rounded-xl text-[14px] text-on-surface-variant">
-            Is waqt {hubData.hub.label} mein koi open job nahi hai.
-            {hubData.last_closed && (
-              <span>
-                {" "}
-                Pichli job: <strong>{hubData.last_closed.title}</strong> (band hui{" "}
-                {formatShortDate(hubData.last_closed.last_date)}).
-              </span>
-            )}
-          </div>
-        )}
-      </div>
-    );
+    return <HubView data={hubData} femaleListings={femaleHub?.listings.items ?? []} />;
   }
 
   const listing = await getListingBySlug(slug);

@@ -56,15 +56,27 @@ export async function getHubs(): Promise<HubSummary[]> {
 export async function getListings(params: {
   sort?: "closing_soon" | "newest" | "closing_last";
   limit?: number;
+  offset?: number;
   kind?: string;
+  q?: string;
+  education_level?: string;
+  gender?: string;
+  bps_min?: number;
+  bps_max?: number;
 }): Promise<Page<ListingSummary>> {
   const qs = new URLSearchParams();
   if (params.sort) qs.set("sort", params.sort);
   if (params.limit) qs.set("limit", String(params.limit));
+  if (params.offset) qs.set("offset", String(params.offset));
   if (params.kind) qs.set("kind", params.kind);
+  if (params.q) qs.set("q", params.q);
+  if (params.education_level) qs.set("education_level", params.education_level);
+  if (params.gender) qs.set("gender", params.gender);
+  if (params.bps_min !== undefined) qs.set("bps_min", String(params.bps_min));
+  if (params.bps_max !== undefined) qs.set("bps_max", String(params.bps_max));
   return fetchJson<Page<ListingSummary>>(
     `/v1/listings?${qs.toString()}`,
-    { items: [], total: 0, limit: params.limit ?? 20, offset: 0 },
+    { items: [], total: 0, limit: params.limit ?? 20, offset: params.offset ?? 0 },
     { tags: ["home", "listings"] }
   );
 }
@@ -83,10 +95,28 @@ export async function getListingBySlug(slug: string): Promise<ListingDetail | nu
 
 export async function getHubDetail(
   kind: "province" | "region" | "city" | "field",
-  slug: string
+  slug: string,
+  params: {
+    education_level?: string;
+    gender?: string;
+    bps_min?: number;
+    bps_max?: number;
+    sort?: "closing_soon" | "newest" | "closing_last";
+    limit?: number;
+    offset?: number;
+  } = {}
 ): Promise<HubDetail | null> {
+  const qs = new URLSearchParams();
+  if (params.education_level) qs.set("education_level", params.education_level);
+  if (params.gender) qs.set("gender", params.gender);
+  if (params.bps_min !== undefined) qs.set("bps_min", String(params.bps_min));
+  if (params.bps_max !== undefined) qs.set("bps_max", String(params.bps_max));
+  if (params.sort) qs.set("sort", params.sort);
+  if (params.limit) qs.set("limit", String(params.limit));
+  if (params.offset) qs.set("offset", String(params.offset));
+  const suffix = qs.toString() ? `?${qs.toString()}` : "";
   return fetchJson<HubDetail | null>(
-    `/v1/hubs/${kind}/${encodeURIComponent(slug)}`,
+    `/v1/hubs/${kind}/${encodeURIComponent(slug)}${suffix}`,
     null,
     { tags: ["listings", `hub:${slug}`] }
   );
