@@ -1,15 +1,22 @@
 import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import Link from "next/link";
-import { Bell, BellRing, Bookmark, CheckCircle2, Plus } from "lucide-react";
+import {
+  BellRing,
+  CheckCircle2,
+  Home,
+  Mail,
+  Plus,
+  ShieldCheck,
+  SlidersHorizontal,
+} from "lucide-react";
 import { SESSION_COOKIE } from "@/app/api/auth/verify/route";
 import type { ListingSummary } from "@/lib/api/types";
-import { formatShortDate, listingHref } from "@/lib/domain/dates";
-import { ListingCard } from "@/components/listing/ListingCard";
+import { AlertInboxFeed } from "@/components/alerts/AlertInboxFeed";
 import { LogoutButton } from "@/components/alerts/LogoutButton";
 
 export const metadata: Metadata = {
-  title: "My Alerts & Saved Jobs",
+  title: "Aap ke Alerts & Saved Jobs",
   robots: { index: false, follow: false },
 };
 
@@ -45,7 +52,7 @@ export default async function AlertsInboxPage() {
 
   if (!me || !token) {
     return (
-      <div className="w-full max-w-md mx-auto px-4 py-12 flex flex-col items-center text-center gap-4">
+      <div className="w-full max-w-md mx-auto px-4 py-14 flex flex-col items-center text-center gap-4">
         <div className="w-14 h-14 rounded-full bg-tertiary-fixed flex items-center justify-center">
           <BellRing className="w-7 h-7 text-tertiary" />
         </div>
@@ -57,7 +64,7 @@ export default async function AlertsInboxPage() {
         </p>
         <Link
           href="/alerts/new"
-          className="h-12 px-6 bg-primary hover:bg-primary-container text-on-primary text-[14px] font-semibold rounded-lg inline-flex items-center justify-center gap-2 shadow-md"
+          className="h-12 px-6 bg-primary-container hover:bg-primary text-on-primary text-[14px] font-semibold rounded-lg inline-flex items-center justify-center gap-2 shadow-md transition-colors"
         >
           <Plus className="w-5 h-5" />
           <span>Free Alert Setup / Sign In</span>
@@ -91,104 +98,169 @@ export default async function AlertsInboxPage() {
   ]);
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 md:px-8 py-6 flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-[22px] md:text-[28px] font-bold text-on-surface">My Alerts</h1>
-          <p className="text-[13px] text-on-surface-variant">
-            Signed in as <strong className="text-on-surface">{me.email}</strong>
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Link
-            href="/alerts/new"
-            className="h-9 px-3 rounded-lg bg-primary text-on-primary text-[12px] font-semibold inline-flex items-center gap-1"
+    <div className="w-full flex flex-col">
+      {/* Top Utility Context Bar */}
+      <div className="w-full bg-surface-container-lowest border-b border-outline-variant/25">
+        <div className="max-w-[1140px] mx-auto px-4 md:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px]">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-1.5 font-semibold text-on-surface-variant"
           >
-            <Bell className="w-3.5 h-3.5" />
-            <span>Edit Preferences</span>
-          </Link>
-          <LogoutButton />
+            <Link href="/" className="hover:text-primary flex items-center gap-1">
+              <Home className="w-3.5 h-3.5" />
+              <span>Home</span>
+            </Link>
+            <span className="text-outline-variant">/</span>
+            <span>Candidate Account</span>
+            <span className="text-outline-variant">/</span>
+            <span className="text-primary font-bold">Aap ke Alerts</span>
+          </nav>
+
+          <div className="flex items-center gap-1.5 bg-surface-container px-2.5 py-1 rounded-full text-on-surface">
+            <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
+            <span className="text-[11px] font-medium">Direct Civic Gateway: Live Feed Synced</span>
+          </div>
         </div>
       </div>
 
-      {/* Inbox Alerts */}
-      <section className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-[18px] font-semibold text-on-surface flex items-center gap-1.5">
-            <BellRing className="w-5 h-5 text-primary" />
-            <span>Alert Inbox ({inbox.unread} unread)</span>
-          </h2>
-        </div>
-
-        {inbox.items.length > 0 ? (
-          <div className="flex flex-col gap-2">
-            {inbox.items.map((a) => (
-              <Link
-                key={a.id}
-                href={listingHref(a.listing)}
-                className={`p-3.5 rounded-xl shadow-sm flex items-center justify-between gap-3 ${
-                  a.read ? "bg-surface-container-lowest" : "bg-surface-container-low"
-                }`}
-              >
-                <div className="min-w-0">
-                  <span className="text-[11px] font-semibold uppercase text-primary">
-                    {a.alert_type.replace("_", " ")}
-                  </span>
-                  <h3 className="text-[15px] font-semibold text-on-surface truncate">
-                    {a.listing.title}
-                  </h3>
-                  {a.matched_posts.length > 0 && (
-                    <p className="text-[12px] text-on-surface-variant truncate">
-                      {a.matched_posts.join(", ")}
-                    </p>
-                  )}
-                </div>
-                <span className="font-mono text-[12px] text-on-surface-variant flex-shrink-0">
-                  {formatShortDate(a.listing.last_date) ?? "Open"}
+      {/* Primary Page Header */}
+      <header className="w-full bg-surface-container-lowest border-b border-outline-variant/20 shadow-sm">
+        <div className="max-w-[1140px] mx-auto px-4 md:px-8 py-5 md:py-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <div className="flex items-center gap-3">
+              <h1 className="text-[24px] md:text-[30px] font-bold text-on-surface tracking-tight">
+                Aap ke Alerts
+              </h1>
+              {inbox.unread > 0 && (
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-tertiary-fixed text-on-tertiary-fixed text-[12px] font-bold">
+                  <BellRing className="w-3.5 h-3.5 text-tertiary" />
+                  <span>{inbox.unread} Naye</span>
                 </span>
-              </Link>
-            ))}
+              )}
+            </div>
+            <p className="text-[13px] md:text-[14px] text-on-surface-variant mt-1">
+              Account: <strong className="text-on-surface">{me.email}</strong> — matching notifications aur 48-ghante ke deadline reminders.
+            </p>
           </div>
-        ) : (
-          <div className="p-4 bg-surface-container-lowest rounded-xl text-[14px] text-on-surface-variant">
-            Abhi aap ke inbox mein koi alert nahi hai. Nayi matching job aate hi yahan aur email par notification aayegi.
-          </div>
-        )}
-      </section>
 
-      {/* Saved Listings */}
-      {saved.items.length > 0 && (
-        <section className="flex flex-col gap-3">
-          <h2 className="text-[18px] font-semibold text-on-surface flex items-center gap-1.5">
-            <Bookmark className="w-5 h-5 text-secondary" />
-            <span>Saved Listings ({saved.items.length})</span>
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {saved.items.map((s) => (
-              <ListingCard key={s.listing.id} item={s.listing} />
-            ))}
+          <div className="flex items-center flex-wrap gap-2 shrink-0">
+            <Link
+              href="/alerts/new"
+              className="inline-flex items-center justify-center gap-1.5 px-3.5 h-10 rounded-lg bg-surface-container-low hover:bg-surface-container text-primary text-[13px] font-semibold transition-colors"
+            >
+              <SlidersHorizontal className="w-4 h-4" />
+              <span>Alert badlein</span>
+            </Link>
+            <LogoutButton />
           </div>
+        </div>
+      </header>
+
+      {/* Main 12-Column Desktop Dashboard Grid */}
+      <div className="max-w-[1140px] w-full mx-auto px-4 md:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left Feed (8 cols) */}
+        <section className="lg:col-span-8 min-w-0">
+          <AlertInboxFeed
+            inbox={inbox.items}
+            unread={inbox.unread}
+            saved={saved.items}
+            matches={matches}
+          />
         </section>
-      )}
 
-      {/* Matching Jobs Right Now */}
-      <section className="flex flex-col gap-3">
-        <h2 className="text-[18px] font-semibold text-on-surface flex items-center gap-1.5">
-          <CheckCircle2 className="w-5 h-5 text-primary" />
-          <span>Aap ke liye Open Matches ({matches.length})</span>
-        </h2>
-        {matches.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {matches.map((m) => (
-              <ListingCard key={m.listing.id} item={m.listing} />
-            ))}
+        {/* Right Sticky Sidebar (4 cols) */}
+        <aside className="lg:col-span-4 flex flex-col gap-5 lg:sticky lg:top-20">
+          {/* Card 1: Active Alert Profile */}
+          <div className="bg-surface-container-lowest rounded-xl p-5 border border-outline-variant/20 shadow-sm space-y-4">
+            <div className="flex items-center justify-between pb-2.5 border-b border-outline-variant/20">
+              <div className="flex items-center gap-2">
+                <SlidersHorizontal className="w-4 h-4 text-primary" />
+                <h2 className="text-[16px] font-bold text-on-surface">Aap Ka Alert Profile</h2>
+              </div>
+              <span
+                className={`w-2.5 h-2.5 rounded-full ${
+                  me.alerts_enabled ? "bg-emerald-500" : "bg-outline-variant"
+                }`}
+                title={me.alerts_enabled ? "Alerts Active" : "Paused"}
+              />
+            </div>
+
+            <div>
+              <span className="text-[11px] font-bold uppercase tracking-wider text-outline block">
+                Registered Account
+              </span>
+              <div className="font-mono text-[13px] font-semibold text-on-surface truncate mt-0.5">
+                {me.email}
+              </div>
+            </div>
+
+            <div className="pt-2 border-t border-outline-variant/20 space-y-2 text-[13px]">
+              <div className="flex items-center justify-between">
+                <span className="text-on-surface-variant flex items-center gap-1.5">
+                  <Mail className="w-4 h-4 text-primary" />
+                  <span>Email Alerts:</span>
+                </span>
+                <span className="font-semibold text-[#166534] bg-[#DCFCE7] px-2 py-0.5 rounded text-[12px]">
+                  {me.alerts_enabled ? "Active ✓" : "Paused"}
+                </span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-on-surface-variant flex items-center gap-1.5">
+                  <BellRing className="w-4 h-4 text-primary" />
+                  <span>Open Matches:</span>
+                </span>
+                <span className="font-mono font-bold text-primary">{matches.length}</span>
+              </div>
+            </div>
+
+            <Link
+              href="/alerts/new"
+              className="block w-full text-center py-2.5 px-3 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary text-[13px] font-semibold transition-colors"
+            >
+              Preferences Badlein →
+            </Link>
           </div>
-        ) : (
-          <div className="p-4 bg-surface-container-lowest rounded-xl text-[14px] text-on-surface-variant">
-            Is waqt aap ki preferences ke mutabiq koi open match nahi hai.
+
+          {/* Card 2: Civic Trust Guarantee */}
+          <div className="bg-surface-container-lowest rounded-xl p-5 border border-outline-variant/20 shadow-sm space-y-3">
+            <div className="flex items-center gap-2 pb-2 border-b border-outline-variant/20">
+              <ShieldCheck className="w-4 h-4 text-primary" />
+              <h3 className="text-[12px] font-bold text-on-surface uppercase tracking-wider">
+                Civic Trust Guarantee
+              </h3>
+            </div>
+            <ul className="space-y-2 text-[13px] text-on-surface-variant">
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <span>
+                  <strong className="text-on-surface">100% Free:</strong> Kisi bhi alert ya link ka koi charge nahi.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <span>
+                  <strong className="text-on-surface">Koi CNIC ya Password nahi:</strong> Sirf email se verified access.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <span>
+                  <strong className="text-on-surface">Official Tasdeeq Shuda:</strong> Direct departmental gazettes se verify.
+                </span>
+              </li>
+              <li className="flex items-start gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <span>
+                  <strong className="text-on-surface">1-Click Unsubscribe:</strong> Jab chahein band karein.
+                </span>
+              </li>
+            </ul>
+            <div className="p-2.5 rounded-lg bg-surface-container text-[11px] font-semibold text-outline text-center">
+              PPSC • FPSC • NTS • PTS • ETEA • SPSC • KPPSC
+            </div>
           </div>
-        )}
-      </section>
+        </aside>
+      </div>
     </div>
   );
 }
