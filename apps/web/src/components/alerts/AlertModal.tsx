@@ -7,10 +7,13 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
-  Lock,
   Mail,
   MapPin,
+  Minus,
+  Plus,
   ShieldCheck,
+  User,
+  Users,
   X,
 } from "lucide-react";
 import { z } from "zod";
@@ -65,7 +68,8 @@ export function AlertModal() {
   const [education, setEducation] = useState<string>("bachelor");
   const [fields, setFields] = useState<string[]>(["IT & Computer"]);
   const [agencies, setAgencies] = useState<string[]>(["Direct / Any"]);
-  const [age, setAge] = useState("24");
+  const [age, setAge] = useState("26");
+  const [experience, setExperience] = useState("0");
   const [genderQuota, setGenderQuota] = useState("any");
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -134,9 +138,8 @@ export function AlertModal() {
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className={`h-1.5 flex-1 rounded-full transition-colors ${
-                  step >= n ? "bg-primary-container" : "bg-surface-container-high"
-                }`}
+                className={`h-1.5 flex-1 rounded-full transition-colors ${step >= n ? "bg-primary-container" : "bg-surface-container-high"
+                  }`}
               />
             ))}
           </div>
@@ -174,14 +177,14 @@ export function AlertModal() {
               {step === 1
                 ? "Aap ko kaunsi jobs chahiye?"
                 : step === 2
-                  ? "Apni umar aur quota batayein"
+                  ? "Sirf woh jobs jin ke aap eligible hain"
                   : "Free Email Alert Activate Karein"}
             </h2>
             <p className="text-[13px] text-on-surface-variant mt-0.5">
               {step === 1
                 ? "Apni pasand ke mutabiq shehar, taleem aur field select karein."
                 : step === 2
-                  ? "Optional filters se sirf aapke mutabiq vacancies aayengi."
+                  ? "(Optional) Apni umar aur experience darj karein taake over-age jobs filter ho jayein."
                   : "Sirf 6-digit email OTP code — koi password ya CNIC nahi."}
             </p>
           </div>
@@ -213,11 +216,10 @@ export function AlertModal() {
                         key={loc}
                         type="button"
                         onClick={() => toggleList(locations, loc, setLocations)}
-                        className={`cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all ${
-                          active
-                            ? "bg-primary-container text-on-primary shadow-xs"
-                            : "bg-surface-container text-on-surface hover:bg-surface-container-high"
-                        }`}
+                        className={`cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all ${active
+                          ? "bg-primary-container text-on-primary shadow-xs"
+                          : "bg-surface-container text-on-surface hover:bg-surface-container-high"
+                          }`}
                       >
                         {active && <Check className="w-3.5 h-3.5" />}
                         <span>{loc}</span>
@@ -257,11 +259,10 @@ export function AlertModal() {
                         key={ed.value}
                         type="button"
                         onClick={() => setEducation(ed.value)}
-                        className={`cursor-pointer text-left px-3 py-2 rounded-lg text-[12px] font-semibold flex items-center justify-between transition-colors ${
-                          active
-                            ? "bg-primary-container text-on-primary shadow-xs"
-                            : "bg-surface-container text-on-surface hover:bg-surface-container-high"
-                        }`}
+                        className={`cursor-pointer text-left px-3 py-2 rounded-lg text-[12px] font-semibold flex items-center justify-between transition-colors ${active
+                          ? "bg-primary-container text-on-primary shadow-xs"
+                          : "bg-surface-container text-on-surface hover:bg-surface-container-high"
+                          }`}
                       >
                         <div>
                           <p className="leading-tight">{ed.label}</p>
@@ -287,11 +288,10 @@ export function AlertModal() {
                         key={f}
                         type="button"
                         onClick={() => toggleList(fields, f, setFields)}
-                        className={`cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-colors ${
-                          active
-                            ? "bg-primary-container text-on-primary shadow-xs"
-                            : "bg-surface-container text-on-surface hover:bg-surface-container-high"
-                        }`}
+                        className={`cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-colors ${active
+                          ? "bg-primary-container text-on-primary shadow-xs"
+                          : "bg-surface-container text-on-surface hover:bg-surface-container-high"
+                          }`}
                       >
                         {active && <Check className="w-3.5 h-3.5" />}
                         <span>{f}</span>
@@ -317,11 +317,10 @@ export function AlertModal() {
                         key={a}
                         type="button"
                         onClick={() => toggleList(agencies, a, setAgencies)}
-                        className={`cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-colors ${
-                          active
-                            ? "bg-primary-container text-on-primary shadow-xs"
-                            : "bg-surface-container text-on-surface hover:bg-surface-container-high"
-                        }`}
+                        className={`cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-colors ${active
+                          ? "bg-primary-container text-on-primary shadow-xs"
+                          : "bg-surface-container text-on-surface hover:bg-surface-container-high"
+                          }`}
                       >
                         {active && <Check className="w-3.5 h-3.5" />}
                         <span>{a}</span>
@@ -335,58 +334,175 @@ export function AlertModal() {
 
           {step === 2 && (
             <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-surface-container-low space-y-3">
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label
-                      htmlFor="modal-age-input"
-                      className="text-[12px] font-semibold text-on-surface-variant block mb-1"
+              {/* Candidate Age Stepper */}
+              <div className="space-y-2">
+                <div className="flex items-baseline justify-between">
+                  <label
+                    htmlFor="modal-age-input"
+                    className="text-[13px] font-bold text-on-surface"
+                  >
+                    Aap ki umar <span className="font-normal text-on-surface-variant">(Years)</span>
+                  </label>
+                  <span className="text-[11px] text-on-surface-variant">
+                    Up to 5 yrs relaxation included
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <div className="flex-1 flex items-center bg-surface-container-low rounded-lg p-1">
+                    <button
+                      type="button"
+                      aria-label="Umar kam karein"
+                      onClick={() =>
+                        setAge((prev) => String(Math.max(18, (parseInt(prev, 10) || 26) - 1)))
+                      }
+                      className="w-10 h-10 rounded-md bg-surface-container-lowest hover:bg-surface-container text-on-surface flex items-center justify-center shadow-sm cursor-pointer transition-colors"
                     >
-                      Aap ki Umar (Age)
-                    </label>
-                    <div className="flex items-center bg-surface-container-lowest rounded-lg px-3 h-10 border border-outline-variant/25">
-                      <input
-                        id="modal-age-input"
-                        type="number"
-                        min={16}
-                        max={65}
-                        value={age}
-                        onChange={(e) => setAge(e.target.value)}
-                        className="w-full font-mono text-[14px] text-on-surface bg-transparent focus:outline-none"
-                      />
-                      <span className="text-[12px] text-outline">saal</span>
-                    </div>
+                      <Minus className="w-4 h-4" />
+                    </button>
+                    <input
+                      id="modal-age-input"
+                      type="number"
+                      min={18}
+                      max={65}
+                      value={age}
+                      onChange={(e) => setAge(e.target.value)}
+                      className="w-full text-center bg-transparent font-bold text-[18px] text-on-surface focus:outline-none"
+                    />
+                    <button
+                      type="button"
+                      aria-label="Umar barhayein"
+                      onClick={() =>
+                        setAge((prev) => String(Math.min(65, (parseInt(prev, 10) || 26) + 1)))
+                      }
+                      className="w-10 h-10 rounded-md bg-surface-container-lowest hover:bg-surface-container text-on-surface flex items-center justify-center shadow-sm cursor-pointer transition-colors"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
                   </div>
-                  <div>
-                    <label
-                      htmlFor="modal-quota-select"
-                      className="text-[12px] font-semibold text-on-surface-variant block mb-1"
+                  <span className="font-mono text-[13px] font-semibold text-on-surface-variant px-1">
+                    Saal
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {[22, 25, 28, 30].map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => setAge(String(v))}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
+                        age === String(v)
+                          ? "bg-primary-fixed text-on-primary-fixed"
+                          : "bg-surface-container hover:bg-surface-container-high text-on-surface"
+                      }`}
                     >
-                      Gender / Quota
-                    </label>
-                    <select
-                      id="modal-quota-select"
-                      value={genderQuota}
-                      onChange={(e) => setGenderQuota(e.target.value)}
-                      className="w-full h-10 bg-surface-container-lowest rounded-lg px-2.5 text-[12px] font-semibold text-on-surface border border-outline-variant/25 focus:outline-none"
-                    >
-                      <option value="any">Sab (Open / Male / Female)</option>
-                      <option value="female">Female Quota Only</option>
-                      <option value="minority">Minority Quota</option>
-                      <option value="disabled">Disabled Quota</option>
-                    </select>
-                  </div>
+                      {v} saal
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-secondary-fixed text-on-secondary-fixed">
+                  <CheckCircle2 className="w-4 h-4 text-secondary shrink-0" />
+                  <p className="text-[11px] font-semibold leading-tight">
+                    Sindh &amp; Federal 5 saal aam umar riayat (general age relaxation) shamil hai.
+                  </p>
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-surface-container-low flex items-start gap-2.5">
-                <Lock className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                <div className="text-[12px] text-on-surface-variant leading-relaxed">
-                  <strong className="text-on-surface block">Selected Summary:</strong>
-                  {locations.length > 0 ? locations.join(", ") : "All Pakistan"} ·{" "}
-                  {EDUCATION_BOXES.find((x) => x.value === education)?.label} ·{" "}
-                  {fields.length > 0 ? fields.join(", ") : "All Fields"}
+              {/* Experience Pills */}
+              <div className="space-y-1.5">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-[13px] font-bold text-on-surface">
+                    Taleem ke baad ka tajurba{" "}
+                    <span className="font-normal text-on-surface-variant">(Experience)</span>
+                  </span>
+                  <span className="text-[11px] text-on-surface-variant">Post-qualification</span>
                 </div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {[
+                    { value: "0", label: "Fresh / 0 saal" },
+                    { value: "1-2", label: "1-2 saal" },
+                    { value: "3-5", label: "3-5 saal" },
+                    { value: "5+", label: "5+ saal" },
+                  ].map((opt) => {
+                    const active = experience === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setExperience(opt.value)}
+                        className={`flex items-center justify-between px-3 py-2 rounded-lg text-[12px] font-semibold transition-all cursor-pointer ${
+                          active
+                            ? "bg-primary text-on-primary shadow-sm"
+                            : "bg-surface-container hover:bg-surface-container-high text-on-surface"
+                        }`}
+                      >
+                        <span>{opt.label}</span>
+                        {active && <Check className="w-4 h-4" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Gender Quota */}
+              <div className="space-y-1.5">
+                <span className="text-[13px] font-bold text-on-surface block">
+                  Jins <span className="font-normal text-on-surface-variant">(Gender Quota)</span>
+                </span>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { value: "male", label: "Male", icon: User },
+                    { value: "female", label: "Female", icon: User, badge: "Quota Eligible" },
+                    { value: "any", label: "Both / Any", icon: Users },
+                  ].map((g) => {
+                    const Icon = g.icon;
+                    const active = genderQuota === g.value;
+                    return (
+                      <button
+                        key={g.value}
+                        type="button"
+                        onClick={() => setGenderQuota(g.value)}
+                        className={`relative flex flex-col items-center justify-center p-2.5 rounded-lg cursor-pointer transition-colors ${
+                          active
+                            ? "bg-primary-container text-on-primary"
+                            : "bg-surface-container hover:bg-surface-container-high text-on-surface"
+                        }`}
+                      >
+                        {g.badge && (
+                          <span className="absolute -top-1.5 -right-1 px-1.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed text-[9px] font-bold shadow-sm">
+                            {g.badge}
+                          </span>
+                        )}
+                        <Icon className="w-4 h-4 mb-1" />
+                        <span className="text-[12px] font-semibold">{g.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Domicile Confirmation Card */}
+              <div className="p-2.5 rounded-lg bg-surface-container-low flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-primary shrink-0">
+                    <MapPin className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[11px] text-on-surface-variant">Domicile Status (Step 1 Se)</p>
+                    <p className="text-[12px] font-semibold text-on-surface truncate">
+                      {locations.length > 0 ? locations.join(", ") : "All Pakistan"}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="text-[12px] font-semibold text-primary hover:underline cursor-pointer px-2 py-1 shrink-0"
+                >
+                  Badlein
+                </button>
               </div>
             </div>
           )}
@@ -501,6 +617,16 @@ export function AlertModal() {
               </button>
             )}
           </div>
+
+          {step === 2 && (
+            <button
+              type="button"
+              onClick={() => setStep(3)}
+              className="w-full text-center text-[12px] font-semibold text-on-surface-variant hover:text-on-surface cursor-pointer"
+            >
+              Skip karein <span className="font-normal">(Sab jobs dikhayein)</span>
+            </button>
+          )}
 
           <p className="text-center text-[11px] text-on-surface-variant leading-tight">
             Sirf 30 seconds lagte hain. Aap kisi bhi waqt 1-click unsubscribe kar sakte hain.
