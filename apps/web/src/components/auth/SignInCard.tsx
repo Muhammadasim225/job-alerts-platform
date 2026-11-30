@@ -130,13 +130,24 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
   }
 
   return (
-    <div className="w-full max-w-[480px] bg-surface-container-lowest rounded-2xl shadow-2xl border border-outline-variant/20 overflow-hidden">
+    <div className="w-full max-w-[480px] bg-surface-container-lowest rounded-t-2xl sm:rounded-2xl shadow-2xl border border-outline-variant/20 overflow-hidden">
+      {/* Mobile Bottom Sheet Drag Handle */}
+      <div className="sm:hidden pt-3 flex justify-center">
+        <div className="w-10 h-1 bg-outline-variant rounded-full" />
+      </div>
+
       {/* Top Bar */}
-      <div className="px-6 pt-6 pb-2 flex items-center justify-between">
-        <div className="inline-flex items-center gap-1.5 bg-tertiary-fixed text-on-tertiary-fixed px-2.5 py-1 rounded-full">
-          <BellRing className="w-3.5 h-3.5 text-tertiary-container" />
-          <span className="text-[11px] tracking-wide uppercase font-bold">
-            Passwordless Login
+      <div className="px-5 sm:px-6 pt-3 sm:pt-6 pb-2 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <div className="inline-flex items-center gap-1.5 bg-tertiary-fixed text-on-tertiary-fixed px-2.5 py-1 rounded-full">
+            <BellRing className="w-3.5 h-3.5 text-tertiary-container" />
+            <span className="text-[11px] tracking-wide uppercase font-bold">
+              Passwordless Login
+            </span>
+          </div>
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-high text-primary text-[11px] font-semibold">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+            {sent ? "Step 2 / 2" : "Step 1 / 2"}
           </span>
         </div>
 
@@ -187,8 +198,18 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full h-11 pl-9 pr-3 rounded-lg bg-surface-container-low text-on-surface text-[14px] placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container/30"
+                  className="w-full h-12 pl-9 pr-10 rounded-lg bg-surface-container-low text-on-surface text-[14px] placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container/30"
                 />
+                {email && (
+                  <button
+                    type="button"
+                    aria-label="Email saaf karein"
+                    onClick={() => setEmail("")}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
               </div>
               {error && <p className="text-[12px] font-semibold text-error">{error}</p>}
             </div>
