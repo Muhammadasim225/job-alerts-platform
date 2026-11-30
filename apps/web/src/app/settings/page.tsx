@@ -53,13 +53,21 @@ export default async function SettingsPage() {
         <p className="text-[14px] text-on-surface-variant leading-relaxed">
           Apni alert preferences edit karne ke liye pehle apna email OTP se verify karein. Koi password ya CNIC nahi chahiye.
         </p>
-        <Link
-          href="/alerts/new"
-          className="h-12 px-6 bg-primary-container hover:bg-primary text-on-primary text-[14px] font-semibold rounded-lg inline-flex items-center justify-center gap-2 shadow-md transition-colors"
-        >
-          <Plus className="w-5 h-5" />
-          <span>Sign In / Alert Setup</span>
-        </Link>
+        <div className="flex flex-col sm:flex-row items-center gap-2.5">
+          <Link
+            href="/signin?next=/settings"
+            className="h-12 px-6 bg-primary-container hover:bg-primary text-on-primary text-[14px] font-semibold rounded-lg inline-flex items-center justify-center gap-2 shadow-md transition-colors"
+          >
+            <Plus className="w-5 h-5" />
+            <span>Sign In (Email OTP)</span>
+          </Link>
+          <Link
+            href="/alerts/new"
+            className="h-12 px-5 bg-surface-container-low hover:bg-surface-container text-primary text-[14px] font-semibold rounded-lg inline-flex items-center justify-center transition-colors"
+          >
+            New Alert Setup
+          </Link>
+        </div>
       </div>
     );
   }
