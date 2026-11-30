@@ -1,12 +1,15 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
+  BellRing,
   Check,
   CheckCircle2,
+  Clock,
   Mail,
   MapPin,
   Minus,
@@ -55,6 +58,7 @@ const AGENCY_CHIPS = ["NTS", "PPSC", "FPSC", "Direct / Any"] as const;
 const EmailSchema = z.string().trim().email("Valid email address darj karein");
 
 export function AlertModal() {
+  const router = useRouter();
   const open = useUIStore((s) => s.alertModalOpen);
   const prefillCity = useUIStore((s) => s.alertPrefillCity);
   const close = useUIStore((s) => s.closeAlertModal);
@@ -72,9 +76,22 @@ export function AlertModal() {
   const [experience, setExperience] = useState("0");
   const [genderQuota, setGenderQuota] = useState("any");
   const [email, setEmail] = useState("");
+  const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
+  const [cooldown, setCooldown] = useState(0);
+  const [webPushEnabled, setWebPushEnabled] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
+  const [verified, setVerified] = useState(false);
   const [isPending, startTransition] = useTransition();
+  const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const id = setInterval(() => {
+      setCooldown((c) => (c > 0 ? c - 1 : 0));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [cooldown]);
 
   if (!open) return null;
 
@@ -86,11 +103,13 @@ export function AlertModal() {
     setStep(1);
     setError(null);
     setSent(false);
+    setVerified(false);
+    setOtp(["", "", "", "", "", ""]);
+    setCooldown(0);
     close();
   }
 
-  function handleSendOtp(e: React.FormEvent) {
-    e.preventDefault();
+  function sendCodeRequest() {
     const parsed = EmailSchema.safeParse(email);
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Valid email address darj karein");
@@ -110,14 +129,78 @@ export function AlertModal() {
           return;
         }
         setSent(true);
-        pushToast(
-          "Alert Code Bhej Diya Gaya!",
-          "Apna email inbox check karein aur verification complete karein."
-        );
+        setCooldown(45);
+        pushToast("OTP Code Bhej Diya Gaya!", "Apna email inbox check karein.");
       } catch {
         setError("Network error. Dobara koshish karein.");
       }
     });
+  }
+
+  function handleSendOtp(e: React.FormEvent) {
+    e.preventDefault();
+    if (!sent) {
+      sendCodeRequest();
+      return;
+    }
+
+    const code = otp.join("").trim();
+    if (code.length !== 6) {
+      setError("6-digit verification code mukammal darj karein.");
+      return;
+    }
+    setError(null);
+
+    startTransition(async () => {
+      try {
+        const res = await fetch("/api/auth/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email.trim(), code }),
+        });
+        if (!res.ok) {
+          const data = (await res.json().catch(() => null)) as { detail?: string } | null;
+          setError(data?.detail || "Code ghalat ya expire ho gaya hai.");
+          return;
+        }
+        setVerified(true);
+        pushToast(
+          "Alert Activate Ho Gaya!",
+          "Ab har nayi matching job aur 2-din pehle deadline reminder milega."
+        );
+        router.refresh();
+      } catch {
+        setError("Network error. Dobara koshish karein.");
+      }
+    });
+  }
+
+  function handleOtpChange(idx: number, val: string) {
+    const digit = val.replace(/\D/g, "").slice(-1);
+    setOtp((prev) => {
+      const next = [...prev];
+      next[idx] = digit;
+      return next;
+    });
+    if (digit && idx < 5) {
+      otpRefs.current[idx + 1]?.focus();
+    }
+  }
+
+  function handleOtpKeyDown(idx: number, e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "Backspace" && !otp[idx] && idx > 0) {
+      otpRefs.current[idx - 1]?.focus();
+    }
+  }
+
+  function handleOtpPaste(e: React.ClipboardEvent<HTMLInputElement>) {
+    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+    if (!pasted) return;
+    e.preventDefault();
+    const next = ["", "", "", "", "", ""];
+    for (let i = 0; i < pasted.length; i++) next[i] = pasted[i];
+    setOtp(next);
+    otpRefs.current[Math.min(pasted.length, 5)]?.focus();
   }
 
   const filteredLocations = locationQuery.trim()
@@ -391,11 +474,10 @@ export function AlertModal() {
                       key={v}
                       type="button"
                       onClick={() => setAge(String(v))}
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${
-                        age === String(v)
-                          ? "bg-primary-fixed text-on-primary-fixed"
-                          : "bg-surface-container hover:bg-surface-container-high text-on-surface"
-                      }`}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer ${age === String(v)
+                        ? "bg-primary-fixed text-on-primary-fixed"
+                        : "bg-surface-container hover:bg-surface-container-high text-on-surface"
+                        }`}
                     >
                       {v} saal
                     </button>
@@ -432,11 +514,10 @@ export function AlertModal() {
                         key={opt.value}
                         type="button"
                         onClick={() => setExperience(opt.value)}
-                        className={`flex items-center justify-between px-3 py-2 rounded-lg text-[12px] font-semibold transition-all cursor-pointer ${
-                          active
-                            ? "bg-primary text-on-primary shadow-sm"
-                            : "bg-surface-container hover:bg-surface-container-high text-on-surface"
-                        }`}
+                        className={`flex items-center justify-between px-3 py-2 rounded-lg text-[12px] font-semibold transition-all cursor-pointer ${active
+                          ? "bg-primary text-on-primary shadow-sm"
+                          : "bg-surface-container hover:bg-surface-container-high text-on-surface"
+                          }`}
                       >
                         <span>{opt.label}</span>
                         {active && <Check className="w-4 h-4" />}
@@ -464,11 +545,10 @@ export function AlertModal() {
                         key={g.value}
                         type="button"
                         onClick={() => setGenderQuota(g.value)}
-                        className={`relative flex flex-col items-center justify-center p-2.5 rounded-lg cursor-pointer transition-colors ${
-                          active
-                            ? "bg-primary-container text-on-primary"
-                            : "bg-surface-container hover:bg-surface-container-high text-on-surface"
-                        }`}
+                        className={`relative flex flex-col items-center justify-center p-2.5 rounded-lg cursor-pointer transition-colors ${active
+                          ? "bg-primary-container text-on-primary"
+                          : "bg-surface-container hover:bg-surface-container-high text-on-surface"
+                          }`}
                       >
                         {g.badge && (
                           <span className="absolute -top-1.5 -right-1 px-1.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed text-[9px] font-bold shadow-sm">
@@ -509,33 +589,36 @@ export function AlertModal() {
 
           {step === 3 && (
             <form id="modal-otp-form" onSubmit={handleSendOtp} className="space-y-4">
-              {sent ? (
+              {verified ? (
                 <div className="p-4 rounded-xl bg-[#DCFCE7] text-[#14532D] space-y-2">
                   <div className="flex items-center gap-2 font-bold text-[14px]">
                     <CheckCircle2 className="w-5 h-5 text-[#166534]" />
-                    <span>Verification Code Bhej Diya Gaya!</span>
+                    <span>Confirm &amp; Alert Activate Ho Gaya!</span>
                   </div>
                   <p className="text-[13px]">
-                    Apna email inbox check karein aur 6-digit code ke zariye alerts activate karein.
+                    Aap ka email verify ho chuka hai. Nayi matching jobs aur deadline reminders aap ke inbox mein aayenge.
                   </p>
                   <Link
-                    href="/alerts/new"
+                    href="/alerts"
                     onClick={handleClose}
                     className="inline-flex items-center gap-1 text-[13px] font-bold underline"
                   >
-                    Full Alert Dashboard kholein →
+                    Mere Saved Alerts Dekhein →
                   </Link>
                 </div>
-              ) : (
+              ) : !sent ? (
                 <>
                   <div className="space-y-1.5">
                     <label
                       htmlFor="modal-email-input"
                       className="text-[13px] font-bold text-on-surface block"
                     >
-                      Email Address (Passwordless OTP)
+                      Alert kahan bhejein? (Email OTP)
                     </label>
-                    <div className="relative">
+                    <p className="text-[12px] text-on-surface-variant">
+                      Sirf email chahiye. Koi password, phone ya CNIC number nahi.
+                    </p>
+                    <div className="relative pt-1">
                       <Mail className="w-4 h-4 text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
                         id="modal-email-input"
@@ -549,14 +632,115 @@ export function AlertModal() {
                     </div>
                     {error && <p className="text-[12px] font-semibold text-error">{error}</p>}
                   </div>
+                </>
+              ) : (
+                <>
+                  {/* Email Confirmation Pill */}
+                  <div className="flex items-center justify-between bg-surface-container-low px-3 py-2 rounded-lg">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Mail className="w-4 h-4 text-primary shrink-0" />
+                      <span className="text-[12px] text-on-surface truncate">
+                        <span className="text-on-surface-variant">Email: </span>
+                        <strong className="text-primary">{email}</strong>
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSent(false);
+                        setError(null);
+                      }}
+                      className="text-[12px] font-semibold text-primary-container hover:underline shrink-0 cursor-pointer ml-2"
+                    >
+                      Badlein
+                    </button>
+                  </div>
 
-                  <div className="p-3 rounded-xl bg-surface-container-low flex items-start gap-2.5 text-[12px] text-on-surface-variant">
-                    <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                    <span>
-                      Har nayi matching job ka email aur deadline se 2 din pehle reminder bilkul muft milega.
-                    </span>
+                  {/* 6-Box OTP */}
+                  <div className="space-y-2">
+                    <label className="text-[12px] font-bold text-on-surface flex items-center gap-1.5">
+                      <ShieldCheck className="w-4 h-4 text-tertiary" />
+                      <span>Aap ke email par 6-digit code bheja gaya hai</span>
+                    </label>
+                    <div className="grid grid-cols-6 gap-2">
+                      {otp.map((digit, idx) => (
+                        <input
+                          key={idx}
+                          ref={(el) => {
+                            otpRefs.current[idx] = el;
+                          }}
+                          type="text"
+                          inputMode="numeric"
+                          maxLength={1}
+                          value={digit}
+                          onChange={(e) => handleOtpChange(idx, e.target.value)}
+                          onKeyDown={(e) => handleOtpKeyDown(idx, e)}
+                          onPaste={idx === 0 ? handleOtpPaste : undefined}
+                          aria-label={`OTP digit ${idx + 1}`}
+                          className="w-full h-12 text-center font-mono text-[20px] font-bold text-primary bg-surface-container-low rounded-lg border border-outline-variant/30 focus:outline-none focus:ring-2 focus:ring-primary-container"
+                        />
+                      ))}
+                    </div>
+                    {error && <p className="text-[12px] font-semibold text-error">{error}</p>}
+
+                    <div className="flex items-center justify-between text-[11px] pt-0.5">
+                      <span className="text-on-surface-variant flex items-center gap-1">
+                        <Clock className="w-3.5 h-3.5 text-outline" />
+                        <span>Code nahi mila?</span>
+                      </span>
+                      <div className="flex items-center gap-2">
+                        {cooldown > 0 && (
+                          <span className="font-mono text-on-surface-variant">
+                            0:{cooldown < 10 ? `0${cooldown}` : cooldown}
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          disabled={cooldown > 0 || isPending}
+                          onClick={sendCodeRequest}
+                          className="font-semibold text-primary-container hover:underline cursor-pointer disabled:opacity-50"
+                        >
+                          Resend
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </>
+              )}
+
+              {/* 5-Point Guarantee Box */}
+              <div className="bg-surface-container-low rounded-xl p-3 space-y-1.5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-on-surface">
+                  LastBell 5-Point Guarantee
+                </div>
+                <ul className="space-y-1 text-[12px] text-on-surface-variant leading-snug">
+                  <li>✓ Nayi job ka alert — sirf aap ke shehar aur taleem ki</li>
+                  <li>✓ Last date se 2 din pehle reminder</li>
+                  <li>✓ Sirf eligible posts — umar aur taleem verified</li>
+                  <li>✓ Roll number slip, test date aur result updates</li>
+                  <li>✓ Har job ka tasdeeq shuda official link</li>
+                </ul>
+              </div>
+
+              {/* Web Push Optional Toggle */}
+              {!verified && (
+                <label className="flex items-start gap-2.5 p-2.5 rounded-lg bg-surface-container-low cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={webPushEnabled}
+                    onChange={(e) => setWebPushEnabled(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 rounded accent-primary-container cursor-pointer"
+                  />
+                  <div>
+                    <span className="text-[12px] font-semibold text-on-surface flex items-center gap-1.5">
+                      <BellRing className="w-3.5 h-3.5 text-primary" />
+                      Browser Push Notification bhi enable karein (Optional)
+                    </span>
+                    <p className="text-[11px] text-on-surface-variant mt-0.5">
+                      Zero spam guarantee. Sirf aakhri tareekh aur roll slip alerts.
+                    </p>
+                  </div>
+                </label>
               )}
             </form>
           )}
@@ -598,7 +782,7 @@ export function AlertModal() {
                 <span>Aage Chalein (Step {step + 1}/3)</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
-            ) : sent ? (
+            ) : verified ? (
               <button
                 type="button"
                 onClick={handleClose}
@@ -613,7 +797,11 @@ export function AlertModal() {
                 disabled={isPending}
                 className="flex-[2] h-11 px-4 rounded-lg bg-primary-container text-on-primary text-[13px] font-bold hover:bg-primary transition-colors cursor-pointer shadow-sm disabled:opacity-60"
               >
-                {isPending ? "Bhej rahe hain..." : "Free Alert Lagayein"}
+                {isPending
+                  ? "Process ho raha hai..."
+                  : sent
+                    ? "Confirm & Alert Lagayein"
+                    : "Verification Code Bhejein"}
               </button>
             )}
           </div>
