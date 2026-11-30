@@ -3,14 +3,16 @@ import {
   ArrowUpRight,
   ChevronDown,
   ChevronRight,
+  ExternalLink,
   HelpCircle,
   Home,
-  ListChecks,
+  Info,
   Megaphone,
   ShieldCheck,
 } from "lucide-react";
 import type { ListingSummary } from "@/lib/api/types";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
+import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 import { CommissionLifecycleTabs } from "./CommissionLifecycleTabs";
 
 export interface CommissionConfig {
@@ -82,84 +84,63 @@ export function CommissionHubView({
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 md:px-8 pt-3 pb-24 md:pb-10 flex flex-col gap-6">
+    <div className="w-full max-w-[1120px] mx-auto px-4 md:px-8 pt-4 pb-24 md:pb-12 flex flex-col gap-6">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
       />
 
-      {/* Breadcrumbs & Synced Pulse */}
-      <div className="flex flex-wrap items-center justify-between gap-y-2">
-        <nav className="flex items-center gap-1.5 text-[12px] font-semibold text-on-surface-variant">
-          <Link className="hover:text-primary flex items-center gap-1" href="/">
-            <Home className="w-3.5 h-3.5" />
-            <span>Home</span>
-          </Link>
-          <span className="text-outline-variant">/</span>
-          <Link className="hover:text-primary" href="/commissions">
-            Commissions
-          </Link>
-          <span className="text-outline-variant">/</span>
-          <span className="text-primary">{config.shortName}</span>
-        </nav>
-
-        <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-high text-primary text-[11px] font-semibold">
-          <span className="w-2 h-2 rounded-full bg-primary" />
-          <span>Official Portals Synced</span>
-        </div>
-      </div>
-
-      {/* Civic Header Block */}
-      <header className="flex flex-col gap-2">
-        <h1 className="text-[24px] md:text-[32px] font-bold text-primary tracking-tight leading-tight">
-          {config.shortName} Jobs 2026 – Online Apply, Roll Number Slip &amp; Results
-        </h1>
-        <p className="text-[14px] text-on-surface-variant">{config.description}</p>
-        <div className="flex items-center gap-2 text-[12px] font-semibold text-on-surface-variant flex-wrap">
-          <span className="text-on-surface">{total} Open Jobs</span>
-          <span className="text-outline-variant">•</span>
-          <a
-            href={config.officialUrl}
-            rel="noopener"
-            target="_blank"
-            className="text-primary hover:underline"
+      {/* 1. TOP HEADER & BREADCRUMBS */}
+      <section className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-y-2">
+          <nav
+            aria-label="Breadcrumb"
+            className="flex items-center gap-1.5 text-[12px] font-semibold text-on-surface-variant"
           >
-            Official Site: {config.applyDomain}
-          </a>
-        </div>
-      </header>
+            <Link className="hover:text-primary flex items-center gap-1" href="/">
+              <Home className="w-3.5 h-3.5" />
+              <span>Home</span>
+            </Link>
+            <span className="text-outline-variant">›</span>
+            <Link className="hover:text-primary" href="/commissions">
+              Commissions
+            </Link>
+            <span className="text-outline-variant">›</span>
+            <span className="text-primary font-bold">{config.shortName}</span>
+          </nav>
 
-      {/* High-intent Alert Banner */}
-      <section className="bg-secondary-container/30 rounded-xl p-4 shadow-sm">
-        <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-full bg-tertiary-fixed flex items-center justify-center flex-shrink-0 shadow-sm">
-            <Megaphone className="w-5 h-5 text-tertiary" />
-          </div>
-          <div className="flex flex-col flex-1 min-w-0 gap-2">
-            <div>
-              <h2 className="text-[16px] md:text-[18px] font-semibold text-primary tracking-tight">
-                Naye {config.shortName} Adverts aur Deadline ka Free Alert
-              </h2>
-              <p className="text-[14px] text-on-surface-variant mt-0.5">
-                Nayi job aate hi aur aakhri tareekh se 2 din pehle email/push par baghair kisi fee ke paayein.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <AlertTriggerButton label="Free Alert Lagayein" variant="secondary" />
-              <span className="text-[11px] font-semibold text-on-surface-variant flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-primary" />
-                Zero spam · Sirf verified dates
-              </span>
-            </div>
+          <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-high text-primary text-[11px] font-semibold">
+            <span className="w-2 h-2 rounded-full bg-primary" />
+            <span>Official Portals Synced</span>
           </div>
         </div>
-      </section>
 
-      {/* Quick Testing Body Switcher */}
-      <section className="flex flex-col gap-2">
-        <span className="text-[12px] font-semibold text-on-surface-variant tracking-wider uppercase">
-          Testing Bodies
-        </span>
+        <header className="flex flex-col gap-2">
+          <h1 className="text-[24px] md:text-[30px] font-bold text-primary-container tracking-tight leading-tight">
+            {config.shortName} Jobs 2026 – Online Apply, Roll Number Slip &amp; Result
+          </h1>
+          <p className="text-[14px] text-on-surface-variant max-w-2xl">{config.description}</p>
+          <div className="flex flex-wrap items-center gap-3 text-[13px] font-medium text-on-surface-variant pt-1">
+            <span className="inline-flex items-center gap-1.5 text-primary font-semibold">
+              <ShieldCheck className="w-4 h-4 text-primary-container" />
+              <span>Verified Civic Feed</span>
+            </span>
+            <span className="text-outline-variant">·</span>
+            <span className="font-mono font-semibold text-on-surface">{total} open jobs</span>
+            <span className="text-outline-variant">·</span>
+            <a
+              href={config.officialUrl}
+              rel="noopener"
+              target="_blank"
+              className="text-primary hover:underline inline-flex items-center gap-1"
+            >
+              <span>Official Site: {config.applyDomain}</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          </div>
+        </header>
+
+        {/* Quick Testing Body Switcher */}
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
           {[
             { href: "/commissions", label: "All Commissions", active: config.slug === "commissions" },
@@ -174,159 +155,245 @@ export function CommissionHubView({
               href={item.href}
               className={`flex-shrink-0 h-9 px-3.5 rounded-full text-[12px] font-semibold flex items-center transition-colors ${
                 item.active
-                  ? "bg-primary text-on-primary shadow-sm"
-                  : "bg-surface-container-high text-on-surface hover:bg-secondary-fixed"
+                  ? "bg-primary-container text-on-primary shadow-sm"
+                  : "bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-high hover:text-primary border border-outline-variant/25"
               }`}
             >
               {item.label}
             </Link>
           ))}
         </div>
+
+        {/* Inline Alert Banner */}
+        <div className="bg-surface-container-low rounded-xl p-4 md:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm border border-outline-variant/20">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-lg bg-tertiary-fixed flex items-center justify-center shrink-0">
+              <Megaphone className="w-5 h-5 text-on-tertiary-fixed-variant" />
+            </div>
+            <div>
+              <p className="text-[15px] md:text-[16px] font-bold text-on-surface">
+                Naye {config.shortName} advert, roll slip aur result ka free alert
+              </p>
+              <p className="text-[13px] text-on-surface-variant">
+                Email ya Web Push par barwaqt ittila hasil karein — bilkul muft, zero spam.
+              </p>
+            </div>
+          </div>
+          <AlertTriggerButton label="Alert Lagayein" variant="secondary" />
+        </div>
       </section>
 
-      {/* Interactive Lifecycle Tracker + Real Listings */}
-      <section className="flex flex-col gap-3">
-        <div>
-          <h2 className="text-[20px] font-semibold text-primary">
-            Examination Lifecycle &amp; Open Posts
-          </h2>
-          <p className="text-[14px] text-on-surface-variant mt-0.5">
-            Official portal (<span className="font-medium text-secondary">{config.applyDomain}</span>) se tasdeeq shuda listings.
-          </p>
-        </div>
+      {/* 2. TWO-COLUMN DESKTOP POWER LAYOUT (8/4 Split) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* LEFT COLUMN (8 cols) */}
+        <div className="lg:col-span-8 flex flex-col gap-6 min-w-0">
+          {/* Boxed 5-Step Online Apply Guide */}
+          <section className="bg-surface-container-lowest rounded-xl p-5 md:p-6 shadow-sm border border-outline-variant/20">
+            <div className="flex items-center justify-between gap-4 mb-4">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-primary-container">
+                  Step-by-Step Guide
+                </span>
+                <h2 className="text-[18px] md:text-[20px] font-bold text-on-surface mt-0.5">
+                  {config.shortName} Online Apply Kaise Karein? (5 Aasan Marahil)
+                </h2>
+              </div>
+              <svg
+                aria-hidden="true"
+                className="w-11 h-11 text-primary-container shrink-0 hidden sm:block"
+                fill="none"
+                viewBox="0 0 48 48"
+              >
+                <circle
+                  cx="24"
+                  cy="24"
+                  r="20"
+                  stroke="currentColor"
+                  strokeOpacity="0.15"
+                  strokeWidth="4"
+                />
+                <circle
+                  cx="24"
+                  cy="24"
+                  r="20"
+                  stroke="currentColor"
+                  strokeDasharray="125.6"
+                  strokeDashoffset="25"
+                  strokeLinecap="round"
+                  strokeWidth="4"
+                  transform="rotate(-90 24 24)"
+                />
+                <text
+                  fill="currentColor"
+                  fontSize="12"
+                  fontWeight="700"
+                  textAnchor="middle"
+                  x="24"
+                  y="28"
+                >
+                  5/5
+                </text>
+              </svg>
+            </div>
 
-        <CommissionLifecycleTabs
-          commissionName={config.shortName}
-          officialUrl={config.officialUrl}
-          listings={listings}
-        />
-      </section>
+            <ol className="grid grid-cols-1 sm:grid-cols-5 gap-3 mb-5">
+              {[
+                "Official portal par account banayein",
+                "PSID / 1Link challan fee jama karein",
+                "CNIC aur documents scan upload karein",
+                "Form submit kar ke tracking number save karein",
+                "Roll number slip aur test date ka wait karein",
+              ].map((stepText, idx) => (
+                <li
+                  key={stepText}
+                  className="bg-surface-container-low rounded-lg p-3 flex flex-col gap-1.5"
+                >
+                  <span className="w-7 h-7 rounded-full bg-primary-container text-on-primary font-mono text-[13px] font-bold flex items-center justify-center">
+                    {idx + 1}
+                  </span>
+                  <p className="text-[13px] text-on-surface font-medium leading-snug mt-0.5">
+                    {stepText}
+                  </p>
+                </li>
+              ))}
+            </ol>
 
-      {/* 5-Step Online Apply Practical Guide */}
-      <section className="bg-surface-container-low rounded-xl p-4 shadow-sm flex flex-col gap-3">
-        <div className="flex items-center gap-2">
-          <ListChecks className="w-6 h-6 text-primary" />
-          <h2 className="text-[20px] font-semibold text-primary">
-            {config.shortName} Online Apply Kaise Karein?
-          </h2>
-        </div>
-        <p className="text-[14px] text-on-surface-variant">
-          5 aasan steps jin se aap baghair kisi agent ke mobile se apply kar sakte hain:
-        </p>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-          {[
-            {
-              n: "1",
-              t: "Challan Form download karein",
-              d: "NBP, State Bank ya 1Link/JazzCash (PSID number) ke zariye fee ada karein.",
-            },
-            {
-              n: "2",
-              t: "Official portal par register karein",
-              d: `${config.applyDomain} par ja kar apna CNIC aur Challan receipt details darj karein.`,
-            },
-            {
-              n: "3",
-              t: "Photo aur CNIC scan upload karein",
-              d: "Tasveer aur CNIC ka size portal ki limit ke mutabiq rakhein.",
-            },
-            {
-              n: "4",
-              t: "Post aur Test Center muntakhib karein",
-              d: "Apni qualification verify kar ke form finalize karein.",
-            },
-            {
-              n: "5",
-              t: "Application Summary PDF mehfooz karein",
-              d: "Final screen par Application Number save karein jo roll slip ke waqt kaam aayega.",
-            },
-          ].map((s) => (
-            <div key={s.n} className="flex items-start gap-3 bg-surface-container-lowest p-3 rounded-lg">
-              <span className="w-6 h-6 rounded-full bg-primary text-on-primary text-[12px] font-semibold flex items-center justify-center flex-shrink-0">
-                {s.n}
+            <div className="flex flex-wrap items-center gap-3">
+              <a
+                href={config.officialUrl}
+                rel="noopener"
+                target="_blank"
+                className="inline-flex items-center justify-center gap-1.5 px-4 h-10 rounded-lg bg-surface-container text-primary-container text-[13px] font-semibold hover:bg-primary-fixed transition-colors"
+              >
+                <span>Official {config.shortName} Portal ↗</span>
+              </a>
+              <Link
+                href="/jobs"
+                className="inline-flex items-center justify-center gap-1.5 px-4 h-10 rounded-lg bg-surface-container text-primary-container text-[13px] font-semibold hover:bg-primary-fixed transition-colors"
+              >
+                <span>All Open Vacancies →</span>
+              </Link>
+            </div>
+          </section>
+
+          {/* Interactive Lifecycle Tracker + Real Listings */}
+          <section className="flex flex-col gap-3">
+            <div>
+              <h2 className="text-[19px] md:text-[20px] font-bold text-on-surface">
+                Examination Lifecycle &amp; Open Posts
+              </h2>
+              <p className="text-[13px] text-on-surface-variant mt-0.5">
+                Official portal (<span className="font-medium text-secondary">{config.applyDomain}</span>) se tasdeeq shuda listings.
+              </p>
+            </div>
+
+            <CommissionLifecycleTabs
+              commissionName={config.shortName}
+              officialUrl={config.officialUrl}
+              listings={listings}
+            />
+          </section>
+
+          {/* Testing Agencies Directory */}
+          <section className="flex flex-col gap-3">
+            <div>
+              <h2 className="text-[19px] md:text-[20px] font-bold text-on-surface">
+                Testing Agencies Directory
+              </h2>
+              <span className="text-[12px] font-semibold text-on-surface-variant">
+                Pakistan ke tamaam public sector commissions
               </span>
-              <div className="flex flex-col">
-                <span className="text-[14px] font-semibold text-on-surface">{s.t}</span>
-                <span className="text-[13px] text-on-surface-variant mt-0.5">{s.d}</span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {AGENCIES.map((a) => (
+                <Link
+                  key={a.slug}
+                  href={a.slug}
+                  className="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/20 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow"
+                >
+                  <div>
+                    <span className="text-[18px] font-bold text-primary">{a.short}</span>
+                    <p className="text-[11px] font-semibold text-on-surface-variant mt-0.5">
+                      {a.full}
+                    </p>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between text-[12px] font-semibold text-secondary">
+                    <span>View Hub</span>
+                    <ArrowUpRight className="w-4 h-4 text-primary" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          {/* FAQs */}
+          <section className="flex flex-col gap-3">
+            <div className="flex items-center gap-2">
+              <HelpCircle className="w-5 h-5 text-primary" />
+              <h2 className="text-[19px] md:text-[20px] font-bold text-on-surface">
+                Aksar Pooche Jane Wale Sawalat ({config.shortName} FAQs)
+              </h2>
+            </div>
+            <div className="flex flex-col gap-2">
+              {FAQS.map((f, idx) => (
+                <details
+                  key={f.q}
+                  open={idx === 0}
+                  className="group bg-surface-container-lowest rounded-xl border border-outline-variant/20 p-4 shadow-sm"
+                >
+                  <summary className="flex items-center justify-between cursor-pointer list-none select-none text-[14px] font-bold text-on-surface">
+                    <span className="pr-2">{f.q}</span>
+                    <ChevronDown className="w-5 h-5 text-outline group-open:rotate-180 transition-transform flex-shrink-0" />
+                  </summary>
+                  <p className="mt-2.5 text-[13px] text-on-surface-variant leading-relaxed">
+                    {f.a}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        {/* RIGHT STICKY SIDEBAR (4 cols) */}
+        <aside className="lg:col-span-4 flex flex-col gap-5 lg:sticky lg:top-20">
+          {/* Commission Job Alert Card */}
+          <SidebarAlertBox orgLabel={config.shortName} cityLabel="Commissions" />
+
+          {/* Related Commissions Card */}
+          <div className="bg-surface-container-lowest rounded-xl p-5 border border-outline-variant/20 shadow-sm">
+            <h3 className="text-[16px] font-bold text-on-surface mb-3">Related Commissions</h3>
+            <ul className="flex flex-col gap-1">
+              {AGENCIES.map((a) => (
+                <li key={a.slug}>
+                  <Link
+                    href={a.slug}
+                    className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-surface-container-low transition-colors"
+                  >
+                    <span className="text-[13px] font-semibold text-on-surface">
+                      {a.short} ({a.full.split(" ")[0]})
+                    </span>
+                    <ChevronRight className="w-4 h-4 text-primary-container" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Radical Honesty Disclaimer Box */}
+          <div className="bg-surface-container-low rounded-xl p-4 border border-outline-variant/20">
+            <div className="flex items-start gap-2.5">
+              <Info className="w-5 h-5 text-primary-container shrink-0 mt-0.5" />
+              <div>
+                <h4 className="text-[13px] font-bold text-on-surface mb-1">
+                  Radical Honesty Disclaimer
+                </h4>
+                <p className="text-[12px] text-on-surface-variant leading-relaxed">
+                  LastBell ek independent civic utility hai, kisi sarkari idare ya {config.shortName} se commercial taaluq nahi. Hamesha official advert aur portal se tasdeeq karein.
+                </p>
               </div>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Testing Agencies Directory */}
-      <section className="flex flex-col gap-3">
-        <div>
-          <h2 className="text-[20px] font-semibold text-primary">Testing Agencies Directory</h2>
-          <span className="text-[12px] font-semibold text-on-surface-variant">
-            Pakistan ke tamaam public sector commissions
-          </span>
-        </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-          {AGENCIES.map((a) => (
-            <Link
-              key={a.slug}
-              href={a.slug}
-              className="bg-surface-container-lowest p-3.5 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow"
-            >
-              <div>
-                <span className="text-[18px] font-semibold text-primary">{a.short}</span>
-                <p className="text-[11px] font-semibold text-on-surface-variant mt-0.5">{a.full}</p>
-              </div>
-              <div className="mt-3 flex items-center justify-between text-[12px] font-semibold text-secondary">
-                <span>View Hub</span>
-                <ArrowUpRight className="w-4 h-4 text-primary" />
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* FAQs */}
-      <section className="flex flex-col gap-3">
-        <div className="flex items-center gap-2">
-          <HelpCircle className="w-5 h-5 text-primary" />
-          <h2 className="text-[20px] font-semibold text-primary">
-            {config.shortName} FAQs
-          </h2>
-        </div>
-        <div className="flex flex-col gap-2">
-          {FAQS.map((f, idx) => (
-            <details
-              key={f.q}
-              open={idx === 0}
-              className="group bg-surface-container-lowest rounded-xl p-3.5 shadow-sm"
-            >
-              <summary className="flex items-center justify-between cursor-pointer list-none select-none text-[14px] font-semibold text-on-surface">
-                <span className="pr-2">{f.q}</span>
-                <ChevronDown className="w-5 h-5 text-outline group-open:rotate-180 transition-transform flex-shrink-0" />
-              </summary>
-              <p className="mt-2 text-[14px] text-on-surface-variant">{f.a}</p>
-            </details>
-          ))}
-        </div>
-      </section>
-
-      {/* Radical Honesty Notice */}
-      <div className="p-4 rounded-xl bg-surface-container-low text-on-surface-variant text-[12px] leading-relaxed">
-        <div className="flex items-center gap-1.5 font-semibold text-primary mb-1">
-          <ShieldCheck className="w-4 h-4" />
-          <span>Radical Honesty &amp; Civic Neutrality Notice</span>
-        </div>
-        <p>
-          LastBell ek independent civic utility website hai. PPSC, NTS, FPSC ya kisi sarkari testing agency se koi commercial taaluq nahi. Hamesha official portal se roll slip aur challan receipt tasdeeq karein.
-        </p>
-      </div>
-
-      {/* View All Link */}
-      <div className="flex justify-center">
-        <Link
-          href="/jobs"
-          className="text-[14px] font-semibold text-primary hover:underline inline-flex items-center gap-1"
-        >
-          <span>Sab active listings dekhein</span>
-          <ChevronRight className="w-4 h-4" />
-        </Link>
+          </div>
+        </aside>
       </div>
     </div>
   );
