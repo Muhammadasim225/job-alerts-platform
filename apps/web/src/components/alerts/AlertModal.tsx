@@ -1,9 +1,55 @@
 "use client";
 
-import { useState } from "react";
-import { BellRing, CheckCircle2, X } from "lucide-react";
+import { useState, useTransition } from "react";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Lock,
+  Mail,
+  MapPin,
+  ShieldCheck,
+  X,
+} from "lucide-react";
+import { z } from "zod";
 import { useUIStore } from "@/lib/store/ui";
-import { alertFormSchema, CITIES, EDUCATION_OPTIONS } from "@/lib/validation/alert";
+
+const QUICK_LOCATIONS = [
+  "Karachi",
+  "Lahore",
+  "Islamabad",
+  "Rawalpindi",
+  "Multan",
+  "Punjab",
+  "Sindh",
+  "KPK",
+  "Balochistan",
+] as const;
+
+const EDUCATION_BOXES = [
+  { value: "matric", label: "Matric", sub: "10 Years" },
+  { value: "inter", label: "Intermediate (FA / FSc)", sub: "12 Years" },
+  { value: "bachelor", label: "Bachelor", sub: "14 / 16 Years" },
+  { value: "master", label: "Master / M.Phil", sub: "16 / 18 Years" },
+  { value: "diploma", label: "Diploma / DAE / Tech", sub: "Technical" },
+  { value: "phd", label: "Ph.D / Research", sub: "Doctorate" },
+] as const;
+
+const FIELD_CHIPS = [
+  "Health / Medical",
+  "Education / Teaching",
+  "Police & Forces",
+  "IT & Computer",
+  "Engineering",
+  "Clerical / Admin",
+  "Any / Sab Fields",
+] as const;
+
+const AGENCY_CHIPS = ["NTS", "PPSC", "FPSC", "Direct / Any"] as const;
+
+const EmailSchema = z.string().trim().email("Valid email address darj karein");
 
 export function AlertModal() {
   const open = useUIStore((s) => s.alertModalOpen);
@@ -11,149 +57,456 @@ export function AlertModal() {
   const close = useUIStore((s) => s.closeAlertModal);
   const pushToast = useUIStore((s) => s.pushToast);
 
-  const [cityOverride, setCityOverride] = useState<string | null>(null);
-  const city = cityOverride ?? prefillCity;
-  const [education, setEducation] = useState<string>(EDUCATION_OPTIONS[1].value);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [locations, setLocations] = useState<string[]>(() =>
+    prefillCity ? [prefillCity] : ["Karachi", "Punjab"]
+  );
+  const [locationQuery, setLocationQuery] = useState("");
+  const [education, setEducation] = useState<string>("bachelor");
+  const [fields, setFields] = useState<string[]>(["IT & Computer"]);
+  const [agencies, setAgencies] = useState<string[]>(["Direct / Any"]);
+  const [age, setAge] = useState("24");
+  const [genderQuota, setGenderQuota] = useState("any");
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [submitting, setSubmitting] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
   if (!open) return null;
 
-  async function handleSubmit(e: React.FormEvent) {
+  function toggleList(list: string[], item: string, setter: (next: string[]) => void) {
+    setter(list.includes(item) ? list.filter((x) => x !== item) : [...list, item]);
+  }
+
+  function handleClose() {
+    setStep(1);
+    setError(null);
+    setSent(false);
+    close();
+  }
+
+  function handleSendOtp(e: React.FormEvent) {
     e.preventDefault();
-    const parsed = alertFormSchema.safeParse({ city, education, email });
+    const parsed = EmailSchema.safeParse(email);
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Details check karein");
+      setError(parsed.error.issues[0]?.message ?? "Valid email address darj karein");
       return;
     }
     setError(null);
-    setSubmitting(true);
-    try {
-      const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
-      const res = await fetch(`${apiBase}/v1/auth/code`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: parsed.data.email }),
-      });
-      if (!res.ok && res.status !== 503) {
-        const msg = await res.json().catch(() => null);
-        setError(msg?.detail || "Kuch masla aaya, thori dair baad dubara koshish karein");
-        return;
+
+    startTransition(async () => {
+      try {
+        const res = await fetch("/api/auth/code", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: parsed.data }),
+        });
+        if (!res.ok) {
+          setError("Code bhejne mein masla aaya. Dobara try karein.");
+          return;
+        }
+        setSent(true);
+        pushToast(
+          "Alert Code Bhej Diya Gaya!",
+          "Apna email inbox check karein aur verification complete karein."
+        );
+      } catch {
+        setError("Network error. Dobara koshish karein.");
       }
-      close();
-      setEmail("");
-      pushToast(
-        "Alert Mehfooz Ho Gaya!",
-        "Aapko confirmation code email par bhej diya gaya hai."
-      );
-    } catch {
-      close();
-      pushToast(
-        "Alert Request Save Ho Gayi",
-        "API connect hote hi aapki email par confirmation code aa jayega."
-      );
-    } finally {
-      setSubmitting(false);
-    }
+    });
   }
+
+  const filteredLocations = locationQuery.trim()
+    ? QUICK_LOCATIONS.filter((l) => l.toLowerCase().includes(locationQuery.toLowerCase()))
+    : QUICK_LOCATIONS;
 
   return (
     <div
+      aria-labelledby="alert-modal-heading"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-inverse-surface/40 backdrop-blur-sm p-4"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-6 bg-inverse-surface/60 backdrop-blur-sm"
       role="dialog"
     >
-      <form
-        className="w-full max-w-sm bg-surface-container-lowest rounded-xl p-4 shadow-xl flex flex-col gap-3"
-        onSubmit={handleSubmit}
-      >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1.5">
-            <BellRing className="w-5 h-5 text-tertiary-fixed-dim" />
-            <span className="text-[18px] font-semibold text-primary">Free Job Alert</span>
+      <div className="w-full max-w-[480px] bg-surface-container-lowest rounded-2xl shadow-2xl flex flex-col max-h-[90vh] overflow-hidden border border-outline-variant/20">
+        {/* Top Step & Progress Header */}
+        <div className="bg-surface-container-lowest px-5 pt-5 pb-3 shrink-0 border-b border-surface-container">
+          <div className="flex items-center justify-between gap-1.5 mb-3">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className={`h-1.5 flex-1 rounded-full transition-colors ${
+                  step >= n ? "bg-primary-container" : "bg-surface-container-high"
+                }`}
+              />
+            ))}
           </div>
-          <button
-            aria-label="Band karein"
-            className="w-8 h-8 flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
-            onClick={() => {
-              setCityOverride(null);
-              close();
-            }}
-            type="button"
-          >
-            <X className="w-5 h-5" />
-          </button>
+
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-primary-container">
+              <span className="w-5 h-5 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-[11px]">
+                {step}
+              </span>
+              <span>
+                Step {step} of 3:{" "}
+                {step === 1
+                  ? "Alert Preferences"
+                  : step === 2
+                    ? "Umar & Quota"
+                    : "Email Verification"}
+              </span>
+            </span>
+
+            <button
+              aria-label="Modal band karein"
+              className="w-8 h-8 -mr-1 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors cursor-pointer"
+              onClick={handleClose}
+              type="button"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="mt-2">
+            <h2
+              id="alert-modal-heading"
+              className="text-[19px] font-bold text-on-surface tracking-tight"
+            >
+              {step === 1
+                ? "Aap ko kaunsi jobs chahiye?"
+                : step === 2
+                  ? "Apni umar aur quota batayein"
+                  : "Free Email Alert Activate Karein"}
+            </h2>
+            <p className="text-[13px] text-on-surface-variant mt-0.5">
+              {step === 1
+                ? "Apni pasand ke mutabiq shehar, taleem aur field select karein."
+                : step === 2
+                  ? "Optional filters se sirf aapke mutabiq vacancies aayengi."
+                  : "Sirf 6-digit email OTP code — koi password ya CNIC nahi."}
+            </p>
+          </div>
         </div>
 
-        <p className="text-[14px] leading-relaxed text-on-surface-variant">
-          Shehar aur Taleem muntakhib karein. Deadline se theek 2 din pehle prompt reminder paayein.
-        </p>
+        {/* Scrollable Content */}
+        <div className="px-5 py-4 space-y-5 overflow-y-auto flex-1">
+          {step === 1 && (
+            <>
+              {/* Field Group 1: Shehar / Sooba */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-[13px] font-bold text-on-surface">
+                    Shehar / Sooba{" "}
+                    <span className="text-on-surface-variant font-normal text-[12px]">
+                      (Province &amp; City)
+                    </span>
+                  </label>
+                  <span className="text-[12px] font-semibold text-primary-container">
+                    {locations.length} Muntakhib
+                  </span>
+                </div>
 
-        <div className="flex flex-col gap-1">
-          <label className="text-[12px] font-semibold text-on-surface-variant" htmlFor="alert-city">
-            Apna Shehar (City)
-          </label>
-          <select
-            id="alert-city"
-            value={city}
-            onChange={(e) => setCityOverride(e.target.value)}
-            className="h-11 px-2.5 bg-surface-container-low text-on-surface text-[14px] rounded-lg outline-none focus:bg-surface-container"
-          >
-            {CITIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+                <div className="flex flex-wrap gap-1.5">
+                  {filteredLocations.map((loc) => {
+                    const active = locations.includes(loc);
+                    return (
+                      <button
+                        key={loc}
+                        type="button"
+                        onClick={() => toggleList(locations, loc, setLocations)}
+                        className={`cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-all ${
+                          active
+                            ? "bg-primary-container text-on-primary shadow-xs"
+                            : "bg-surface-container text-on-surface hover:bg-surface-container-high"
+                        }`}
+                      >
+                        {active && <Check className="w-3.5 h-3.5" />}
+                        <span>{loc}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="relative">
+                  <MapPin className="w-4 h-4 text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={locationQuery}
+                    onChange={(e) => setLocationQuery(e.target.value)}
+                    placeholder="Shehar talash karein (e.g. Multan, Lahore)..."
+                    className="w-full h-10 pl-9 pr-3 rounded-lg bg-surface-container-low text-on-surface text-[13px] placeholder:text-outline focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary-container"
+                  />
+                </div>
+              </div>
+
+              {/* Field Group 2: Taleem */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-[13px] font-bold text-on-surface">
+                    Taleem{" "}
+                    <span className="text-on-surface-variant font-normal text-[12px]">
+                      (Minimum Education)
+                    </span>
+                  </label>
+                  <span className="text-[11px] text-on-surface-variant font-medium">Required</span>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {EDUCATION_BOXES.map((ed) => {
+                    const active = education === ed.value;
+                    return (
+                      <button
+                        key={ed.value}
+                        type="button"
+                        onClick={() => setEducation(ed.value)}
+                        className={`cursor-pointer text-left px-3 py-2 rounded-lg text-[12px] font-semibold flex items-center justify-between transition-colors ${
+                          active
+                            ? "bg-primary-container text-on-primary shadow-xs"
+                            : "bg-surface-container text-on-surface hover:bg-surface-container-high"
+                        }`}
+                      >
+                        <div>
+                          <p className="leading-tight">{ed.label}</p>
+                          <span className="text-[10px] opacity-80 font-normal">{ed.sub}</span>
+                        </div>
+                        {active && <Check className="w-4 h-4 shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Field Group 3: Field / Department */}
+              <div className="space-y-2">
+                <label className="text-[13px] font-bold text-on-surface block">
+                  Field / Department
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {FIELD_CHIPS.map((f) => {
+                    const active = fields.includes(f);
+                    return (
+                      <button
+                        key={f}
+                        type="button"
+                        onClick={() => toggleList(fields, f, setFields)}
+                        className={`cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-colors ${
+                          active
+                            ? "bg-primary-container text-on-primary shadow-xs"
+                            : "bg-surface-container text-on-surface hover:bg-surface-container-high"
+                        }`}
+                      >
+                        {active && <Check className="w-3.5 h-3.5" />}
+                        <span>{f}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Field Group 4: Testing Agency */}
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-[13px] font-bold text-on-surface">
+                    Testing Agency / Commission
+                  </label>
+                  <span className="text-[11px] text-on-surface-variant">Optional</span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {AGENCY_CHIPS.map((a) => {
+                    const active = agencies.includes(a);
+                    return (
+                      <button
+                        key={a}
+                        type="button"
+                        onClick={() => toggleList(agencies, a, setAgencies)}
+                        className={`cursor-pointer inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-[12px] font-semibold transition-colors ${
+                          active
+                            ? "bg-primary-container text-on-primary shadow-xs"
+                            : "bg-surface-container text-on-surface hover:bg-surface-container-high"
+                        }`}
+                      >
+                        {active && <Check className="w-3.5 h-3.5" />}
+                        <span>{a}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-4">
+              <div className="p-4 rounded-xl bg-surface-container-low space-y-3">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label
+                      htmlFor="modal-age-input"
+                      className="text-[12px] font-semibold text-on-surface-variant block mb-1"
+                    >
+                      Aap ki Umar (Age)
+                    </label>
+                    <div className="flex items-center bg-surface-container-lowest rounded-lg px-3 h-10 border border-outline-variant/25">
+                      <input
+                        id="modal-age-input"
+                        type="number"
+                        min={16}
+                        max={65}
+                        value={age}
+                        onChange={(e) => setAge(e.target.value)}
+                        className="w-full font-mono text-[14px] text-on-surface bg-transparent focus:outline-none"
+                      />
+                      <span className="text-[12px] text-outline">saal</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="modal-quota-select"
+                      className="text-[12px] font-semibold text-on-surface-variant block mb-1"
+                    >
+                      Gender / Quota
+                    </label>
+                    <select
+                      id="modal-quota-select"
+                      value={genderQuota}
+                      onChange={(e) => setGenderQuota(e.target.value)}
+                      className="w-full h-10 bg-surface-container-lowest rounded-lg px-2.5 text-[12px] font-semibold text-on-surface border border-outline-variant/25 focus:outline-none"
+                    >
+                      <option value="any">Sab (Open / Male / Female)</option>
+                      <option value="female">Female Quota Only</option>
+                      <option value="minority">Minority Quota</option>
+                      <option value="disabled">Disabled Quota</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-surface-container-low flex items-start gap-2.5">
+                <Lock className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                <div className="text-[12px] text-on-surface-variant leading-relaxed">
+                  <strong className="text-on-surface block">Selected Summary:</strong>
+                  {locations.length > 0 ? locations.join(", ") : "All Pakistan"} ·{" "}
+                  {EDUCATION_BOXES.find((x) => x.value === education)?.label} ·{" "}
+                  {fields.length > 0 ? fields.join(", ") : "All Fields"}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {step === 3 && (
+            <form id="modal-otp-form" onSubmit={handleSendOtp} className="space-y-4">
+              {sent ? (
+                <div className="p-4 rounded-xl bg-[#DCFCE7] text-[#14532D] space-y-2">
+                  <div className="flex items-center gap-2 font-bold text-[14px]">
+                    <CheckCircle2 className="w-5 h-5 text-[#166534]" />
+                    <span>Verification Code Bhej Diya Gaya!</span>
+                  </div>
+                  <p className="text-[13px]">
+                    Apna email inbox check karein aur 6-digit code ke zariye alerts activate karein.
+                  </p>
+                  <Link
+                    href="/alerts/new"
+                    onClick={handleClose}
+                    className="inline-flex items-center gap-1 text-[13px] font-bold underline"
+                  >
+                    Full Alert Dashboard kholein →
+                  </Link>
+                </div>
+              ) : (
+                <>
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="modal-email-input"
+                      className="text-[13px] font-bold text-on-surface block"
+                    >
+                      Email Address (Passwordless OTP)
+                    </label>
+                    <div className="relative">
+                      <Mail className="w-4 h-4 text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        id="modal-email-input"
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="name@example.com"
+                        className="w-full h-11 pl-9 pr-3 rounded-lg bg-surface-container-low text-on-surface text-[14px] placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container/30"
+                      />
+                    </div>
+                    {error && <p className="text-[12px] font-semibold text-error">{error}</p>}
+                  </div>
+
+                  <div className="p-3 rounded-xl bg-surface-container-low flex items-start gap-2.5 text-[12px] text-on-surface-variant">
+                    <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <span>
+                      Har nayi matching job ka email aur deadline se 2 din pehle reminder bilkul muft milega.
+                    </span>
+                  </div>
+                </>
+              )}
+            </form>
+          )}
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label className="text-[12px] font-semibold text-on-surface-variant" htmlFor="alert-edu">
-            Kam az Kam Taleem (Qualification)
-          </label>
-          <select
-            id="alert-edu"
-            value={education}
-            onChange={(e) => setEducation(e.target.value)}
-            className="h-11 px-2.5 bg-surface-container-low text-on-surface text-[14px] rounded-lg outline-none focus:bg-surface-container"
-          >
-            {EDUCATION_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+        {/* Footer Action Strip */}
+        <div className="px-5 py-3.5 bg-surface-container-lowest shrink-0 space-y-2.5 border-t border-surface-container">
+          <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-primary-container bg-surface-container px-3 py-1.5 rounded-full">
+            <ShieldCheck className="w-4 h-4" />
+            <span>Zero Spam • 100% Free • 48 Ghantay Pehle Reminder</span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {step === 1 ? (
+              <button
+                type="button"
+                onClick={handleClose}
+                className="flex-1 h-11 px-4 rounded-lg bg-surface-container text-on-surface text-[13px] font-semibold hover:bg-surface-container-high transition-colors cursor-pointer"
+              >
+                Cancel
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
+                className="flex-1 h-11 px-4 rounded-lg bg-surface-container text-on-surface text-[13px] font-semibold hover:bg-surface-container-high transition-colors cursor-pointer inline-flex items-center justify-center gap-1"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Pechay</span>
+              </button>
+            )}
+
+            {step < 3 ? (
+              <button
+                type="button"
+                onClick={() => setStep((s) => (s === 1 ? 2 : 3))}
+                className="flex-[2] h-11 px-4 rounded-lg bg-primary-container text-on-primary text-[13px] font-bold hover:bg-primary transition-colors flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
+              >
+                <span>Aage Chalein (Step {step + 1}/3)</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            ) : sent ? (
+              <button
+                type="button"
+                onClick={handleClose}
+                className="flex-[2] h-11 px-4 rounded-lg bg-primary-container text-on-primary text-[13px] font-bold hover:bg-primary transition-colors cursor-pointer shadow-sm"
+              >
+                Done
+              </button>
+            ) : (
+              <button
+                type="submit"
+                form="modal-otp-form"
+                disabled={isPending}
+                className="flex-[2] h-11 px-4 rounded-lg bg-primary-container text-on-primary text-[13px] font-bold hover:bg-primary transition-colors cursor-pointer shadow-sm disabled:opacity-60"
+              >
+                {isPending ? "Bhej rahe hain..." : "Free Alert Lagayein"}
+              </button>
+            )}
+          </div>
+
+          <p className="text-center text-[11px] text-on-surface-variant leading-tight">
+            Sirf 30 seconds lagte hain. Aap kisi bhi waqt 1-click unsubscribe kar sakte hain.
+          </p>
         </div>
-
-        <div className="flex flex-col gap-1">
-          <label className="text-[12px] font-semibold text-on-surface-variant" htmlFor="alert-email">
-            Email Address
-          </label>
-          <input
-            id="alert-email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="aapka-email@example.com"
-            className="h-11 px-2.5 bg-surface-container-low text-on-surface text-[14px] rounded-lg outline-none focus:bg-surface-container"
-          />
-          {error && <span className="text-[12px] text-error font-medium">{error}</span>}
-        </div>
-
-        <button
-          disabled={submitting}
-          className="h-12 bg-primary hover:bg-primary-container disabled:opacity-60 text-on-primary text-[14px] font-semibold rounded-lg flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-transform mt-1 cursor-pointer"
-          type="submit"
-        >
-          <CheckCircle2 className="w-[18px] h-[18px]" />
-          <span>{submitting ? "Bhej raha hai..." : "Alert Confirm Karein"}</span>
-        </button>
-
-        <span className="text-[12px] font-semibold text-outline text-center">
-          Koi CNIC nahi · Hamesha muft
-        </span>
-      </form>
+      </div>
     </div>
   );
 }
@@ -161,28 +514,25 @@ export function AlertModal() {
 export function ToastHost() {
   const toasts = useUIStore((s) => s.toasts);
   const dismiss = useUIStore((s) => s.dismissToast);
-
   if (toasts.length === 0) return null;
 
   return (
-    <div className="fixed bottom-20 md:bottom-6 left-4 right-4 md:left-auto md:right-6 md:w-96 z-50 flex flex-col gap-2">
+    <div className="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-sm">
       {toasts.map((t) => (
         <div
           key={t.id}
-          className="p-3 bg-inverse-surface text-inverse-on-surface rounded-xl shadow-2xl flex items-center gap-2.5"
+          className="bg-on-surface text-surface rounded-xl px-4 py-3 shadow-lg flex items-start gap-2.5"
         >
-          <BellRing className="w-6 h-6 text-tertiary-fixed flex-shrink-0" />
-          <div className="flex flex-col flex-1 min-w-0">
-            <span className="text-[14px] font-semibold text-surface-container-lowest">
-              {t.title}
-            </span>
+          <CheckCircle2 className="w-5 h-5 text-tertiary-fixed-dim flex-shrink-0 mt-0.5" />
+          <div className="flex-1 min-w-0">
+            <p className="text-[13px] font-semibold">{t.title}</p>
             {t.description && (
-              <span className="text-[13px] text-outline-variant">{t.description}</span>
+              <p className="text-[12px] text-surface/80 mt-0.5">{t.description}</p>
             )}
           </div>
           <button
-            aria-label="Close toast"
-            className="text-outline-variant hover:text-white"
+            aria-label="Close"
+            className="text-surface/60 hover:text-surface cursor-pointer"
             onClick={() => dismiss(t.id)}
             type="button"
           >
