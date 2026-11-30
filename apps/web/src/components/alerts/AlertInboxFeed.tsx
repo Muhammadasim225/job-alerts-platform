@@ -72,11 +72,11 @@ export function AlertInboxFeed({
     <div className="flex flex-col gap-5">
       {/* Tab Navigation & Mark All Read */}
       <div className="bg-surface-container-lowest rounded-xl p-2 shadow-sm border border-outline-variant/20 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
-        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist">
           <button
             type="button"
             onClick={() => setTab("unread")}
-            className={`px-3.5 py-2 rounded-lg text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 ${
+            className={`px-3.5 py-2 rounded-full sm:rounded-lg text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 ${
               tab === "unread"
                 ? "bg-primary-container text-on-primary shadow-xs"
                 : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container"
