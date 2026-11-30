@@ -2,15 +2,20 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
+  AlarmClock,
   BadgeCheck,
   BellRing,
   BookOpen,
   Calendar,
   ChevronDown,
   ChevronRight,
+  Clock,
+  ExternalLink,
+  GraduationCap,
   Home,
   Hospital,
   Info,
+  ShieldCheck,
 } from "lucide-react";
 import { getListings } from "@/lib/api/client";
 import { ListingCard } from "@/components/listing/ListingCard";
@@ -46,6 +51,13 @@ const FAQS = [
   },
 ];
 
+const OFFICIAL_PORTALS = [
+  { name: "AIOU Official CMS", domain: "aiou.edu.pk/admission", href: "https://www.aiou.edu.pk" },
+  { name: "PNC Portal (Nursing)", domain: "pnc.org.pk", href: "https://www.pnc.org.pk" },
+  { name: "NTS Application Desk", domain: "nts.org.pk", href: "https://www.nts.org.pk" },
+  { name: "DUHS Admissions", domain: "duhs.edu.pk", href: "https://www.duhs.edu.pk" },
+];
+
 export default async function AdmissionsPage({
   searchParams,
 }: {
@@ -53,17 +65,18 @@ export default async function AdmissionsPage({
 }) {
   const sp = await searchParams;
   const track = typeof sp.track === "string" ? sp.track : "";
+  const q = typeof sp.q === "string" ? sp.q.trim() : "";
 
   const queryParams =
     track === "aiou"
-      ? { q: "AIOU" }
+      ? { q: q || "AIOU" }
       : track === "bsn"
-        ? { program_level: "BSN" }
+        ? { program_level: "BSN", q: q || undefined }
         : track === "medical"
-          ? { q: "Medical" }
+          ? { q: q || "Medical" }
           : track === "postgrad"
-            ? { program_level: "MPhil" }
-            : {};
+            ? { program_level: "MPhil", q: q || undefined }
+            : { q: q || undefined };
 
   const page = await getListings({
     kind: "admission",
@@ -98,14 +111,14 @@ export default async function AdmissionsPage({
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto flex flex-col pb-12">
+    <div className="w-full max-w-[1120px] mx-auto flex flex-col pb-12">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
       />
 
-      {/* Breadcrumbs & Verified Status */}
-      <div className="px-4 md:px-8 pt-4 pb-2 flex flex-col gap-1.5">
+      {/* Breadcrumbs & Telemetry Header */}
+      <div className="px-4 md:px-8 pt-4 pb-3 flex flex-col gap-2">
         <nav
           aria-label="Breadcrumb"
           className="flex items-center gap-1.5 text-on-surface-variant text-[12px] font-semibold"
@@ -115,226 +128,305 @@ export default async function AdmissionsPage({
             <span>Home</span>
           </Link>
           <span className="text-outline">›</span>
-          <span className="text-primary font-bold">Admissions Tracker</span>
+          <span className="text-primary font-bold">Admissions</span>
         </nav>
 
-        <h1 className="text-[24px] md:text-[32px] font-bold text-on-surface tracking-tight leading-tight">
-          University &amp; Nursing Admissions 2026 – Last Dates, Entry Tests &amp; Online Apply
-        </h1>
-
-        <div className="flex items-center gap-2.5 flex-wrap mt-1">
-          <div className="inline-flex items-center gap-1 bg-surface-container-high px-2.5 py-1 rounded-full text-primary text-[11px] font-semibold">
-            <BadgeCheck className="w-4 h-4 text-primary" />
-            <span>{page.total} Open Programs</span>
-          </div>
-          {closingSoon > 0 && (
-            <>
-              <span className="inline-block w-1 h-1 rounded-full bg-outline" />
-              <span className="text-[11px] text-error font-semibold">
-                {closingSoon} Closing This Week
-              </span>
-            </>
-          )}
-          <span className="inline-block w-1 h-1 rounded-full bg-outline" />
-          <span className="text-[11px] text-on-surface-variant">Official Commission &amp; University Portals</span>
+        <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-2">
+          <h1 className="text-[24px] md:text-[30px] font-bold text-primary-container tracking-tight leading-tight">
+            University &amp; Nursing Admissions 2026 – Last Dates, Entry Tests &amp; Online Apply
+          </h1>
+          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold text-on-surface-variant bg-surface-container px-2.5 py-1 rounded-full shrink-0 self-start">
+            <span className="w-2 h-2 rounded-full bg-primary" />
+            Official Portals Synced
+          </span>
         </div>
-      </div>
 
-      {/* Branded Hand-Bell Admission Alert Card */}
-      <div className="px-4 md:px-8 my-3">
-        <div className="bg-tertiary-fixed rounded-xl p-4 shadow-sm flex items-start gap-3">
-          <div className="w-10 h-10 rounded-full bg-tertiary-container flex items-center justify-center flex-shrink-0 text-on-tertiary shadow-sm">
-            <BellRing className="w-5 h-5" />
+        {/* 4-Card Desktop / 2x2 Mobile Telemetry Strip */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 p-2.5 bg-surface-container-low rounded-xl mt-1">
+          <div className="flex items-center gap-2 px-2">
+            <GraduationCap className="w-5 h-5 text-primary-container flex-shrink-0" />
+            <div>
+              <div className="text-[18px] font-semibold text-primary-container leading-none">
+                {page.total}
+              </div>
+              <div className="text-[12px] text-on-surface-variant">Open Programs</div>
+            </div>
           </div>
-          <div className="flex-1 min-w-0">
-            <h2 className="text-[15px] text-on-tertiary-fixed font-bold leading-snug">
-              AIOU, Nursing &amp; Medical Admissions ki Last Date ka Free Alert
-            </h2>
-            <p className="text-[13px] text-on-tertiary-fixed-variant mt-1 leading-relaxed">
-              Admission form aate hi alert aur aakhri tareekh se 2 din pehle reminder paayein. Zero fees.
-            </p>
-            <div className="mt-3 flex items-center gap-3">
-              <AlertTriggerButton label="Free Admission Alert" variant="secondary" />
-              <span className="font-mono text-[11px] text-on-tertiary-fixed-variant font-medium">
-                Hamesha Muft
-              </span>
+          <div className="flex items-center gap-2 px-2">
+            <AlarmClock className="w-5 h-5 text-error flex-shrink-0" />
+            <div>
+              <div className="text-[18px] font-semibold text-error leading-none">
+                {closingSoon}
+              </div>
+              <div className="text-[12px] text-on-surface-variant">Closing This Week</div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 px-2">
+            <BadgeCheck className="w-5 h-5 text-secondary flex-shrink-0" />
+            <div>
+              <div className="text-[13px] font-semibold text-on-surface leading-none">
+                PNC &amp; HEC
+              </div>
+              <div className="text-[12px] text-on-surface-variant">Verified Institutes</div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 px-2">
+            <Clock className="w-5 h-5 text-outline flex-shrink-0" />
+            <div>
+              <div className="font-mono text-[12px] font-semibold text-on-surface leading-none">
+                Daily Feed
+              </div>
+              <div className="text-[12px] text-on-surface-variant">Official Notices</div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Horizontal Filter Pills */}
+      {/* Hero Alert Banner */}
+      <div className="px-4 md:px-8 my-2">
+        <div className="bg-tertiary-fixed md:bg-surface-container-low rounded-xl p-4 md:p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 md:w-12 md:h-12 rounded-xl bg-tertiary-container md:bg-tertiary-fixed flex items-center justify-center flex-shrink-0 text-on-tertiary md:text-tertiary-container shadow-sm">
+              <BellRing className="w-5 h-5 md:w-6 md:h-6" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-[16px] md:text-[18px] text-on-surface font-bold leading-snug">
+                AIOU, Nursing &amp; Medical Admissions ki Last Date ka Free Alert
+              </h2>
+              <p className="text-[13px] md:text-[14px] text-on-surface-variant mt-0.5 leading-relaxed max-w-2xl">
+                Admission form aate hi alert aur aakhri tareekh se 2 din pehle email &amp; push reminder paayein. Zero charges.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-3 shrink-0">
+            <AlertTriggerButton label="Free Admission Alert" variant="secondary" />
+          </div>
+        </div>
+      </div>
+
+      {/* Filter & Search Bar */}
       <Suspense fallback={null}>
         <AdmissionFilterBar total={page.total} />
       </Suspense>
 
-      {/* Visual Session Banner (0 KB image cost) */}
-      <div className="px-4 md:px-8 mb-4">
-        <div className="w-full rounded-xl p-4 md:p-5 bg-gradient-to-r from-primary via-primary-container to-secondary text-on-primary shadow-sm flex flex-col justify-end">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-secondary-fixed">
-            Session 2026
-          </span>
-          <h2 className="text-[18px] md:text-[20px] font-bold leading-tight mt-0.5">
-            Government &amp; PNC Certified Admissions
-          </h2>
-          <p className="text-[13px] text-on-primary-container mt-0.5">
-            Verify challan codes, entry tests, and official last dates
-          </p>
-        </div>
-      </div>
-
-      {/* Admissions Listings */}
-      <section className="px-4 md:px-8 flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-[18px] font-bold text-on-surface">
-            Open Admissions ({page.total})
-          </h2>
-          <span className="text-[12px] font-semibold text-primary">Sort: Closing Soon</span>
-        </div>
-
-        {page.items.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {page.items.map((item) => (
-              <ListingCard key={item.id} item={item} />
-            ))}
+      {/* Main 2-Column Layout on Desktop (8 cols content + 4 cols sticky sidebar) */}
+      <div className="px-4 md:px-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* LEFT COLUMN (8 cols) */}
+        <div className="lg:col-span-8 flex flex-col gap-6 min-w-0">
+          {/* Visual Session Banner (0 KB image cost) */}
+          <div className="w-full rounded-xl p-4 md:p-5 bg-gradient-to-r from-primary via-primary-container to-secondary text-on-primary shadow-sm">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-secondary-fixed">
+              Session 2026
+            </span>
+            <h2 className="text-[18px] md:text-[20px] font-bold leading-tight mt-0.5">
+              Government &amp; PNC Certified Admissions
+            </h2>
+            <p className="text-[13px] text-on-primary-container mt-0.5">
+              Verify challan codes, entry tests, and official last dates
+            </p>
           </div>
-        ) : (
-          <div className="p-4 bg-surface-container-lowest rounded-xl text-[14px] text-on-surface-variant">
-            Is waqt is category mein koi open admission listing database mein mojood nahi. Nayi announcement aate hi yahan nazar aayegi.
-          </div>
-        )}
-      </section>
 
-      {/* Interactive Eligibility Checker */}
-      <div className="px-4 md:px-8 mt-6">
-        <AdmissionEligibilityWidget />
-      </div>
-
-      {/* 4-Step Online Apply Guide */}
-      <section className="px-4 md:px-8 mt-6">
-        <div className="mb-2">
-          <h2 className="text-[18px] font-bold text-on-surface">Online Apply Kaise Karein?</h2>
-          <p className="text-[13px] text-on-surface-variant">
-            4 aasan marahil mein apna admission form submit karein
-          </p>
-        </div>
-        <div className="bg-surface-container-lowest rounded-xl p-4 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[
-            {
-              n: "1",
-              t: "Prospectus & Challan Generation",
-              d: "University portal par profile banayein aur challan download karein. Fees JazzCash, Easypaisa ya bank counter par jama hoti hai.",
-            },
-            {
-              n: "2",
-              t: "Portal Registration (OAS / PNC)",
-              d: "Apna CNIC/B-Form number aur active email/phone darj kar ke verification hasil karein.",
-            },
-            {
-              n: "3",
-              t: "Document & Domicile Upload",
-              d: "Matric/FSc result card, tasweer aur domicile certificate ki saaf scan copy upload karein.",
-            },
-            {
-              n: "4",
-              t: "Challan Confirmation & Tracking ID",
-              d: "Fee adaigi ke baad transaction ID verify kar ke application confirmation form save kar lein.",
-            },
-          ].map((s) => (
-            <div key={s.n} className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-full bg-primary-container text-on-primary font-bold font-mono text-[13px] flex items-center justify-center flex-shrink-0">
-                {s.n}
-              </div>
-              <div className="flex-1 min-w-0">
-                <h3 className="text-[14px] text-on-surface font-bold">{s.t}</h3>
-                <p className="text-[13px] text-on-surface-variant mt-0.5 leading-relaxed">{s.d}</p>
-              </div>
+          {/* Admissions Feed */}
+          <section className="flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[18px] md:text-[20px] font-bold text-on-surface">
+                Open Admissions ({page.total})
+              </h2>
+              <span className="text-[12px] font-semibold text-primary">Sort: Closing Soon</span>
             </div>
-          ))}
-        </div>
-      </section>
 
-      {/* Admissions Directory */}
-      <section className="px-4 md:px-8 mt-6">
-        <h2 className="text-[18px] font-bold text-on-surface mb-2">
-          Admissions Directory &amp; Schedules
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-          {[
-            {
-              href: "/org/aiou",
-              icon: BookOpen,
-              title: "AIOU Programs Catalog 2026",
-              sub: "Matric, FA, BS, B.Ed & MPhil schedules",
-            },
-            {
-              href: "/admissions?track=bsn",
-              icon: Hospital,
-              title: "Nursing Colleges (BSN)",
-              sub: "Punjab, Sindh & KPK government colleges",
-            },
-            {
-              href: "/nts",
-              icon: Calendar,
-              title: "Entry Tests (NTS NAT)",
-              sub: "NTS NAT, GAT & university screening tests",
-            },
-          ].map((dir) => {
-            const Icon = dir.icon;
-            return (
-              <Link
-                key={dir.title}
-                href={dir.href}
-                className="bg-surface-container-lowest p-3.5 rounded-xl shadow-sm flex items-center justify-between hover:bg-surface-container transition-colors"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary flex-shrink-0">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-[14px] text-on-surface font-bold">{dir.title}</h3>
-                    <p className="text-[12px] text-on-surface-variant">{dir.sub}</p>
-                  </div>
-                </div>
-                <ChevronRight className="w-5 h-5 text-outline flex-shrink-0" />
-              </Link>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* FAQ Accordion */}
-      <section className="px-4 md:px-8 mt-6">
-        <h2 className="text-[18px] font-bold text-on-surface mb-2">
-          Frequently Asked Questions
-        </h2>
-        <div className="flex flex-col gap-2">
-          {FAQS.map((f, idx) => (
-            <details
-              key={f.q}
-              open={idx === 0}
-              className="group bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm"
-            >
-              <summary className="p-3.5 flex items-center justify-between cursor-pointer list-none select-none text-[14px] font-bold text-on-surface">
-                <span className="pr-2">{f.q}</span>
-                <ChevronDown className="w-5 h-5 text-primary group-open:rotate-180 transition-transform flex-shrink-0" />
-              </summary>
-              <div className="px-3.5 pb-3.5 text-[13px] text-on-surface-variant leading-relaxed">
-                {f.a}
+            {page.items.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                {page.items.map((item) => (
+                  <ListingCard key={item.id} item={item} />
+                ))}
               </div>
-            </details>
-          ))}
-        </div>
-      </section>
+            ) : (
+              <div className="p-4 bg-surface-container-lowest rounded-xl text-[14px] text-on-surface-variant shadow-sm">
+                Is waqt is category mein koi open admission listing database mein mojood nahi. Nayi announcement aate hi yahan nazar aayegi.
+              </div>
+            )}
+          </section>
 
-      {/* Civic Utility Disclaimer */}
-      <div className="px-4 md:px-8 mt-6">
-        <div className="bg-surface-container-low p-4 rounded-xl text-center flex flex-col items-center gap-2">
-          <div className="w-7 h-7 rounded-full bg-outline-variant flex items-center justify-center text-on-surface-variant">
-            <Info className="w-4 h-4" />
+          {/* Mobile-only Eligibility Widget (Desktop shows it in sticky sidebar) */}
+          <div className="lg:hidden">
+            <AdmissionEligibilityWidget />
           </div>
-          <p className="text-[12px] text-on-surface-variant leading-relaxed max-w-2xl">
-            <strong>LastBell Admissions Tracker</strong> ek ghair-sarkari maloomati utility hai. Hum AIOU, PNC ya kisi university se munsalik nahi hain. Admissions details aur challan verification direct official websites se tasdeeq karein.
+
+          {/* 4-Step Online Apply Guide */}
+          <section className="bg-surface-container-low p-4 md:p-5 rounded-xl shadow-sm flex flex-col gap-3">
+            <div>
+              <h2 className="text-[18px] md:text-[20px] font-bold text-on-surface">
+                Online Apply Kaise Karein? (4 Aasan Marahil)
+              </h2>
+              <p className="text-[13px] text-on-surface-variant">
+                Kisi agent ko extra fees mat dein — mobile ya computer se asani se apply karein:
+              </p>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {[
+                {
+                  n: "01",
+                  t: "Challan Generation",
+                  d: "University portal par profile banayein aur fee challan form generate karein.",
+                },
+                {
+                  n: "02",
+                  t: "Portal Registration",
+                  d: "Apne CNIC / B-Form aur active email/phone ke zariye verification hasil karein.",
+                },
+                {
+                  n: "03",
+                  t: "Documents Upload",
+                  d: "Matric/FSc result card, domicile aur tasweer ki saaf scan copy upload karein.",
+                },
+                {
+                  n: "04",
+                  t: "Tracking ID Mehfooz",
+                  d: "Fee adaigi ke baad confirmation slip aur Tracking ID print ya save karein.",
+                },
+              ].map((s) => (
+                <div
+                  key={s.n}
+                  className="bg-surface-container-lowest p-3.5 rounded-lg shadow-sm flex flex-col gap-1"
+                >
+                  <span className="font-mono text-[12px] font-bold text-primary-container bg-surface-container px-2 py-0.5 rounded self-start">
+                    {s.n}
+                  </span>
+                  <h3 className="text-[15px] font-semibold text-on-surface">{s.t}</h3>
+                  <p className="text-[13px] text-on-surface-variant leading-relaxed">{s.d}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          {/* Specialized Portals Grid */}
+          <section className="flex flex-col gap-3">
+            <h2 className="text-[18px] md:text-[20px] font-bold text-on-surface">
+              Admissions Directory &amp; Schedules
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {[
+                {
+                  href: "/org/aiou",
+                  icon: BookOpen,
+                  title: "AIOU Programs Catalog 2026",
+                  sub: "Matric, FA, BS, B.Ed & MPhil schedules",
+                },
+                {
+                  href: "/admissions?track=bsn",
+                  icon: Hospital,
+                  title: "Nursing Colleges (BSN)",
+                  sub: "Punjab, Sindh & KPK government colleges",
+                },
+                {
+                  href: "/nts",
+                  icon: Calendar,
+                  title: "Entry Tests (NTS NAT)",
+                  sub: "NTS NAT, GAT & university screening tests",
+                },
+              ].map((dir) => {
+                const Icon = dir.icon;
+                return (
+                  <Link
+                    key={dir.title}
+                    href={dir.href}
+                    className="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow group"
+                  >
+                    <div>
+                      <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center mb-2 text-primary-container group-hover:bg-primary-container group-hover:text-on-primary transition-colors">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <h3 className="text-[15px] text-on-surface font-bold">{dir.title}</h3>
+                      <p className="text-[13px] text-on-surface-variant mt-1">{dir.sub}</p>
+                    </div>
+                    <span className="mt-3 text-[12px] text-primary-container font-semibold inline-flex items-center gap-1">
+                      <span>Explore</span>
+                      <ChevronRight className="w-4 h-4" />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* FAQ Accordion */}
+          <section className="flex flex-col gap-3">
+            <h2 className="text-[18px] md:text-[20px] font-bold text-on-surface">
+              Admissions FAQs
+            </h2>
+            <div className="flex flex-col gap-2">
+              {FAQS.map((f, idx) => (
+                <details
+                  key={f.q}
+                  open={idx === 0}
+                  className="group bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm"
+                >
+                  <summary className="p-3.5 flex items-center justify-between cursor-pointer list-none select-none text-[14px] font-bold text-on-surface">
+                    <span className="pr-2">{f.q}</span>
+                    <ChevronDown className="w-5 h-5 text-primary group-open:rotate-180 transition-transform flex-shrink-0" />
+                  </summary>
+                  <div className="px-3.5 pb-3.5 text-[13px] text-on-surface-variant leading-relaxed">
+                    {f.a}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        {/* RIGHT STICKY SIDEBAR (4 cols on desktop) */}
+        <aside className="lg:col-span-4 flex flex-col gap-4 min-w-0 lg:sticky lg:top-20">
+          <div className="hidden lg:block">
+            <AdmissionEligibilityWidget />
+          </div>
+
+          <div className="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <h3 className="text-[14px] font-bold uppercase tracking-wider text-on-surface">
+                Official Portals
+              </h3>
+              <span className="font-mono text-[11px] text-secondary font-semibold">
+                Verified
+              </span>
+            </div>
+            <div className="divide-y divide-surface-container">
+              {OFFICIAL_PORTALS.map((p) => (
+                <a
+                  key={p.name}
+                  href={p.href}
+                  rel="noopener"
+                  target="_blank"
+                  className="flex items-center justify-between py-2.5 hover:text-primary transition-colors"
+                >
+                  <div>
+                    <div className="text-[14px] font-semibold text-on-surface">{p.name}</div>
+                    <div className="text-[12px] text-on-surface-variant">{p.domain}</div>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-primary-container flex-shrink-0" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-surface-container-high p-4 rounded-xl flex flex-col gap-1.5">
+            <div className="flex items-center gap-1.5 text-[14px] font-bold text-on-surface">
+              <ShieldCheck className="w-4 h-4 text-primary-container" />
+              <span>LastBell Civic Verification</span>
+            </div>
+            <p className="text-[13px] text-on-surface-variant leading-relaxed">
+              Tamam dakhla updates direct official notices aur university websites se verify ki jati hain. Kisi unverified source ko portal par jagah nahi di jati.
+            </p>
+          </div>
+        </aside>
+      </div>
+
+      {/* Mobile Disclaimer */}
+      <div className="lg:hidden px-4 mt-6">
+        <div className="bg-surface-container-low p-4 rounded-xl text-center flex flex-col items-center gap-1.5">
+          <Info className="w-4 h-4 text-outline" />
+          <p className="text-[12px] text-on-surface-variant leading-relaxed">
+            <strong>LastBell Admissions Tracker</strong> ek independent maloomati utility hai. Hamesha official university website se tasdeeq karein.
           </p>
         </div>
       </div>
