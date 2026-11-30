@@ -20,6 +20,8 @@ import {
   X,
 } from "lucide-react";
 import { z } from "zod";
+import type { ListingSummary } from "@/lib/api/types";
+import { formatShortDate, listingHref } from "@/lib/domain/dates";
 import { useUIStore } from "@/lib/store/ui";
 
 const QUICK_LOCATIONS = [
@@ -82,6 +84,8 @@ export function AlertModal() {
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [verified, setVerified] = useState(false);
+  const [matches, setMatches] = useState<ListingSummary[]>([]);
+  const [pushStatus, setPushStatus] = useState<"idle" | "granted" | "denied">("idle");
   const [isPending, startTransition] = useTransition();
   const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
 
@@ -168,11 +172,27 @@ export function AlertModal() {
           "Alert Activate Ho Gaya!",
           "Ab har nayi matching job aur 2-din pehle deadline reminder milega."
         );
+        const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
+        fetch(`${apiBase}/v1/listings?limit=3&sort=closing_soon`)
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data: { items?: ListingSummary[] } | null) => {
+            if (data?.items) setMatches(data.items.slice(0, 3));
+          })
+          .catch(() => {});
         router.refresh();
       } catch {
         setError("Network error. Dobara koshish karein.");
       }
     });
+  }
+
+  async function requestBrowserPush() {
+    if (typeof window === "undefined" || !("Notification" in window)) {
+      setPushStatus("denied");
+      return;
+    }
+    const perm = await Notification.requestPermission();
+    setPushStatus(perm === "granted" ? "granted" : "denied");
   }
 
   function handleOtpChange(idx: number, val: string) {
@@ -590,21 +610,122 @@ export function AlertModal() {
           {step === 3 && (
             <form id="modal-otp-form" onSubmit={handleSendOtp} className="space-y-4">
               {verified ? (
-                <div className="p-4 rounded-xl bg-[#DCFCE7] text-[#14532D] space-y-2">
-                  <div className="flex items-center gap-2 font-bold text-[14px]">
-                    <CheckCircle2 className="w-5 h-5 text-[#166534]" />
-                    <span>Confirm &amp; Alert Activate Ho Gaya!</span>
+                <div className="space-y-4">
+                  {/* Celebration Header */}
+                  <div className="text-center">
+                    <div className="w-14 h-14 rounded-full bg-secondary-fixed flex items-center justify-center mx-auto mb-2.5 shadow-sm">
+                      <CheckCircle2 className="w-8 h-8 text-primary" />
+                    </div>
+                    <h3 className="text-[20px] font-bold text-on-surface tracking-tight">
+                      Aap ka alert lag gaya! ✓
+                    </h3>
+                    <p className="text-[12px] text-on-surface-variant mt-1 leading-relaxed">
+                      Aap ke email <strong className="text-on-surface">{email}</strong> par tasdeeqi email bhej di gayi hai.
+                    </p>
+                    <div className="mt-2.5 inline-flex flex-wrap items-center justify-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-on-surface-variant text-[11px] font-semibold">
+                      <span>{locations.length > 0 ? locations.join(", ") : "All Pakistan"}</span>
+                      <span>•</span>
+                      <span>{EDUCATION_BOXES.find((x) => x.value === education)?.label}</span>
+                      <span>•</span>
+                      <span>{age} Saal</span>
+                    </div>
                   </div>
-                  <p className="text-[13px]">
-                    Aap ka email verify ho chuka hai. Nayi matching jobs aur deadline reminders aap ke inbox mein aayenge.
-                  </p>
-                  <Link
-                    href="/alerts"
-                    onClick={handleClose}
-                    className="inline-flex items-center gap-1 text-[13px] font-bold underline"
-                  >
-                    Mere Saved Alerts Dekhein →
-                  </Link>
+
+                  {/* Browser Push Opt-in Card */}
+                  <div className="bg-tertiary-fixed/35 rounded-xl p-3.5 text-left space-y-2.5">
+                    <div className="flex items-start gap-2.5">
+                      <div className="w-8 h-8 rounded-lg bg-tertiary-fixed-dim/40 flex items-center justify-center shrink-0">
+                        <BellRing className="w-4 h-4 text-tertiary" />
+                      </div>
+                      <div>
+                        <h4 className="text-[14px] font-bold text-on-surface">
+                          Browser notifications on karein 🔔
+                        </h4>
+                        <p className="text-[11px] text-on-surface-variant mt-0.5 leading-snug">
+                          Job aate hi seedha phone aur computer par notification milegi.
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={requestBrowserPush}
+                      disabled={pushStatus === "granted"}
+                      className={`w-full h-10 rounded-lg text-[12px] font-bold flex items-center justify-center gap-1.5 shadow-sm transition-colors cursor-pointer ${
+                        pushStatus === "granted"
+                          ? "bg-primary text-on-primary"
+                          : "bg-primary-container hover:bg-primary text-on-primary"
+                      }`}
+                    >
+                      <BellRing className="w-4 h-4" />
+                      <span>
+                        {pushStatus === "granted"
+                          ? "✓ Push Notifications Enabled"
+                          : pushStatus === "denied"
+                            ? "Browser Settings se Allow Karein"
+                            : "Browser Notifications On Karein"}
+                      </span>
+                    </button>
+                  </div>
+
+                  {/* 3 Instant Matched Listings Preview */}
+                  {matches.length > 0 && (
+                    <div className="space-y-2 text-left">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-[13px] font-bold text-on-surface">
+                          Aap ko aisi jobs milengi:
+                        </h4>
+                        <span className="font-mono text-[11px] text-primary font-semibold">
+                          {matches.length} Active Matches
+                        </span>
+                      </div>
+                      <div className="space-y-1.5">
+                        {matches.map((m) => (
+                          <Link
+                            key={m.id}
+                            href={listingHref(m)}
+                            onClick={handleClose}
+                            className="block p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-[11px] text-on-surface-variant truncate">
+                                {m.org?.short_name || m.organization || m.source.toUpperCase()}
+                              </span>
+                              {m.days_left !== null && !m.is_expired && (
+                                <span className="px-2 py-0.5 rounded-full bg-error-container text-on-error-container text-[10px] font-semibold shrink-0">
+                                  {m.days_left} din baqi
+                                </span>
+                              )}
+                            </div>
+                            <p className="text-[13px] font-semibold text-on-surface truncate mt-0.5">
+                              {m.title}
+                            </p>
+                            <div className="flex items-center justify-between text-[11px] font-mono text-on-surface-variant mt-0.5">
+                              <span>Last: {formatShortDate(m.last_date) ?? "Open"}</span>
+                              <span className="text-primary">{m.cities[0] || "Pakistan"}</span>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Quick Links */}
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <Link
+                      href="/jobs"
+                      onClick={handleClose}
+                      className="py-2.5 px-3 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface text-[12px] font-bold text-center transition-colors"
+                    >
+                      Jobs Dekhein →
+                    </Link>
+                    <Link
+                      href="/alerts"
+                      onClick={handleClose}
+                      className="py-2.5 px-3 rounded-lg bg-primary-container hover:bg-primary text-on-primary text-[12px] font-bold text-center transition-colors"
+                    >
+                      Saved Alerts →
+                    </Link>
+                  </div>
                 </div>
               ) : !sent ? (
                 <>
