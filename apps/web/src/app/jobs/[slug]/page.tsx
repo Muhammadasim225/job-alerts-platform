@@ -27,6 +27,7 @@ import { getHubDetail, getListingBySlug } from "@/lib/api/client";
 import type { ListingDetail } from "@/lib/api/types";
 import { formatBpsRange, formatFullDate, formatShortDate } from "@/lib/domain/dates";
 import { LastBellLogo } from "@/components/layout/LastBellLogo";
+import { AdmissionDetailView } from "@/components/admissions/AdmissionDetailView";
 import { HubView } from "@/components/hub/HubView";
 import { EligibilityChecker } from "@/components/listing/EligibilityChecker";
 import { PrintButton } from "@/components/listing/PrintButton";
@@ -143,6 +144,10 @@ export default async function JobsSlugPage({
   if (!listing) notFound();
   if (listing.slug && listing.slug !== slug) {
     permanentRedirect(`/jobs/${listing.slug}`);
+  }
+
+  if (listing.kind === "admission" || (listing.programs.length > 0 && listing.vacancies.length === 0)) {
+    return <AdmissionDetailView listing={listing} slug={slug} />;
   }
 
   const orgName = listing.org?.name || listing.organization || listing.source.toUpperCase();
