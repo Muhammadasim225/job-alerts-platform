@@ -10,8 +10,9 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-import config
 from ssrf_guard import is_official_url
+
+import config
 
 log = logging.getLogger(__name__)
 

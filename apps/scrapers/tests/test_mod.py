@@ -1,18 +1,16 @@
 """Tests for Ministry of Defence (`mod.gov.pk/Jobs`) scraper, parser, normalizer, and Beat schedule."""
 
-from beat_schedule import BEAT_SCHEDULE
 from mod.client import clean_mod_url
 from mod.normalizer import normalize_mod_job
 from mod.parser import parse_mod_date, parse_mod_jobs
 from ssrf_guard import is_official_url
 
+from beat_schedule import BEAT_SCHEDULE
+
 
 def test_clean_mod_url_encodes_spaces_and_validates_ssrf():
     assert is_official_url("https://www.mod.gov.pk/Jobs")
-    assert (
-        clean_mod_url("/SiteImage/Jobs/Updated .pdf")
-        == "https://www.mod.gov.pk/SiteImage/Jobs/Updated%20.pdf"
-    )
+    assert clean_mod_url("/SiteImage/Jobs/Updated .pdf") == "https://www.mod.gov.pk/SiteImage/Jobs/Updated%20.pdf"
 
 
 def test_parse_mod_date_mm_dd_yyyy():

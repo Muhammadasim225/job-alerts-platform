@@ -102,8 +102,7 @@ def _is_similar_to_existing(key: str, existing_keys: set[str], threshold: float 
     if len(key) < 8:
         return False
     return any(
-        abs(len(key) - len(s)) <= max(3, int(len(s) * 0.2))
-        and SequenceMatcher(None, key, s).ratio() >= threshold
+        abs(len(key) - len(s)) <= max(3, int(len(s) * 0.2)) and SequenceMatcher(None, key, s).ratio() >= threshold
         for s in existing_keys
         if len(s) >= 8
     )

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import pytest
-
 from aiou.client import clean_aiou_url
 from aiou.normalizer import normalize_aiou_noticeboard_job, normalize_aiou_portal_job
 from aiou.parser import (
@@ -13,8 +12,9 @@ from aiou.parser import (
     parse_portal_jobs,
 )
 from aiou.pipeline import crawl_aiou
-from beat_schedule import BEAT_SCHEDULE
 from ssrf_guard import is_official_url
+
+from beat_schedule import BEAT_SCHEDULE
 
 
 def test_ssrf_allows_aiou_and_blocks_private_and_aggregators():
@@ -172,7 +172,7 @@ def test_crawl_aiou_tolerates_portal_failure(monkeypatch):
     monkeypatch.setattr(
         "aiou.pipeline.fetch_noticeboard_html",
         lambda: (
-            '<div>Jobs Currently Available</div>'
+            "<div>Jobs Currently Available</div>"
             '<div class="box-content"><div class="box-title"><h4 class="title">RA Post</h3></div>'
             '<div class="action"><a href="/sites/default/files/2026-12/ra.pdf">Adv</a></div></div></div>'
         ),

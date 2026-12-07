@@ -165,9 +165,7 @@ def summarize(listing: Listing, agg: dict, today: date) -> dict:
 def search_listings(session: Session, f: ListingFilters, sort: str, limit: int, offset: int, today: date):
     base = apply_listing_filters(select(Listing), f, today)
     total = session.scalar(select(func.count()).select_from(base.order_by(None).subquery()))
-    listings = session.scalars(
-        base.options(selectinload(Listing.org)).order_by(*SORTS[sort]).limit(limit).offset(offset)
-    ).all()
+    listings = session.scalars(base.options(selectinload(Listing.org)).order_by(*SORTS[sort]).limit(limit).offset(offset)).all()
     agg = _post_aggregates(session, [l.id for l in listings])
     return [summarize(l, agg[l.id], today) for l in listings], total
 
@@ -208,9 +206,10 @@ def stats(session: Session, today: date) -> dict:
         select(func.count()).select_from(Listing).where(live, Listing.last_date <= today + timedelta(days=7))
     )
     day_start = datetime.combine(today, time.min, tzinfo=PKT)
-    checked_today = session.scalar(
-        select(func.count()).select_from(Listing).where(Listing.scraped_at >= day_start, Listing.kind == "job")
-    ) or 0
+    checked_today = (
+        session.scalar(select(func.count()).select_from(Listing).where(Listing.scraped_at >= day_start, Listing.kind == "job"))
+        or 0
+    )
     return {
         "open_listings": by_kind,
         "open_posts": posts,

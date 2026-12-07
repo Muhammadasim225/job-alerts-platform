@@ -262,8 +262,6 @@ def scrape_nts(self, force: bool = False) -> dict:
             pass
 
 
-
-
 @app.task(
     name="tasks.process_nts_listing",
     autoretry_for=(Exception,),
@@ -372,8 +370,6 @@ def scrape_ppsc(self, include_details: bool = True) -> dict:
             pass
 
 
-
-
 @app.task(
     name="tasks.scrape_fpsc",
     bind=True,
@@ -405,8 +401,6 @@ def scrape_fpsc(self, results_limit: int = 50) -> dict:
             lock.release()
         except Exception:
             pass
-
-
 
 
 @app.task(
@@ -442,8 +436,6 @@ def scrape_spsc(self, results_limit: int = 50) -> dict:
             pass
 
 
-
-
 @app.task(
     name="tasks.scrape_bpsc",
     bind=True,
@@ -475,8 +467,6 @@ def scrape_bpsc(self, results_limit: int = 50) -> dict:
             lock.release()
         except Exception:
             pass
-
-
 
 
 @app.task(
@@ -512,14 +502,13 @@ def scrape_kppsc(self, results_limit: int = 50) -> dict:
             pass
 
 
-
-
 def verify_and_close_expiring_listings() -> dict:
     """Re-check official portals for listings at/past `last_date` before closing them, so date extensions are caught."""
     if not config.DATABASE_URL:
         return {"skipped": "no database"}
 
     from sqlalchemy import select
+
     from shared.db import session_scope
     from shared.matching import PKT
     from shared.models import Listing
@@ -545,33 +534,43 @@ def verify_and_close_expiring_listings() -> dict:
                 rechecked[src] = run_nts_pipeline(include_closed_details=False)
             elif src == "ppsc":
                 from ppsc.pipeline import run_ppsc_pipeline
+
                 rechecked[src] = run_ppsc_pipeline(include_details=False)
             elif src == "fpsc":
                 from fpsc.pipeline import run_fpsc_pipeline
+
                 rechecked[src] = run_fpsc_pipeline()
             elif src == "spsc":
                 from spsc.pipeline import run_spsc_pipeline
+
                 rechecked[src] = run_spsc_pipeline(run_ocr=False)
             elif src == "bpsc":
                 from bpsc.pipeline import run_bpsc_pipeline
+
                 rechecked[src] = run_bpsc_pipeline()
             elif src == "kppsc":
                 from kppsc.pipeline import run_kppsc_pipeline
+
                 rechecked[src] = run_kppsc_pipeline()
             elif src == "punjab_police":
                 from punjab_police.pipeline import run_punjab_police_pipeline
+
                 rechecked[src] = run_punjab_police_pipeline(run_ocr=False)
             elif src == "nadra":
                 from nadra.pipeline import run_nadra_pipeline
+
                 rechecked[src] = run_nadra_pipeline(download_pdfs=False)
             elif src == "mod":
                 from mod.pipeline import run_mod_pipeline
+
                 rechecked[src] = run_mod_pipeline(run_ocr=False)
             elif src in ("fia", "npftas"):
                 from fia.pipeline import run_fia_pipeline
+
                 rechecked[src] = run_fia_pipeline(run_ocr=False)
             elif src == "aiou":
                 from aiou.pipeline import run_aiou_pipeline
+
                 rechecked[src] = run_aiou_pipeline(run_ocr=False)
         except Exception as exc:
             log.warning("Expiry re-check failed for %s: %s", src, exc)
@@ -679,8 +678,6 @@ def scrape_punjab_police(self, force: bool = False) -> dict:
             pass
 
 
-
-
 @app.task(
     name="tasks.scrape_nadra",
     bind=True,
@@ -719,8 +716,6 @@ def scrape_nadra(self, force: bool = False) -> dict:
             pass
 
 
-
-
 @app.task(
     name="tasks.scrape_mod",
     bind=True,
@@ -752,8 +747,6 @@ def scrape_mod(self, force: bool = False) -> dict:
             lock.release()
         except Exception:
             pass
-
-
 
 
 @app.task(
@@ -820,4 +813,3 @@ def scrape_aiou(self, force: bool = False) -> dict:
             lock.release()
         except Exception:
             pass
-

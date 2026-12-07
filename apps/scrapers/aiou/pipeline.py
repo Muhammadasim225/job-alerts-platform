@@ -5,6 +5,8 @@ from __future__ import annotations
 import logging
 import time
 
+from common_dedup import mark_done, should_process
+
 import config
 from aiou.client import (
     download_aiou_attachment,
@@ -14,7 +16,6 @@ from aiou.client import (
 )
 from aiou.normalizer import normalize_aiou_noticeboard_job, normalize_aiou_portal_job
 from aiou.parser import parse_noticeboard_jobs, parse_portal_detail, parse_portal_jobs
-from common_dedup import mark_done, should_process
 from nts.normalizer import save_normalized
 from nts.parser import parse_file
 from nts.store import store_record

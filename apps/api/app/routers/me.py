@@ -187,7 +187,9 @@ def remove_push_subscription(body: PushEndpoint, db: Session = DB, user: User = 
 def list_saved(db: Session = DB, user: User = USER):
     """Listings the user saved ("Reminder lagayein"), newest first."""
     rows = db.scalars(
-        select(SavedListing).where(SavedListing.user_id == user.id).order_by(SavedListing.created_at.desc(), SavedListing.id.desc())
+        select(SavedListing)
+        .where(SavedListing.user_id == user.id)
+        .order_by(SavedListing.created_at.desc(), SavedListing.id.desc())
     ).all()
     summaries = queries.listing_summaries(db, [r.listing_id for r in rows])
     return {
@@ -230,9 +232,7 @@ def unsave_listing(listing_id: int, db: Session = DB, user: User = USER):
 @router.get("/export", response_model=UserExportOut)
 def export_my_data(db: Session = DB, user: User = USER):
     """Download all personal data held for this account."""
-    saved = db.scalars(
-        select(SavedListing).where(SavedListing.user_id == user.id).order_by(SavedListing.created_at.desc())
-    ).all()
+    saved = db.scalars(select(SavedListing).where(SavedListing.user_id == user.id).order_by(SavedListing.created_at.desc())).all()
     alerts = db.scalars(select(Alert).where(Alert.user_id == user.id).order_by(Alert.id.desc())).all()
     devices = db.scalars(
         select(PushSubscription).where(PushSubscription.user_id == user.id).order_by(PushSubscription.created_at.desc())

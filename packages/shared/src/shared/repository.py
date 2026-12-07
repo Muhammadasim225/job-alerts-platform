@@ -5,10 +5,10 @@ are keyed on (source, external_id); a listing's posts/programmes/attachments are
 replaced as a whole on every update, since the advert is the source of truth.
 """
 
-from dataclasses import dataclass
-from datetime import UTC, date, datetime
 import hashlib
 import json
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
 
 from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
@@ -327,9 +327,7 @@ def _record_changes(
 
         if evidence_hash != old_evidence_hash:
             max_ver = session.scalar(
-                select(func.coalesce(func.max(ListingVersion.version_number), 0)).where(
-                    ListingVersion.listing_id == listing.id
-                )
+                select(func.coalesce(func.max(ListingVersion.version_number), 0)).where(ListingVersion.listing_id == listing.id)
             )
             session.add(
                 ListingVersion(

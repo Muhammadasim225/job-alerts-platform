@@ -59,7 +59,10 @@ def test_verify_expiring_marks_failed_source_needs_recheck_and_never_closes(monk
 
     monkeypatch.setattr(tasks.config, "DATABASE_URL", "postgresql://test/test")
     monkeypatch.setattr("shared.db.session_scope", _fake_scope)
-    monkeypatch.setattr("shared.matching.PKT", tasks.timezone(timedelta(hours=5)) if hasattr(tasks, "timezone") else __import__("datetime").timezone(timedelta(hours=5)))
+    monkeypatch.setattr(
+        "shared.matching.PKT",
+        tasks.timezone(timedelta(hours=5)) if hasattr(tasks, "timezone") else __import__("datetime").timezone(timedelta(hours=5)),
+    )
     monkeypatch.setattr(tasks, "_kick_outbox", lambda: None)
 
     def _fail_pp(**_kw):
@@ -68,8 +71,8 @@ def test_verify_expiring_marks_failed_source_needs_recheck_and_never_closes(monk
     def _ok_fpsc(**_kw):
         return {"records_stored": 0}
 
-    import punjab_police.pipeline as pp_pipe
     import fpsc.pipeline as fpsc_pipe
+    import punjab_police.pipeline as pp_pipe
 
     monkeypatch.setattr(pp_pipe, "run_punjab_police_pipeline", _fail_pp)
     monkeypatch.setattr(fpsc_pipe, "run_fpsc_pipeline", _ok_fpsc)

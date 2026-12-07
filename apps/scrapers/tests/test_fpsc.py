@@ -1,23 +1,22 @@
 """Tests for FPSC scraper, RSC payload extraction, normalizer, and Beat schedule."""
 
-from beat_schedule import BEAT_SCHEDULE
 from fpsc.client import extract_pdf_links, extract_rsc_json_array
 from fpsc.normalizer import normalize_fpsc_case
+
+from beat_schedule import BEAT_SCHEDULE
 
 
 def test_extract_rsc_json_array_and_pdf_links():
     html = (
         r'<script>self.__next_f.push([1,"5:{\"initialSection\":\"GR\",'
-        r'\"initialJobs\":[{\"id\":104,\"category\":\"GR\",\"title\":\"GR – Consolidated Advertisement No. 4A/2026\",'
+        r"\"initialJobs\":[{\"id\":104,\"category\":\"GR\",\"title\":\"GR – Consolidated Advertisement No. 4A/2026\","
         r'\"date\":\"2026-11-30\",\"description\":\"<a href=\\\"/uploads/content/1796037081936_Consolidated_Advertisement_No._4A-2026.pdf\\\">Click here</a>\"}]}"]);</script>'
     )
     jobs = extract_rsc_json_array(html, "initialJobs")
     assert len(jobs) == 1
     assert jobs[0]["id"] == 104
     pdfs = extract_pdf_links(jobs[0]["description"])
-    assert pdfs == [
-        "https://www.fpsc.gov.pk/uploads/content/1796037081936_Consolidated_Advertisement_No._4A-2026.pdf"
-    ]
+    assert pdfs == ["https://www.fpsc.gov.pk/uploads/content/1796037081936_Consolidated_Advertisement_No._4A-2026.pdf"]
 
 
 def test_normalize_fpsc_case():

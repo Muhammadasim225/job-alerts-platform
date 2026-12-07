@@ -1,8 +1,9 @@
 """Tests for KPPSC scraper, parser, normalizer, and Beat schedule."""
 
-from beat_schedule import BEAT_SCHEDULE
 from kppsc.normalizer import normalize_kppsc_post
 from kppsc.parser import parse_kppsc_advertisement, parse_kppsc_links
+
+from beat_schedule import BEAT_SCHEDULE
 
 
 def test_parse_kppsc_advertisement_and_normalize():

@@ -15,12 +15,11 @@ import logging
 import re
 import time
 import urllib.parse
+from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Iterator
 
 import config
-from ssrf_guard import is_official_url
 
 log = logging.getLogger(__name__)
 

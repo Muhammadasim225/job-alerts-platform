@@ -128,7 +128,10 @@ def normalize_nadra_job(
                 "fee_pkr": None,
                 "age_min": 18,
                 "age_max": p.get("age_max") or detail.get("age_max") or card.get("age_max"),
-                "qualification": p.get("qualification") or detail.get("qualification_raw") or card.get("qualification_raw") or None,
+                "qualification": p.get("qualification")
+                or detail.get("qualification_raw")
+                or card.get("qualification_raw")
+                or None,
                 "experience": exp_raw,
                 "experience_years_min": exp_years,
                 "mode": "Online",

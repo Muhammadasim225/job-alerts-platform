@@ -5,8 +5,9 @@ from __future__ import annotations
 import logging
 import time
 
-import config
 from common_dedup import mark_done, should_process
+
+import config
 from nts.normalizer import save_normalized
 from nts.parser import parse_file
 from nts.store import store_record

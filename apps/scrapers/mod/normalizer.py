@@ -64,11 +64,7 @@ def normalize_mod_job(
     title = (row.get("title") or "").strip()
     detail_id = row.get("detail_id")
     fallback = row.get("detail_url") or row.get("pdf_url") or title
-    listing_id = (
-        f"mod-{detail_id[:20]}"
-        if detail_id
-        else f"mod-{hashlib.sha1(fallback.encode('utf-8')).hexdigest()[:10]}"
-    )
+    listing_id = f"mod-{detail_id[:20]}" if detail_id else f"mod-{hashlib.sha1(fallback.encode('utf-8')).hexdigest()[:10]}"
 
     combined = f"{title}\n{(pdf_text or '')[:2000]}"
     provinces, cities = _infer_location(combined)

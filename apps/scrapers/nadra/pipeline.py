@@ -6,8 +6,9 @@ import logging
 import time
 from contextlib import nullcontext
 
-import config
 from common_dedup import mark_done, should_process
+
+import config
 from nadra.client import open_nadra_session
 from nadra.normalizer import normalize_nadra_job, stable_nadra_listing_id
 from nadra.parser import parse_nadra_cards, parse_nadra_detail

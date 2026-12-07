@@ -7,8 +7,9 @@ import logging
 import time
 from datetime import UTC, datetime
 
-import config
 from common_dedup import mark_done, should_process
+
+import config
 from nts.normalizer import save_normalized
 from nts.store import store_record
 from nts.tables import extract_post_table
@@ -40,7 +41,9 @@ def crawl_spsc(*, include_closed: bool = False, results_limit: int = 50) -> dict
     }
 
 
-def run_spsc_pipeline(*, include_closed: bool = False, results_limit: int = 50, run_ocr: bool = True, force: bool = False) -> dict:
+def run_spsc_pipeline(
+    *, include_closed: bool = False, results_limit: int = 50, run_ocr: bool = True, force: bool = False
+) -> dict:
     """Scrape open SPSC advertisements, optionally OCR scanned PDFs, normalize, and store to Postgres."""
     started = time.monotonic()
     crawl = crawl_spsc(include_closed=include_closed, results_limit=results_limit)

@@ -17,8 +17,12 @@ _TABLE_RE = re.compile(r"<table[^>]*>(.*?)</table>", re.I | re.S)
 _ROW_RE = re.compile(r"<tr[^>]*>(.*?)</tr>", re.I | re.S)
 _CELL_RE = re.compile(r"<t[hd][^>]*>(.*?)</t[hd]>", re.I | re.S)
 
-_OPEN_DATE_RE = re.compile(r"(?:Open(?:ing)?\s*Date|Posted\s*On)\s*[:\-]?\s*([0-9]{1,2}-[A-Za-z]{3,9}-20\d{2}|20\d{2}-\d{2}-\d{2})", re.I)
-_LAST_DATE_RE = re.compile(r"(?:Last\s*Date|Apply\s*Before|Closing\s*Date)\s*[:\-]?\s*([0-9]{1,2}-[A-Za-z]{3,9}-20\d{2}|20\d{2}-\d{2}-\d{2})", re.I)
+_OPEN_DATE_RE = re.compile(
+    r"(?:Open(?:ing)?\s*Date|Posted\s*On)\s*[:\-]?\s*([0-9]{1,2}-[A-Za-z]{3,9}-20\d{2}|20\d{2}-\d{2}-\d{2})", re.I
+)
+_LAST_DATE_RE = re.compile(
+    r"(?:Last\s*Date|Apply\s*Before|Closing\s*Date)\s*[:\-]?\s*([0-9]{1,2}-[A-Za-z]{3,9}-20\d{2}|20\d{2}-\d{2}-\d{2})", re.I
+)
 _AGE_RE = re.compile(r"Age\s*Limit\s*[:\-]?\s*(\d{2})\s*(?:Years?|Yrs?)?", re.I)
 _QUAL_RE = re.compile(r"(?:Qualification|Education(?:al\s*Background)?)\s*[:\-]?\s*([^\n<]{3,200})", re.I)
 _LOC_RE = re.compile(r"(?:Location|Job\s*Location)\s*[:\-]?\s*([^\n<]{2,150})", re.I)

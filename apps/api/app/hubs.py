@@ -43,9 +43,7 @@ def list_hubs(session: Session, today: date) -> list[dict]:
     for h in hubs:
         cond = _hub_condition(h)
         open_count = session.scalar(select(func.count()).select_from(Listing).where(live, cond)) or 0
-        female_count = (
-            session.scalar(select(func.count()).select_from(Listing).where(live, cond, _female_eligible_exists())) or 0
-        )
+        female_count = session.scalar(select(func.count()).select_from(Listing).where(live, cond, _female_eligible_exists())) or 0
         last_scraped = session.scalar(select(func.max(Listing.scraped_at)).where(cond))
         out.append(
             {
@@ -80,9 +78,7 @@ def hub_detail(
     live = _live_filter(today)
 
     open_count = session.scalar(select(func.count()).select_from(Listing).where(live, cond)) or 0
-    female_count = (
-        session.scalar(select(func.count()).select_from(Listing).where(live, cond, _female_eligible_exists())) or 0
-    )
+    female_count = session.scalar(select(func.count()).select_from(Listing).where(live, cond, _female_eligible_exists())) or 0
     last_scraped = session.scalar(select(func.max(Listing.scraped_at)).where(cond))
 
     nearby_hubs = []
@@ -206,9 +202,7 @@ def match_count(
         max_experience_years=max_experience_years,
     )
     listings = session.scalars(
-        select(Listing)
-        .where(_live_filter(today))
-        .options(selectinload(Listing.vacancies), selectinload(Listing.programs))
+        select(Listing).where(_live_filter(today)).options(selectinload(Listing.vacancies), selectinload(Listing.programs))
     ).all()
     return sum(1 for l in listings if match_listing(l, pref, today) is not None)
 
@@ -241,4 +235,3 @@ def sitemap_entries(session: Session, kind: str, today: date) -> list[dict]:
         ).all()
         return [{"slug": slug, "kind": okind, "updated_at": updated_at} for slug, okind, updated_at, _ in rows]
     return []
-

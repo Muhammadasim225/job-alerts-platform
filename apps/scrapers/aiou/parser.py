@@ -100,9 +100,9 @@ def parse_portal_jobs(html_text: str) -> list[dict]:
             if len(raw_cells) < 7:
                 continue
 
-            def _cell(name: str, default_idx: int) -> str:
-                idx = col_idx.get(name, default_idx)
-                return _clean(raw_cells[idx]) if idx < len(raw_cells) else ""
+            def _cell(name: str, default_idx: int, *, _col_idx=col_idx, _raw=raw_cells) -> str:
+                idx = _col_idx.get(name, default_idx)
+                return _clean(_raw[idx]) if idx < len(_raw) else ""
 
             title = _cell("job title", 0)
             if not title:

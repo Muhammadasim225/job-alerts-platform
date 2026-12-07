@@ -1,9 +1,10 @@
 """Tests for Punjab Police scraper, parser, normalizer, and Beat schedule."""
 
-from beat_schedule import BEAT_SCHEDULE
 from punjab_police.client import clean_pp_url
 from punjab_police.normalizer import normalize_punjab_police_job
 from punjab_police.parser import parse_punjab_police_jobs
+
+from beat_schedule import BEAT_SCHEDULE
 
 
 def test_clean_pp_url():

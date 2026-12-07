@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import html as htmllib
 import re
-from datetime import date, datetime
+from datetime import date
 
 from mod.client import clean_mod_url
 from nts.normalizer import parse_date

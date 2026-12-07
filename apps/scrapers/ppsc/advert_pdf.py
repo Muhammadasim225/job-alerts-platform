@@ -11,9 +11,9 @@ import urllib.request
 from pathlib import Path
 
 import pdfplumber
+from ssrf_guard import is_official_url
 
 import config
-from ssrf_guard import is_official_url
 
 log = logging.getLogger(__name__)
 
@@ -104,10 +104,7 @@ def extract_cases_from_advert_pdf(pdf_path: Path) -> dict[str, dict]:
             syl_x_min = (min(syl_headers) - 6) if syl_headers else page.width * 0.78
             for i, (y_start, case_no) in enumerate(anchors):
                 y_end = anchors[i + 1][0] - 5 if i + 1 < len(anchors) else page.height
-                syl_words = [
-                    w for w in words
-                    if w["x0"] >= syl_x_min and (y_start - 15) <= w["top"] < y_end
-                ]
+                syl_words = [w for w in words if w["x0"] >= syl_x_min and (y_start - 15) <= w["top"] < y_end]
                 syl_words.sort(key=lambda w: (round(w["top"], 1), w["x0"]))
                 syl_text = " ".join(w["text"] for w in syl_words)
                 extracted[case_no] = {

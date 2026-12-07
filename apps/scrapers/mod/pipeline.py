@@ -5,8 +5,9 @@ from __future__ import annotations
 import logging
 import time
 
-import config
 from common_dedup import mark_done, should_process
+
+import config
 from mod.client import download_mod_pdf, fetch_html
 from mod.normalizer import normalize_mod_job
 from mod.parser import parse_mod_jobs

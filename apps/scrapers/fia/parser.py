@@ -69,7 +69,7 @@ def parse_npftas_home(html_text: str) -> list[dict]:
     projects: dict[str, dict] = {}
     pdfs: list[str] = []
 
-    for href, txt in _HREF_RE.findall(cleaned):
+    for href, _txt in _HREF_RE.findall(cleaned):
         raw_href = htmllib.unescape(href).strip()
         try:
             full_url = clean_official_url(raw_href, NPFTAS_BASE_URL)
@@ -128,7 +128,9 @@ def parse_npftas_detail(html_text: str, project: dict) -> dict:
         )
 
     last_date = None
-    if dm := re.search(r"(?:Last\s*Date|Closing\s*Date|Apply\s*Before)\s*[:\-]?\s*([0-9]{1,2}[-/ ][A-Za-z0-9]{2,9}[-/ ]20\d{2})", plain, re.I):
+    if dm := re.search(
+        r"(?:Last\s*Date|Closing\s*Date|Apply\s*Before)\s*[:\-]?\s*([0-9]{1,2}[-/ ][A-Za-z0-9]{2,9}[-/ ]20\d{2})", plain, re.I
+    ):
         last_date = parse_date(dm.group(1))
 
     today_iso = date.today().isoformat()
@@ -171,9 +173,7 @@ def parse_njp_detail(html_text: str, stub: dict) -> dict | None:
     if em := re.search(r"About Employer\s+(.*?)\s+National Jobs Portal", plain, re.I):
         employer = em.group(1).strip()
 
-    is_fia = bool(
-        re.search(r"\bfederal\s+investigation\s+agency\b|\bfia\b", f"{stub.get('title', '')} {employer}", re.I)
-    )
+    is_fia = bool(re.search(r"\bfederal\s+investigation\s+agency\b|\bfia\b", f"{stub.get('title', '')} {employer}", re.I))
     if not is_fia:
         return None
 

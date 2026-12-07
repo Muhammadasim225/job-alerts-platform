@@ -7,8 +7,9 @@ import logging
 import time
 from datetime import UTC, datetime
 
-import config
 from common_dedup import mark_done, should_process
+
+import config
 from bpsc.client import BPSC_BASE_URL, download_bpsc_file, fetch_html
 from bpsc.normalizer import normalize_bpsc_job
 from bpsc.parser import parse_bpsc_jobs, parse_bpsc_table

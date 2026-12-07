@@ -1,6 +1,5 @@
 """Tests for PPSC scraper, parser, normalizer, and Beat schedule."""
 
-from beat_schedule import BEAT_SCHEDULE
 from ppsc.advert_pdf import canonical_case_no, parse_syllabus_text
 from ppsc.client import strip_session_id
 from ppsc.normalizer import normalize_ppsc_job
@@ -11,6 +10,8 @@ from ppsc.parser import (
     parse_post_detail,
     parse_results_table,
 )
+
+from beat_schedule import BEAT_SCHEDULE
 
 
 def test_strip_session_id():
@@ -122,7 +123,7 @@ def test_advert_pdf_case_and_syllabus_parsing():
     assert canonical_case_no("105-RC/2026") == "105C2026"
 
     syl_text = (
-        'One paper MCQ type written test of 100 Marks and 90 minutes duration. '
+        "One paper MCQ type written test of 100 Marks and 90 minutes duration. "
         'Syllabus is as under: "Qualification related Questions" (80%) "General Knowledge" (20%)'
     )
     parsed = parse_syllabus_text(syl_text)

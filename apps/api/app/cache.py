@@ -52,4 +52,3 @@ def cached_json(r: redis.Redis | None, key: str, compute: Callable[[], Any], ttl
     except Exception as exc:
         log.warning("public cache failed (%s); computing directly", type(exc).__name__)
         return compute()
-

@@ -351,7 +351,9 @@ def cmd_scrape_spsc(args) -> None:
     print("Scraping SPSC (Advertisements, Written Results, Interview Results)...", flush=True)
     data = crawl_spsc(include_closed=args.include_closed, results_limit=args.results_limit)
     for adv in data["adverts"]:
-        print(f"[SPSC {adv['status'].upper():6}] {adv['adv_no']:8} close={str(adv['last_date'] or '-'):12} {adv['title']} -> {adv['pdf_url']}")
+        print(
+            f"[SPSC {adv['status'].upper():6}] {adv['adv_no']:8} close={str(adv['last_date'] or '-'):12} {adv['title']} -> {adv['pdf_url']}"
+        )
     print(
         f"\nSPSC summary: open_or_selected={len(data['adverts'])}/{data['total_adverts_found']} "
         f"written={len(data['written_results'])} interview={len(data['interview_results'])}"
@@ -376,7 +378,9 @@ def cmd_scrape_bpsc(args) -> None:
     print("Scraping BPSC (Jobs, Exams, Interviews, Results, Syllabi)...", flush=True)
     data = crawl_bpsc(include_closed=args.include_closed, results_limit=args.results_limit)
     for j in data["jobs"]:
-        print(f"[BPSC {j['status'].upper():6}] adv={str(j['adv_no'] or '-'):8} close={str(j['last_date'] or '-'):12} {j['title'][:75]}")
+        print(
+            f"[BPSC {j['status'].upper():6}] adv={str(j['adv_no'] or '-'):8} close={str(j['last_date'] or '-'):12} {j['title'][:75]}"
+        )
     print(
         f"\nBPSC summary: jobs={len(data['jobs'])}/{data['total_jobs_found']} "
         f"exams={len(data['exams'])} interviews={len(data['interviews'])} "
@@ -423,7 +427,9 @@ def cmd_scrape_punjab_police(args) -> None:
     print("Scraping Punjab Police (/punjabpolice-jobs)...", flush=True)
     data = crawl_punjab_police(include_closed=args.include_closed)
     for r in data["rows"]:
-        print(f"[PP {r['status'].upper():6}] node={str(r['node_id'] or '-'):6} close={str(r['last_date'] or '-'):12} {r['description']}")
+        print(
+            f"[PP {r['status'].upper():6}] node={str(r['node_id'] or '-'):6} close={str(r['last_date'] or '-'):12} {r['description']}"
+        )
     print(f"\nPunjab Police summary: selected={len(data['rows'])}/{data['total_found']}")
 
 
@@ -528,7 +534,9 @@ def cmd_scrape_aiou(args) -> None:
         label = r.get("channel", "?")
         status = r.get("status", "open").upper()
         print(f"[AIOU/{label:11}] [{status:6}] {r['title']}")
-    print(f"\nAIOU summary: portal={data['portal_total']} noticeboard={data['noticeboard_total']} errors={len(data.get('channel_errors') or [])}")
+    print(
+        f"\nAIOU summary: portal={data['portal_total']} noticeboard={data['noticeboard_total']} errors={len(data.get('channel_errors') or [])}"
+    )
 
 
 def cmd_run_aiou(args) -> None:

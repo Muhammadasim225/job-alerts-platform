@@ -1,8 +1,9 @@
 """Tests for SPSC scraper, parser, normalizer, and Beat schedule."""
 
-from beat_schedule import BEAT_SCHEDULE
 from spsc.normalizer import normalize_spsc_advert
 from spsc.parser import parse_advertisements, parse_spsc_results
+
+from beat_schedule import BEAT_SCHEDULE
 
 
 def test_parse_spsc_advertisements():

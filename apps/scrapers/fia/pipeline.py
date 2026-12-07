@@ -5,8 +5,9 @@ from __future__ import annotations
 import logging
 import time
 
-import config
 from common_dedup import mark_done, should_process
+
+import config
 from fia.client import (
     FIA_CAREERS_URL,
     NJP_SEARCH_URL,
@@ -96,7 +97,9 @@ def run_fia_pipeline(
     errors: list[dict] = list(crawl.get("channel_errors") or [])
 
     for item in crawl["rows"]:
-        item_key = f"fia:{item['channel']}:{item.get('project_id') or item.get('job_id') or item.get('detail_url') or item.get('url')}"
+        item_key = (
+            f"fia:{item['channel']}:{item.get('project_id') or item.get('job_id') or item.get('detail_url') or item.get('url')}"
+        )
         fp_payload = {
             "title": item.get("title"),
             "last_date": item.get("last_date"),

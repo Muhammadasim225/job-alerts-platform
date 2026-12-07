@@ -1,8 +1,9 @@
 """Tests for BPSC scraper, parser, normalizer, and Beat schedule."""
 
-from beat_schedule import BEAT_SCHEDULE
 from bpsc.normalizer import extract_deadline_from_pdf_text, normalize_bpsc_job
 from bpsc.parser import parse_bpsc_jobs, parse_bpsc_table
+
+from beat_schedule import BEAT_SCHEDULE
 
 
 def test_parse_bpsc_jobs_filters_non_job_notices():
@@ -38,10 +39,7 @@ def test_parse_bpsc_results_table():
 
 
 def test_normalize_bpsc_job_and_pdf_deadline():
-    assert (
-        extract_deadline_from_pdf_text("Closing date for receipt of applications is 15 December, 2026.")
-        == "2026-12-15"
-    )
+    assert extract_deadline_from_pdf_text("Closing date for receipt of applications is 15 December, 2026.") == "2026-12-15"
     job = {
         "title": "Advertisement no 10-2026",
         "adv_no": "10/2026",

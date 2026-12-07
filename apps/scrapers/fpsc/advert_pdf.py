@@ -78,7 +78,6 @@ def extract_fpsc_advert_cases(pdf_path: Path) -> dict:
                     tentative_test_date = parse_date(m.group(1))
 
             # Locate Case No anchors by y-coordinate on this page
-            lines = page_text.splitlines()
             # Also use extract_words to get exact y-positions of Case No headers
             words = page.extract_words()
             case_anchors: list[tuple[float, str]] = []

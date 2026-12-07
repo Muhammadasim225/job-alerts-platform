@@ -9,7 +9,9 @@ from datetime import UTC, datetime
 from nts.normalizer import extract_bps
 
 _AGE_RANGE_RE = re.compile(r"\b(\d{2})\s*(?:[-–—]|to)\s*(\d{2})\s*(?:years?|yrs?)\b", re.I)
-_EXP_YEARS_RE = re.compile(r"(?:minimum\s+(?:of\s+)?)?(?:\w+\s*\(\s*(\d{1,2})\s*\)|(\d{1,2}))\s*\+?\s*years?(?:\s+of)?\s+experience", re.I)
+_EXP_YEARS_RE = re.compile(
+    r"(?:minimum\s+(?:of\s+)?)?(?:\w+\s*\(\s*(\d{1,2})\s*\)|(\d{1,2}))\s*\+?\s*years?(?:\s+of)?\s+experience", re.I
+)
 _QUAL_LINE_RE = re.compile(
     r"((?:Masters?|Bachelor|BS|B\.?Sc|M\.?Sc|Intermediate|Matric|FA|F\.?Sc|LLB|PhD)[^\n]{10,220})",
     re.I,
@@ -88,9 +90,7 @@ def normalize_punjab_police_job(
     node_id = row.get("node_id")
     url_fallback = row.get("detail_url") or row.get("pdf_url") or desc
     listing_id = (
-        f"punjab-police-{node_id}"
-        if node_id
-        else f"punjab-police-{hashlib.sha1(url_fallback.encode('utf-8')).hexdigest()[:8]}"
+        f"punjab-police-{node_id}" if node_id else f"punjab-police-{hashlib.sha1(url_fallback.encode('utf-8')).hexdigest()[:8]}"
     )
 
     vacancies: list[dict] = []
@@ -127,7 +127,10 @@ def normalize_punjab_police_job(
         bps_list = extract_bps(f"{desc} {(pdf_text or '')[:1500]}")
         vacancies.append(
             {
-                "post_name": re.sub(r"^Advertisement\s+for\s+(?:Internal\s+)?Recruitment\s+(?:for\s+the\s+Post\s+of|of)\s+", "", desc, flags=re.I).strip() or desc,
+                "post_name": re.sub(
+                    r"^Advertisement\s+for\s+(?:Internal\s+)?Recruitment\s+(?:for\s+the\s+Post\s+of|of)\s+", "", desc, flags=re.I
+                ).strip()
+                or desc,
                 "post_name_raw": desc,
                 "bps": bps_list,
                 "bps_min": min(bps_list) if bps_list else None,

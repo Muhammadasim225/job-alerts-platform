@@ -1,7 +1,5 @@
 """Tests for POST /v1/internal/nadra/sync endpoint (auth, ingest, 10-min rate limit)."""
 
-from types import SimpleNamespace
-
 from dataclasses import replace
 
 from fastapi.testclient import TestClient

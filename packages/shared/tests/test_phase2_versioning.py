@@ -43,9 +43,7 @@ def test_versioning_unchanged_and_extension_history(session):
     # Re-upserting identical record must not create duplicate version or deadline_change
     same_res = upsert_listing(session, rec)
     assert same_res.events == []
-    versions_after_same = session.scalars(
-        select(ListingVersion).where(ListingVersion.listing_id == first.id)
-    ).all()
+    versions_after_same = session.scalars(select(ListingVersion).where(ListingVersion.listing_id == first.id)).all()
     assert len(versions_after_same) == 1
     assert session.scalars(select(DeadlineChange).where(DeadlineChange.listing_id == first.id)).all() == []
 
@@ -58,9 +56,7 @@ def test_versioning_unchanged_and_extension_history(session):
     assert ext_res.listing.last_date == date(2026, 10, 5)
     assert ext_res.listing.extension_count == 1
 
-    dcs = session.scalars(
-        select(DeadlineChange).where(DeadlineChange.listing_id == first.id)
-    ).all()
+    dcs = session.scalars(select(DeadlineChange).where(DeadlineChange.listing_id == first.id)).all()
     assert len(dcs) == 1
     assert dcs[0].old_date == date(2026, 9, 28)
     assert dcs[0].new_date == date(2026, 10, 5)

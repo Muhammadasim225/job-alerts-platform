@@ -1,10 +1,11 @@
 from datetime import date, datetime, timedelta
 
+from tests.conftest import load_record
+
 from shared.events import PUBLIC_CACHE_VERSION_KEY
 from shared.matching import PKT
 from shared.models import DeadlineChange, Listing
 from shared.repository import upsert_listing
-from tests.conftest import load_record
 
 
 def test_by_slug_and_old_slug_redirect_support(client, db):
@@ -29,7 +30,9 @@ def test_by_slug_and_old_slug_redirect_support(client, db):
 
 def test_indexable_filter_and_deadline_changes(client, db):
     soon = (date.today() + timedelta(days=5)).isoformat()
-    res = upsert_listing(db, load_record("record_job_wcla", listing_id="needs-rev-1", status="open", last_date=soon, needs_review=True))
+    res = upsert_listing(
+        db, load_record("record_job_wcla", listing_id="needs-rev-1", status="open", last_date=soon, needs_review=True)
+    )
     db.add(DeadlineChange(listing_id=res.listing.id, old_date=date.today(), new_date=date.today() + timedelta(days=5)))
     db.flush()
 
@@ -129,4 +132,3 @@ def test_create_report(client):
     assert r.json()["status"] == "open" and r.json()["id"] > 0
 
     assert client.post("/v1/reports", json={"listing_id": 99999999, "reason": "wrong_deadline"}).status_code == 404
-

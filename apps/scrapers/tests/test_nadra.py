@@ -2,17 +2,16 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-
-from beat_schedule import BEAT_SCHEDULE
 from nadra.client import NadraBlockedError, NadraPlaywrightSession, clean_nadra_url
 from nadra.normalizer import map_nadra_locations, normalize_nadra_job, stable_nadra_listing_id
 from nadra.parser import parse_nadra_cards, parse_nadra_detail
-from nadra.pipeline import crawl_nadra, run_nadra_pipeline
+from nadra.pipeline import run_nadra_pipeline
 from ssrf_guard import is_official_url
+
+from beat_schedule import BEAT_SCHEDULE
 
 CARDS_HTML = """
 <div class="cards">
@@ -200,7 +199,11 @@ def test_beat_schedule_excludes_akamai_walled_nadra():
 def test_scrape_nadra_task_handles_blocked_without_retry(monkeypatch):
     import tasks
 
-    monkeypatch.setattr(tasks.dedup, "get_redis", lambda: SimpleNamespace(lock=lambda *_a, **_kw: SimpleNamespace(acquire=lambda: True, release=lambda: None)))
+    monkeypatch.setattr(
+        tasks.dedup,
+        "get_redis",
+        lambda: SimpleNamespace(lock=lambda *_a, **_kw: SimpleNamespace(acquire=lambda: True, release=lambda: None)),
+    )
     monkeypatch.setattr(tasks, "ping", lambda *_a, **_kw: None)
 
     def _raise_blocked(**_kw):

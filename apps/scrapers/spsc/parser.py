@@ -53,11 +53,7 @@ def parse_advertisements(html_text: str, base_url: str = SPSC_BASE_URL) -> list[
 
         adv_m = _ADV_TITLE_RE.search(text)
         adv_no = f"{int(adv_m.group(1)):02d}/{adv_m.group(2)}" if adv_m else text
-        year_full = (
-            (2000 + int(adv_m.group(2)) if int(adv_m.group(2)) < 100 else int(adv_m.group(2)))
-            if adv_m
-            else None
-        )
+        year_full = (2000 + int(adv_m.group(2)) if int(adv_m.group(2)) < 100 else int(adv_m.group(2))) if adv_m else None
 
         last_date = None
         status = "closed"

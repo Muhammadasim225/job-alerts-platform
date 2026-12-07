@@ -1,8 +1,6 @@
 """Tests for FIA multi-portal scraper (`fia.gov.pk/careers`, `npftas.pk`, `njp.gov.pk`)."""
 
 import pytest
-
-from beat_schedule import BEAT_SCHEDULE
 from fia.client import clean_official_url
 from fia.normalizer import normalize_fia_item
 from fia.parser import (
@@ -13,6 +11,8 @@ from fia.parser import (
     parse_npftas_home,
 )
 from ssrf_guard import is_official_url
+
+from beat_schedule import BEAT_SCHEDULE
 
 
 def test_ssrf_allowlist_and_url_encoding():
