@@ -6,13 +6,15 @@ replaced as a whole on every update, since the advert is the source of truth.
 """
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import UTC, date, datetime
+import hashlib
+import json
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from shared.models import Attachment, DeadlineChange, Listing, ListingEvent, Organization, Program, Vacancy
+from shared.models import Attachment, DeadlineChange, Listing, ListingEvent, ListingVersion, Organization, Program, Vacancy
 from shared.orgs import clean_org_name, normalize_alias, org_slug
 from shared.slugs import listing_slug
 from shared.taxonomy import education_levels, gender_eligibility
@@ -22,7 +24,18 @@ SIGNIFICANT_FIELDS = ("status", "last_date", "kind")
 
 
 # Fields that change on every scrape without the advert changing
-_VOLATILE_FIELDS = {"raw_html_path", "parsed_text_path", "scraped_at", "normalized_at"}
+_VOLATILE_FIELDS = {
+    "raw_html_path",
+    "parsed_text_path",
+    "scraped_at",
+    "normalized_at",
+    "last_verified_at",
+    "verification_status",
+    "needs_recheck",
+    "evidence_hash",
+    "extension_count",
+    "original_last_date",
+}
 
 
 @dataclass
@@ -135,8 +148,19 @@ def upsert_listing(session: Session, record: dict) -> UpsertResult:
     changed = [] if is_new else [f for f in SIGNIFICANT_FIELDS if getattr(listing, f) != new_values[f]]
     old_status, old_last_date = (None, None) if is_new else (listing.status, listing.last_date)
     old_content = None if is_new else _content_signature(listing)
+    old_evidence_hash = None if is_new else listing.evidence_hash
     for key, value in new_values.items():
         setattr(listing, key, value)
+
+    if is_new:
+        listing.original_last_date = listing.last_date
+        listing.extension_count = 0
+    elif listing.original_last_date is None and old_last_date is not None:
+        listing.original_last_date = old_last_date
+
+    listing.verification_status = "verified"
+    listing.needs_recheck = False
+    listing.last_verified_at = datetime.now(UTC)
 
     if not is_new:
         # Delete the old rows before inserting their replacements, or the unique
@@ -162,7 +186,21 @@ def upsert_listing(session: Session, record: dict) -> UpsertResult:
 
     session.flush()
     enrich_listing(session, listing)
-    events = _record_changes(session, listing, is_new, old_status, old_last_date, old_content)
+    snapshot = _listing_snapshot(listing)
+    evidence_hash = record.get("evidence_hash") or _compute_evidence_hash(snapshot)
+    listing.evidence_hash = evidence_hash
+    events = _record_changes(
+        session,
+        listing,
+        is_new,
+        old_status,
+        old_last_date,
+        old_content,
+        old_evidence_hash,
+        evidence_hash,
+        snapshot,
+        changed,
+    )
     return UpsertResult(listing=listing, is_new=is_new, changed_fields=changed, events=events)
 
 
@@ -181,21 +219,104 @@ def _content_signature(listing: Listing) -> tuple:
     return cols + children
 
 
-def _record_changes(session, listing, is_new, old_status, old_last_date, old_content) -> list[str]:
-    """Write the deadline history and the outbox events for this upsert, in the
-    caller's transaction: either the change and its events are stored, or neither."""
+def _listing_snapshot(listing: Listing) -> dict:
+    """Canonical JSON snapshot of a listing's core facts and attachments for versioning."""
+    return {
+        "source": listing.source,
+        "external_id": listing.external_id,
+        "url": listing.url,
+        "apply_url": listing.apply_url,
+        "status": listing.status,
+        "kind": listing.kind,
+        "title": listing.title,
+        "organization": listing.organization,
+        "department": listing.department,
+        "last_date": listing.last_date.isoformat() if listing.last_date else None,
+        "announce_date": listing.announce_date.isoformat() if listing.announce_date else None,
+        "test_date": listing.test_date.isoformat() if listing.test_date else None,
+        "provinces": list(listing.provinces or []),
+        "cities": list(listing.cities or []),
+        "vacancies": [
+            {
+                "post_name": v.post_name,
+                "bps": list(v.bps or []),
+                "total_posts": v.total_posts,
+                "age_min": v.age_min,
+                "age_max": v.age_max,
+                "qualification": v.qualification,
+            }
+            for v in listing.vacancies
+        ],
+        "programs": [{"name": p.name, "level": p.level, "duration": p.duration} for p in listing.programs],
+        "attachments": sorted(a.url for a in listing.attachments),
+    }
+
+
+def _compute_evidence_hash(snapshot: dict) -> str:
+    payload = json.dumps(snapshot, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _record_changes(
+    session: Session,
+    listing: Listing,
+    is_new: bool,
+    old_status: str | None,
+    old_last_date: date | None,
+    old_content: tuple | None,
+    old_evidence_hash: str | None,
+    evidence_hash: str,
+    snapshot: dict,
+    changed_fields: list[str],
+) -> list[str]:
+    """Write deadline history, listing version (only on hash change), and outbox events."""
     events: list[tuple[str, dict]] = []
     if is_new:
         events.append(("created", {}))
+        session.add(
+            ListingVersion(
+                listing_id=listing.id,
+                version_number=1,
+                evidence_hash=evidence_hash,
+                changed_fields=["created"],
+                snapshot=snapshot,
+                source_url=listing.url,
+            )
+        )
     else:
         if listing.last_date != old_last_date:
-            session.add(DeadlineChange(listing_id=listing.id, old_date=old_last_date, new_date=listing.last_date))
+            if old_last_date and listing.last_date and listing.last_date > old_last_date:
+                change_type = "extended"
+                listing.extension_count = (listing.extension_count or 0) + 1
+            elif old_last_date and listing.last_date and listing.last_date < old_last_date:
+                change_type = "shortened"
+            else:
+                change_type = "changed"
+
+            latest_dc = session.scalar(
+                select(DeadlineChange)
+                .where(DeadlineChange.listing_id == listing.id)
+                .order_by(DeadlineChange.detected_at.desc(), DeadlineChange.id.desc())
+                .limit(1)
+            )
+            if latest_dc is None or latest_dc.old_date != old_last_date or latest_dc.new_date != listing.last_date:
+                session.add(
+                    DeadlineChange(
+                        listing_id=listing.id,
+                        old_date=old_last_date,
+                        new_date=listing.last_date,
+                        change_type=change_type,
+                        evidence_url=listing.url,
+                        evidence_hash=evidence_hash,
+                    )
+                )
             events.append(
                 (
                     "deadline_changed",
                     {
                         "old": old_last_date.isoformat() if old_last_date else None,
                         "new": listing.last_date.isoformat() if listing.last_date else None,
+                        "change_type": change_type,
                     },
                 )
             )
@@ -203,6 +324,23 @@ def _record_changes(session, listing, is_new, old_status, old_last_date, old_con
             events.append(("reopened" if listing.status == "open" else "closed", {"old": old_status}))
         if not events and _content_signature(listing) != old_content:
             events.append(("updated", {}))
+
+        if evidence_hash != old_evidence_hash:
+            max_ver = session.scalar(
+                select(func.coalesce(func.max(ListingVersion.version_number), 0)).where(
+                    ListingVersion.listing_id == listing.id
+                )
+            )
+            session.add(
+                ListingVersion(
+                    listing_id=listing.id,
+                    version_number=(max_ver or 0) + 1,
+                    evidence_hash=evidence_hash,
+                    changed_fields=changed_fields or ["content"],
+                    snapshot=snapshot,
+                    source_url=listing.url,
+                )
+            )
     for event_type, payload in events:
         session.add(ListingEvent(listing_id=listing.id, type=event_type, payload=payload))
     session.flush()

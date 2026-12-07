@@ -59,7 +59,7 @@ def test_ocr_polls_until_done_and_caches(configured):
     session = FakeSession(["pending", "processing", "done"])
     assert vlm.ocr_image(img, session=session) == WCLA_VLM_OUTPUT
     url, data = session.posted[0]
-    assert url.endswith("/api/v2/images/ocr") and data["model"] == "Nanonets_Ocr_S_F16"
+    assert url.endswith("/api/v2/images/ocr") and data["model"] == "LightOnOcr_3_4B_Q8"
     # Same image again: served from cache, no second (paid) request
     assert vlm.ocr_image(img, session=FakeSession([])) == WCLA_VLM_OUTPUT
 

@@ -32,6 +32,56 @@ BEAT_SCHEDULE = {
         # covers it (dedup makes runs catch up on everything they missed).
         "options": {"expires": 12 * HOUR},
     },
+    "ppsc-scrape": {
+        "task": "tasks.scrape_ppsc",
+        "schedule": crontab(minute=config.PPSC_SCRAPE_MINUTE, hour=config.PPSC_SCRAPE_HOUR),
+        "options": {"expires": 12 * HOUR},
+    },
+    "fpsc-scrape": {
+        "task": "tasks.scrape_fpsc",
+        "schedule": crontab(minute=config.FPSC_SCRAPE_MINUTE, hour=config.FPSC_SCRAPE_HOUR),
+        "options": {"expires": 12 * HOUR},
+    },
+    "spsc-scrape": {
+        "task": "tasks.scrape_spsc",
+        "schedule": crontab(minute=config.SPSC_SCRAPE_MINUTE, hour=config.SPSC_SCRAPE_HOUR),
+        "options": {"expires": 12 * HOUR},
+    },
+    "bpsc-scrape": {
+        "task": "tasks.scrape_bpsc",
+        "schedule": crontab(minute=config.BPSC_SCRAPE_MINUTE, hour=config.BPSC_SCRAPE_HOUR),
+        "options": {"expires": 12 * HOUR},
+    },
+    "kppsc-scrape": {
+        "task": "tasks.scrape_kppsc",
+        "schedule": crontab(minute=config.KPPSC_SCRAPE_MINUTE, hour=config.KPPSC_SCRAPE_HOUR),
+        "options": {"expires": 12 * HOUR},
+    },
+    "punjab-police-scrape": {
+        "task": "tasks.scrape_punjab_police",
+        "schedule": crontab(minute=config.PUNJAB_POLICE_SCRAPE_MINUTE, hour=config.PUNJAB_POLICE_SCRAPE_HOUR),
+        "options": {"expires": 12 * HOUR},
+    },
+    "mod-scrape": {
+        "task": "tasks.scrape_mod",
+        "schedule": crontab(minute=config.MOD_SCRAPE_MINUTE, hour=config.MOD_SCRAPE_HOUR),
+        "options": {"expires": 12 * HOUR},
+    },
+    "fia-scrape": {
+        "task": "tasks.scrape_fia",
+        "schedule": crontab(minute=config.FIA_SCRAPE_MINUTE, hour=config.FIA_SCRAPE_HOUR),
+        "options": {"expires": 12 * HOUR},
+    },
+    "aiou-scrape": {
+        "task": "tasks.scrape_aiou",
+        "schedule": crontab(minute=config.AIOU_SCRAPE_MINUTE, hour=config.AIOU_SCRAPE_HOUR),
+        "options": {"expires": 12 * HOUR},
+    },
+    "verify-expiring": {
+        "task": "tasks.verify_expiring_listings",
+        "schedule": crontab(minute=config.EXPIRE_CHECK_MINUTE, hour=config.EXPIRE_CHECK_HOUR),
+        "options": {"expires": 12 * HOUR},
+    },
     "deadline-reminders": {
         "task": "tasks.queue_deadline_reminders",
         "schedule": crontab(minute=0, hour=config.REMINDER_HOUR),

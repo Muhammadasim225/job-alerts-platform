@@ -67,6 +67,8 @@ class Listing(TimestampMixin, Base):
     apply_url: Mapped[str | None] = mapped_column(Text)  # official online-apply page, when known
 
     last_date: Mapped[date | None] = mapped_column(Date, index=True)
+    original_last_date: Mapped[date | None] = mapped_column(Date)
+    extension_count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     last_date_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))  # with time (PKT), when known
     announce_date: Mapped[date | None] = mapped_column(Date)
     test_date: Mapped[date | None] = mapped_column(Date)  # tentative
@@ -81,6 +83,10 @@ class Listing(TimestampMixin, Base):
     review_reasons: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
     # A human has checked the record against the source (launch checklist: 50 spot checks)
     verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    verification_status: Mapped[str] = mapped_column(String(24), default="verified", server_default="verified")
+    needs_recheck: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false", index=True)
+    last_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    evidence_hash: Mapped[str | None] = mapped_column(String(64), index=True)
 
     raw_html_path: Mapped[str | None] = mapped_column(Text)
     parsed_text_path: Mapped[str | None] = mapped_column(Text)
@@ -97,6 +103,9 @@ class Listing(TimestampMixin, Base):
     attachments: Mapped[list["Attachment"]] = relationship(back_populates="listing", cascade="all, delete-orphan")
     deadline_changes: Mapped[list["DeadlineChange"]] = relationship(
         cascade="all, delete-orphan", order_by="DeadlineChange.detected_at.desc()"
+    )
+    versions: Mapped[list["ListingVersion"]] = relationship(
+        cascade="all, delete-orphan", order_by="ListingVersion.version_number.desc()"
     )
     org: Mapped["Organization | None"] = relationship()
 
@@ -353,7 +362,26 @@ class DeadlineChange(Base):
     listing_id: Mapped[int] = mapped_column(ForeignKey("listings.id", ondelete="CASCADE"), index=True)
     old_date: Mapped[date | None] = mapped_column(Date)
     new_date: Mapped[date | None] = mapped_column(Date)
+    change_type: Mapped[str] = mapped_column(String(24), default="changed", server_default="changed")
+    evidence_url: Mapped[str | None] = mapped_column(Text)
+    evidence_hash: Mapped[str | None] = mapped_column(String(64))
     detected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ListingVersion(Base):
+    """Immutable snapshot of a listing whenever its evidence_hash changes."""
+
+    __tablename__ = "listing_versions"
+    __table_args__ = (UniqueConstraint("listing_id", "version_number", name="uq_listing_version_number"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    listing_id: Mapped[int] = mapped_column(ForeignKey("listings.id", ondelete="CASCADE"), index=True)
+    version_number: Mapped[int] = mapped_column(Integer)
+    evidence_hash: Mapped[str] = mapped_column(String(64), index=True)
+    changed_fields: Mapped[list[str]] = mapped_column(ARRAY(String), default=list, server_default="{}")
+    snapshot: Mapped[dict] = mapped_column(JSONB, default=dict)
+    source_url: Mapped[str | None] = mapped_column(Text)
+    detected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
 
 
 class SavedListing(Base):

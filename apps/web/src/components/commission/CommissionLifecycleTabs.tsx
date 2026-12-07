@@ -11,7 +11,7 @@ import {
   Search,
 } from "lucide-react";
 import type { ListingSummary } from "@/lib/api/types";
-import { formatFullDate, listingHref } from "@/lib/domain/dates";
+import { daysLeftPkt, formatFullDate, listingHref } from "@/lib/domain/dates";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 
 type TabId = "jobs" | "slips" | "dates" | "results";
@@ -88,7 +88,9 @@ export function CommissionLifecycleTabs({
         <div className="flex flex-col gap-3">
           {filtered.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              {filtered.map((item) => (
+              {filtered.map((item) => {
+                const daysLeft = daysLeftPkt(item.last_date, item.days_left);
+                return (
                 <article
                   key={item.id}
                   className="bg-surface-container-lowest rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-2"
@@ -97,15 +99,15 @@ export function CommissionLifecycleTabs({
                     <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed">
                       {item.source.toUpperCase()}
                     </span>
-                    {item.days_left !== null && (
+                    {daysLeft !== null && daysLeft >= 0 && (
                       <span
                         className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
-                          item.days_left <= 3
+                          daysLeft <= 3
                             ? "bg-error-container text-on-error-container"
                             : "bg-tertiary-fixed text-on-tertiary-fixed"
                         }`}
                       >
-                        {item.days_left === 0 ? "Aaj aakhri din" : `${item.days_left} din baqi`}
+                        {daysLeft === 0 ? "Aaj aakhri din" : `${daysLeft} din baqi`}
                       </span>
                     )}
                   </div>
@@ -128,7 +130,8 @@ export function CommissionLifecycleTabs({
                     </Link>
                   </div>
                 </article>
-              ))}
+                );
+              })}
             </div>
           ) : (
             <div className="p-4 bg-surface-container-lowest rounded-xl text-[14px] text-on-surface-variant">
@@ -153,6 +156,42 @@ export function CommissionLifecycleTabs({
             <strong>{commissionName}</strong> ke official portal par apna CNIC darj kar ke tasdeeq kar sakte hain, ya free alert laga sakte hain.
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-1">
+            {commissionName === "NTS" && tab === "slips" && (
+              <Link
+                href="/nts/roll-number-slip"
+                className="h-10 px-4 rounded-lg bg-primary-container text-on-primary text-[14px] font-semibold inline-flex items-center gap-1.5 shadow-sm hover:bg-primary"
+              >
+                <span>NTS Roll Number Slip Hub 2026</span>
+                <BadgeCheck className="w-4 h-4" />
+              </Link>
+            )}
+            {commissionName === "NTS" && tab === "results" && (
+              <Link
+                href="/nts/result"
+                className="h-10 px-4 rounded-lg bg-primary-container text-on-primary text-[14px] font-semibold inline-flex items-center gap-1.5 shadow-sm hover:bg-primary"
+              >
+                <span>NTS Result 2026 (Check by CNIC)</span>
+                <Award className="w-4 h-4" />
+              </Link>
+            )}
+            {commissionName === "PPSC" && tab === "results" && (
+              <Link
+                href="/ppsc/result"
+                className="h-10 px-4 rounded-lg bg-primary-container text-on-primary text-[14px] font-semibold inline-flex items-center gap-1.5 shadow-sm hover:bg-primary"
+              >
+                <span>PPSC Written Test Results 2026</span>
+                <Award className="w-4 h-4" />
+              </Link>
+            )}
+            {commissionName === "FPSC" && tab === "results" && (
+              <Link
+                href="/fpsc/result"
+                className="h-10 px-4 rounded-lg bg-primary-container text-on-primary text-[14px] font-semibold inline-flex items-center gap-1.5 shadow-sm hover:bg-primary"
+              >
+                <span>FPSC CSS &amp; GR Results 2026</span>
+                <Award className="w-4 h-4" />
+              </Link>
+            )}
             <a
               href={officialUrl}
               rel="noopener"

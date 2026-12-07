@@ -1,0 +1,11 @@
+[Unit]
+Description=LastBell Weekly PostgreSQL Restore Verification
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/lastbell
+ExecStart=/opt/lastbell/scripts/test_restore.sh
+StandardOutput=journal
+StandardError=journal

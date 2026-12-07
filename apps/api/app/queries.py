@@ -95,6 +95,7 @@ def apply_listing_filters(stmt: Select, f: ListingFilters, today: date) -> Selec
         pattern = _like(f.q.strip())
         stmt = stmt.where(
             or_(
+                Listing.source.ilike(pattern, escape="\\"),
                 Listing.title.ilike(pattern, escape="\\"),
                 Listing.organization.ilike(pattern, escape="\\"),
                 Listing.department.ilike(pattern, escape="\\"),
@@ -208,7 +209,7 @@ def stats(session: Session, today: date) -> dict:
     )
     day_start = datetime.combine(today, time.min, tzinfo=PKT)
     checked_today = session.scalar(
-        select(func.count()).select_from(Listing).where(Listing.scraped_at >= day_start)
+        select(func.count()).select_from(Listing).where(Listing.scraped_at >= day_start, Listing.kind == "job")
     ) or 0
     return {
         "open_listings": by_kind,

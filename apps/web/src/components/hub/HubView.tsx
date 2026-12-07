@@ -9,7 +9,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import type { HubDetail, ListingSummary } from "@/lib/api/types";
-import { formatShortDate, listingHref } from "@/lib/domain/dates";
+import { daysLeftPkt, formatShortDate, listingHref } from "@/lib/domain/dates";
 import { ListingCard } from "@/components/listing/ListingCard";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 import { HubFilterBar } from "./HubFilterBar";
@@ -22,9 +22,10 @@ export function HubView({
   femaleListings: ListingSummary[];
 }) {
   const { hub, nearby, last_closed, listings } = data;
-  const closingSoonCount = listings.items.filter(
-    (item) => item.days_left !== null && item.days_left <= 7
-  ).length;
+  const closingSoonCount = listings.items.filter((item) => {
+    const d = daysLeftPkt(item.last_date, item.days_left);
+    return d !== null && d >= 0 && d <= 7;
+  }).length;
   const nearest = listings.items.find((i) => i.last_date);
 
   const faqs = [
@@ -188,7 +189,11 @@ export function HubView({
         {listings.items.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {listings.items.map((item) => (
-              <ListingCard key={item.id} item={item} />
+              <ListingCard
+                key={item.id}
+                item={item}
+                activeCity={hub.kind === "city" ? hub.label : undefined}
+              />
             ))}
           </div>
         ) : (

@@ -101,6 +101,8 @@ services:
       --autoscale=$${WORKER_CONCURRENCY:-2},1 --hostname=worker@%h --loglevel=INFO"
     env_file:
       - .env
+    environment:
+      WEB_REVALIDATE_URL: ${WEB_REVALIDATE_URL:-http://web:3100/api/revalidate}
     volumes:
       - ./apps/scrapers/data:/app/data
     depends_on:
@@ -125,6 +127,8 @@ services:
     command: celery -A celery_app beat --loglevel=INFO --schedule=/app/data/celerybeat-schedule
     env_file:
       - .env
+    environment:
+      WEB_REVALIDATE_URL: ${WEB_REVALIDATE_URL:-http://web:3100/api/revalidate}
     volumes:
       - ./apps/scrapers/data:/app/data
     depends_on:

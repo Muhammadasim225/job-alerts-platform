@@ -17,7 +17,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from app.config import settings
 from app.observability import RequestContextMiddleware, init_sentry, setup_logging
 from app.ratelimit import RateLimitMiddleware
-from app.routers import auth, health, internal, links, me, public
+from app.routers import auth, health, internal, internal_nadra, links, me, public
 
 
 def create_app() -> FastAPI:
@@ -46,6 +46,7 @@ def create_app() -> FastAPI:
     app.include_router(me.router)
     app.include_router(links.router)
     app.include_router(internal.router)
+    app.include_router(internal_nadra.router)
     return app
 
 

@@ -29,7 +29,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Mobile tabs"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-2px_10px_rgba(15,23,42,0.06)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 pb-safe bg-surface-container-lowest border-t border-outline-variant"
     >
       <div className="flex justify-around items-center h-16 px-2">
         {TABS.map((tab) => {
@@ -40,14 +40,14 @@ export function BottomNav() {
               key={tab.label}
               aria-current={active ? "page" : undefined}
               href={tab.href}
-              className={`flex flex-col items-center justify-center gap-0.5 min-w-[56px] h-12 transition-colors ${
+              className={`flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[44px] transition-colors ${
                 active
-                  ? "text-primary font-bold"
+                  ? "text-primary font-semibold"
                   : "text-on-surface-variant hover:text-on-surface"
               }`}
             >
-              <Icon className="w-[22px] h-[22px]" />
-              <span className="text-[11px] leading-tight font-semibold">{tab.label}</span>
+              <Icon className="w-5 h-5" />
+              <span className="text-[12px] leading-tight font-medium">{tab.label}</span>
             </Link>
           );
         })}

@@ -1,0 +1,10 @@
+[Unit]
+Description=Run LastBell Daily PostgreSQL Backup at 02:30 PKT (21:30 UTC)
+
+[Timer]
+OnCalendar=*-*-* 21:30:00 UTC
+Persistent=true
+RandomizedDelaySec=120
+
+[Install]
+WantedBy=timers.target

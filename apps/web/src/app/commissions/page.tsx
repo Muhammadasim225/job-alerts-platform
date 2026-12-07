@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getListings } from "@/lib/api/client";
 import { CommissionHubView } from "@/components/commission/CommissionHubView";
 
-export const revalidate = 300;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "PPSC, NTS & FPSC Commissions Hub 2026",

@@ -88,6 +88,13 @@ app.conf.update(
     task_default_routing_key="default",
     task_routes={
         "tasks.scrape_nts": {"queue": "scrape", "routing_key": "scrape"},
+        "tasks.scrape_ppsc": {"queue": "scrape", "routing_key": "scrape"},
+        "tasks.scrape_fpsc": {"queue": "scrape", "routing_key": "scrape"},
+        "tasks.scrape_spsc": {"queue": "scrape", "routing_key": "scrape"},
+        "tasks.scrape_bpsc": {"queue": "scrape", "routing_key": "scrape"},
+        "tasks.scrape_kppsc": {"queue": "scrape", "routing_key": "scrape"},
+        "tasks.scrape_punjab_police": {"queue": "scrape", "routing_key": "scrape"},
+        "tasks.verify_expiring_listings": {"queue": "scrape", "routing_key": "scrape"},
         "tasks.process_nts_listing": {"queue": "process", "routing_key": "process"},
     },
     beat_schedule=BEAT_SCHEDULE,

@@ -52,12 +52,18 @@ def database_url() -> str:
 
 
 CONNECT_TIMEOUT = int(os.getenv("DB_CONNECT_TIMEOUT", "5"))
+POOL_SIZE = int(os.getenv("DB_POOL_SIZE", "5"))
+MAX_OVERFLOW = int(os.getenv("DB_MAX_OVERFLOW", "5"))
+POOL_TIMEOUT = int(os.getenv("DB_POOL_TIMEOUT", "10"))
 
 
 @lru_cache(maxsize=4)
 def get_engine(url: str | None = None) -> Engine:
     return create_engine(
         normalize_url(url) if url else database_url(),
+        pool_size=POOL_SIZE,
+        max_overflow=MAX_OVERFLOW,
+        pool_timeout=POOL_TIMEOUT,
         pool_pre_ping=True,  # a connection dropped by a Postgres restart is replaced, not used
         pool_recycle=1800,  # long-lived workers never hold a connection for hours
         # Fail fast while Postgres is down (startup, restart) instead of hanging requests

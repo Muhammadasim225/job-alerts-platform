@@ -23,12 +23,14 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import { getHubDetail, getListingBySlug } from "@/lib/api/client";
+import { getHubDetail, getListingBySlug, getListings } from "@/lib/api/client";
 import type { ListingDetail } from "@/lib/api/types";
-import { formatBpsRange, formatFullDate, formatShortDate } from "@/lib/domain/dates";
+import { daysLeftPkt, formatBpsRange, formatFullDate, formatShortDate } from "@/lib/domain/dates";
 import { LastBellLogo } from "@/components/layout/LastBellLogo";
 import { AdmissionDetailView } from "@/components/admissions/AdmissionDetailView";
 import { HubView } from "@/components/hub/HubView";
+import { PoliceHubView } from "@/components/police/PoliceHubView";
+import { FederalOrgsHubView } from "@/components/idare/FederalOrgsHubView";
 import { EligibilityChecker } from "@/components/listing/EligibilityChecker";
 import { PrintButton } from "@/components/listing/PrintButton";
 import { ReminderButton } from "@/components/listing/ReminderButton";
@@ -70,11 +72,30 @@ export async function generateMetadata({
     const listing = await getListingBySlug(slug);
     if (!listing) return { title: "Listing Not Found" };
     const lastDate = formatShortDate(listing.last_date);
+    const orgLabel = listing.org?.name || listing.organization || listing.source.toUpperCase();
+    const isAdmission =
+      listing.kind === "admission" ||
+      (listing.programs.length > 0 && listing.vacancies.length === 0);
     const title = lastDate ? `${listing.title} – Last Date ${lastDate}` : listing.title;
+    const description = isAdmission
+      ? `${orgLabel} — ${listing.programs.length > 0 ? `${listing.programs.length} programs announced.` : "Admissions open."} Official portal link, fee challan guide aur deadline reminder LastBell par.`
+      : `${orgLabel} — ${listing.posts_count} posts. Official apply link aur deadline reminder LastBell par.`;
+    const canonical = `/jobs/${listing.slug || slug}`;
     return {
       title,
-      description: `${listing.org?.name || listing.organization || listing.source.toUpperCase()} — ${listing.posts_count} posts. Official apply link aur deadline reminder LastBell par.`,
-      alternates: { canonical: `/jobs/${listing.slug || slug}` },
+      description,
+      alternates: { canonical },
+      openGraph: {
+        title,
+        description,
+        url: canonical,
+        type: "article",
+      },
+      twitter: {
+        card: "summary",
+        title,
+        description,
+      },
       robots: { index: listing.indexable, follow: true },
     };
   }
@@ -111,6 +132,25 @@ export default async function JobsSlugPage({
   const { slug } = await params;
 
   if (!isListingSlug(slug)) {
+    if (slug === "police") {
+      const policePage = await getListings({ q: "police", sort: "closing_soon", limit: 30 });
+      return <PoliceHubView listings={policePage.items} total={policePage.total} />;
+    }
+    if (slug === "idare") {
+      const [nadra, army, fia, wapda] = await Promise.all([
+        getListings({ q: "nadra", sort: "closing_soon", limit: 15 }),
+        getListings({ q: "army", sort: "closing_soon", limit: 15 }),
+        getListings({ q: "fia", sort: "closing_soon", limit: 15 }),
+        getListings({ q: "wapda", sort: "closing_soon", limit: 15 }),
+      ]);
+      const seen = new Set<number>();
+      const items = [...nadra.items, ...army.items, ...fia.items, ...wapda.items].filter((item) => {
+        if (seen.has(item.id)) return false;
+        seen.add(item.id);
+        return true;
+      });
+      return <FederalOrgsHubView listings={items} total={items.length} />;
+    }
     const sp = await searchParams;
     const str = (k: string) => (typeof sp[k] === "string" ? sp[k] : undefined);
     const num = (k: string) => {
@@ -288,20 +328,21 @@ export default async function JobsSlugPage({
               </span>
             )}
 
-            {listing.days_left !== null && !listing.is_expired && (
-              <span
-                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[12px] font-semibold ${
-                  listing.days_left <= 3
-                    ? "bg-[#FEE2E2] text-[#B91C1C]"
-                    : "bg-tertiary-fixed text-on-tertiary-fixed-variant"
-                }`}
-              >
-                <AlarmClock className="w-3.5 h-3.5" />
-                <span>
-                  {listing.days_left === 0 ? "Aaj aakhri din" : `${listing.days_left} din baqi`}
+            {(() => {
+              const daysLeft = daysLeftPkt(listing.last_date, listing.days_left);
+              return daysLeft !== null && daysLeft >= 0 && !listing.is_expired ? (
+                <span
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[12px] font-semibold ${
+                    daysLeft <= 3
+                      ? "bg-[#FEE2E2] text-[#B91C1C]"
+                      : "bg-tertiary-fixed text-on-tertiary-fixed-variant"
+                  }`}
+                >
+                  <AlarmClock className="w-3.5 h-3.5" />
+                  <span>{daysLeft === 0 ? "Aaj aakhri din" : `${daysLeft} din baqi`}</span>
                 </span>
-              </span>
-            )}
+              ) : null;
+            })()}
 
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant text-[12px] font-semibold">
               <BadgeCheck className="w-3.5 h-3.5 text-primary" />
@@ -909,11 +950,14 @@ export default async function JobsSlugPage({
               <span className="text-xs font-bold uppercase tracking-wider text-on-surface-variant">
                 Fast Action Hub
               </span>
-              {listing.days_left !== null && !listing.is_expired && (
-                <span className="text-xs font-bold text-error">
-                  {listing.days_left === 0 ? "Aaj aakhri din" : `${listing.days_left} din baqi`}
-                </span>
-              )}
+              {(() => {
+                const daysLeft = daysLeftPkt(listing.last_date, listing.days_left);
+                return daysLeft !== null && daysLeft >= 0 && !listing.is_expired ? (
+                  <span className="text-xs font-bold text-error">
+                    {daysLeft === 0 ? "Aaj aakhri din" : `${daysLeft} din baqi`}
+                  </span>
+                ) : null;
+              })()}
             </div>
 
             <a

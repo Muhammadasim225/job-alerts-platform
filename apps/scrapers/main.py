@@ -297,6 +297,253 @@ def cmd_last_run(args) -> None:
     print(runs[-1].read_text(encoding="utf8"))
 
 
+def cmd_scrape_ppsc(args) -> None:
+    from ppsc.pipeline import crawl_ppsc
+
+    print("Scraping PPSC (Jobs, WrittenResults, FinalResults, ExamsSchedules)...", flush=True)
+    data = crawl_ppsc(include_details=not args.no_details, results_limit=args.results_limit)
+    for item in data["jobs"]:
+        r = item["row"]
+        d = item["detail"]
+        print(
+            f"[PPSC] {r['case_no']:10} ad={r['ad_no']:8} close={r['closing_date_raw']:12} "
+            f"posts={str(d.get('total_posts') or '-'):3} scale={str(d.get('pay_scale') or '-'):6} "
+            f"{r['post_name']} | {r['department']}"
+        )
+    print(
+        f"\nPPSC summary: jobs={len(data['jobs'])} written={len(data['written_results'])} "
+        f"final={len(data['final_results'])} schedules={len(data['exam_schedules'])}"
+    )
+
+
+def cmd_run_ppsc(args) -> None:
+    from ppsc.pipeline import run_ppsc_pipeline
+
+    print("Running PPSC pipeline: scrape -> normalize -> store...", flush=True)
+    summary = run_ppsc_pipeline(include_details=not args.no_details, results_limit=args.results_limit)
+    print(json.dumps(summary, indent=2, default=str))
+
+
+def cmd_scrape_fpsc(args) -> None:
+    from fpsc.pipeline import crawl_fpsc
+
+    print("Scraping FPSC (GR Consolidated Adverts, CSS, Merit Lists, Schedules)...", flush=True)
+    data = crawl_fpsc(results_limit=args.results_limit)
+    for pdf in data["gr_pdfs"]:
+        print(f"[FPSC GR PDF] {pdf['date']:12} {pdf['title']} -> {pdf['url']}")
+    print(
+        f"\nFPSC summary: gr_pdfs={len(data['gr_pdfs'])} css={len(data['css_jobs'])} "
+        f"merit_results={len(data['merit_results'])} schedules={len(data['schedules'])}"
+    )
+
+
+def cmd_run_fpsc(args) -> None:
+    from fpsc.pipeline import run_fpsc_pipeline
+
+    print("Running FPSC pipeline: scrape -> extract PDF cases -> normalize -> store...", flush=True)
+    summary = run_fpsc_pipeline(results_limit=args.results_limit)
+    print(json.dumps(summary, indent=2, default=str))
+
+
+def cmd_scrape_spsc(args) -> None:
+    from spsc.pipeline import crawl_spsc
+
+    print("Scraping SPSC (Advertisements, Written Results, Interview Results)...", flush=True)
+    data = crawl_spsc(include_closed=args.include_closed, results_limit=args.results_limit)
+    for adv in data["adverts"]:
+        print(f"[SPSC {adv['status'].upper():6}] {adv['adv_no']:8} close={str(adv['last_date'] or '-'):12} {adv['title']} -> {adv['pdf_url']}")
+    print(
+        f"\nSPSC summary: open_or_selected={len(data['adverts'])}/{data['total_adverts_found']} "
+        f"written={len(data['written_results'])} interview={len(data['interview_results'])}"
+    )
+
+
+def cmd_run_spsc(args) -> None:
+    from spsc.pipeline import run_spsc_pipeline
+
+    print("Running SPSC pipeline: scrape -> normalize -> store...", flush=True)
+    summary = run_spsc_pipeline(
+        include_closed=args.include_closed,
+        results_limit=args.results_limit,
+        run_ocr=not args.no_ocr,
+    )
+    print(json.dumps(summary, indent=2, default=str))
+
+
+def cmd_scrape_bpsc(args) -> None:
+    from bpsc.pipeline import crawl_bpsc
+
+    print("Scraping BPSC (Jobs, Exams, Interviews, Results, Syllabi)...", flush=True)
+    data = crawl_bpsc(include_closed=args.include_closed, results_limit=args.results_limit)
+    for j in data["jobs"]:
+        print(f"[BPSC {j['status'].upper():6}] adv={str(j['adv_no'] or '-'):8} close={str(j['last_date'] or '-'):12} {j['title'][:75]}")
+    print(
+        f"\nBPSC summary: jobs={len(data['jobs'])}/{data['total_jobs_found']} "
+        f"exams={len(data['exams'])} interviews={len(data['interviews'])} "
+        f"results={len(data['results'])} syllabi={len(data['syllabi'])}"
+    )
+
+
+def cmd_run_bpsc(args) -> None:
+    from bpsc.pipeline import run_bpsc_pipeline
+
+    print("Running BPSC pipeline: scrape -> normalize -> store...", flush=True)
+    summary = run_bpsc_pipeline(include_closed=args.include_closed, results_limit=args.results_limit)
+    print(json.dumps(summary, indent=2, default=str))
+
+
+def cmd_scrape_kppsc(args) -> None:
+    from kppsc.pipeline import crawl_kppsc
+
+    print("Scraping KPPSC (Advertisement posts, Schedules, Results, Interviews)...", flush=True)
+    data = crawl_kppsc(results_limit=args.results_limit)
+    for p in data["posts"]:
+        print(
+            f"[KPPSC] Sr.{p['serial_no']:2d} BPS-{str(p['bps'] or '-'):2} "
+            f"seats={str(p['total_posts'] or '-'):3} {p['post_name']} | {p['department']}"
+        )
+    print(
+        f"\nKPPSC summary: adv={data['adv_no']} close={data['last_date']} "
+        f"posts={len(data['posts'])} schedules={len(data['schedules'])} "
+        f"test_results={len(data['test_results'])} interviews={len(data['interviews'])}"
+    )
+
+
+def cmd_run_kppsc(args) -> None:
+    from kppsc.pipeline import run_kppsc_pipeline
+
+    print("Running KPPSC pipeline: scrape -> normalize -> store...", flush=True)
+    summary = run_kppsc_pipeline(results_limit=args.results_limit)
+    print(json.dumps(summary, indent=2, default=str))
+
+
+def cmd_scrape_punjab_police(args) -> None:
+    from punjab_police.pipeline import crawl_punjab_police
+
+    print("Scraping Punjab Police (/punjabpolice-jobs)...", flush=True)
+    data = crawl_punjab_police(include_closed=args.include_closed)
+    for r in data["rows"]:
+        print(f"[PP {r['status'].upper():6}] node={str(r['node_id'] or '-'):6} close={str(r['last_date'] or '-'):12} {r['description']}")
+    print(f"\nPunjab Police summary: selected={len(data['rows'])}/{data['total_found']}")
+
+
+def cmd_run_punjab_police(args) -> None:
+    from punjab_police.pipeline import run_punjab_police_pipeline
+
+    print("Running Punjab Police pipeline: scrape -> dedup -> normalize -> store...", flush=True)
+    summary = run_punjab_police_pipeline(
+        include_closed=not args.open_only,
+        force=args.force,
+        run_ocr=not args.no_ocr,
+    )
+    print(json.dumps(summary, indent=2, default=str))
+
+
+def cmd_scrape_nadra(args) -> None:
+    from nadra.pipeline import crawl_nadra
+
+    print("Scraping NADRA (careers.nadra.gov.pk/JobListing)...", flush=True)
+    data = crawl_nadra(include_closed=args.include_closed)
+    for r in data["rows"]:
+        print(f"[NADRA {r['status'].upper():6}] close={str(r['last_date'] or '-'):12} {r['title']}")
+    print(f"\nNADRA summary: selected={len(data['rows'])}/{data['total_found']}")
+
+
+def cmd_run_nadra(args) -> None:
+    from nadra.pipeline import run_nadra_pipeline
+
+    print("Running NADRA pipeline: scrape -> dedup -> normalize -> store...", flush=True)
+    summary = run_nadra_pipeline(
+        include_closed=args.include_closed,
+        force=args.force,
+        download_pdfs=not args.no_pdfs,
+    )
+    print(json.dumps(summary, indent=2, default=str))
+
+
+def cmd_scrape_mod(args) -> None:
+    from mod.pipeline import crawl_mod
+
+    print("Scraping Ministry of Defence (mod.gov.pk/Jobs)...", flush=True)
+    data = crawl_mod(include_closed=not args.open_only)
+    for r in data["rows"]:
+        print(f"[MoD {r['status'].upper():6}] [{r['kind']:4}] close={str(r['last_date'] or '-'):12} {r['title']}")
+    print(f"\nMoD summary: selected={len(data['rows'])}/{data['total_found']}")
+
+
+def _flush_outbox(summary: dict) -> None:
+    """Immediately bump Redis cache version & revalidate Next.js tags after a manual CLI run."""
+    if not summary.get("records_stored"):
+        return
+    try:
+        from nts.store import process_events
+
+        process_events()
+    except Exception as exc:
+        logging.getLogger(__name__).warning("Outbox flush skipped: %s", exc)
+
+
+def cmd_run_mod(args) -> None:
+    from mod.pipeline import run_mod_pipeline
+
+    print("Running MoD pipeline: scrape -> dedup -> normalize -> store...", flush=True)
+    summary = run_mod_pipeline(
+        include_closed=not args.open_only,
+        force=args.force,
+        run_ocr=not args.no_ocr,
+    )
+    _flush_outbox(summary)
+    print(json.dumps(summary, indent=2, default=str))
+
+
+def cmd_scrape_fia(args) -> None:
+    from fia.pipeline import crawl_fia
+
+    print("Scraping FIA (fia.gov.pk/careers + npftas.pk + njp.gov.pk)...", flush=True)
+    data = crawl_fia(include_closed=not args.open_only)
+    for r in data["rows"]:
+        print(f"[FIA/{r['channel']:11}] [{r['status'].upper():6}] close={str(r.get('last_date') or '-'):12} {r['title']}")
+    print(f"\nFIA summary: selected={len(data['rows'])}/{data['total_found']} errors={len(data.get('channel_errors') or [])}")
+
+
+def cmd_run_fia(args) -> None:
+    from fia.pipeline import run_fia_pipeline
+
+    print("Running FIA pipeline: scrape -> dedup -> normalize -> store...", flush=True)
+    summary = run_fia_pipeline(
+        include_closed=not args.open_only,
+        force=args.force,
+        run_ocr=not args.no_ocr,
+    )
+    _flush_outbox(summary)
+    print(json.dumps(summary, indent=2, default=str))
+
+
+def cmd_scrape_aiou(args) -> None:
+    from aiou.pipeline import crawl_aiou
+
+    print("Scraping AIOU (careers.aiou.edu.pk + aiou.edu.pk/jobs)...", flush=True)
+    data = crawl_aiou(include_closed=not args.open_only)
+    for r in data["rows"]:
+        label = r.get("channel", "?")
+        status = r.get("status", "open").upper()
+        print(f"[AIOU/{label:11}] [{status:6}] {r['title']}")
+    print(f"\nAIOU summary: portal={data['portal_total']} noticeboard={data['noticeboard_total']} errors={len(data.get('channel_errors') or [])}")
+
+
+def cmd_run_aiou(args) -> None:
+    from aiou.pipeline import run_aiou_pipeline
+
+    print("Running AIOU pipeline: scrape -> dedup -> normalize -> store...", flush=True)
+    summary = run_aiou_pipeline(
+        include_closed=not args.open_only,
+        force=args.force,
+        run_ocr=not args.no_ocr,
+    )
+    _flush_outbox(summary)
+    print(json.dumps(summary, indent=2, default=str))
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     install_redaction()
@@ -361,6 +608,103 @@ def main() -> None:
 
     s = sub.add_parser("last-run")
     s.set_defaults(func=cmd_last_run)
+
+    s = sub.add_parser("scrape-ppsc", help="crawl PPSC Jobs, Results & Exam Schedules")
+    s.add_argument("--no-details", action="store_true", help="skip PostApplied detail postbacks")
+    s.add_argument("--results-limit", type=int, default=50)
+    s.set_defaults(func=cmd_scrape_ppsc)
+
+    s = sub.add_parser("run-ppsc", help="full PPSC pipeline: scrape -> normalize -> store")
+    s.add_argument("--no-details", action="store_true", help="skip PostApplied detail postbacks")
+    s.add_argument("--results-limit", type=int, default=50)
+    s.set_defaults(func=cmd_run_ppsc)
+
+    s = sub.add_parser("scrape-fpsc", help="crawl FPSC GR Consolidated Adverts, CSS & Merit Lists")
+    s.add_argument("--results-limit", type=int, default=50)
+    s.set_defaults(func=cmd_scrape_fpsc)
+
+    s = sub.add_parser("run-fpsc", help="full FPSC pipeline: scrape -> extract PDF cases -> normalize -> store")
+    s.add_argument("--results-limit", type=int, default=50)
+    s.set_defaults(func=cmd_run_fpsc)
+
+    s = sub.add_parser("scrape-spsc", help="crawl SPSC Advertisements, Written & Interview Results")
+    s.add_argument("--include-closed", action="store_true")
+    s.add_argument("--results-limit", type=int, default=50)
+    s.set_defaults(func=cmd_scrape_spsc)
+
+    s = sub.add_parser("run-spsc", help="full SPSC pipeline: scrape -> normalize -> store")
+    s.add_argument("--include-closed", action="store_true")
+    s.add_argument("--no-ocr", action="store_true")
+    s.add_argument("--results-limit", type=int, default=50)
+    s.set_defaults(func=cmd_run_spsc)
+
+    s = sub.add_parser("scrape-bpsc", help="crawl BPSC Jobs, Exams, Interviews, Results & Syllabi")
+    s.add_argument("--include-closed", action="store_true")
+    s.add_argument("--results-limit", type=int, default=50)
+    s.set_defaults(func=cmd_scrape_bpsc)
+
+    s = sub.add_parser("run-bpsc", help="full BPSC pipeline: scrape -> normalize -> store")
+    s.add_argument("--include-closed", action="store_true")
+    s.add_argument("--results-limit", type=int, default=50)
+    s.set_defaults(func=cmd_run_bpsc)
+
+    s = sub.add_parser("scrape-kppsc", help="crawl KPPSC Advertisement posts, Schedules & Results")
+    s.add_argument("--results-limit", type=int, default=50)
+    s.set_defaults(func=cmd_scrape_kppsc)
+
+    s = sub.add_parser("run-kppsc", help="full KPPSC pipeline: scrape -> normalize -> store")
+    s.add_argument("--results-limit", type=int, default=50)
+    s.set_defaults(func=cmd_run_kppsc)
+
+    s = sub.add_parser("scrape-punjab-police", help="crawl Punjab Police /punjabpolice-jobs")
+    s.add_argument("--include-closed", action="store_true")
+    s.set_defaults(func=cmd_scrape_punjab_police)
+
+    s = sub.add_parser("run-punjab-police", help="full Punjab Police pipeline: scrape -> dedup -> store")
+    s.add_argument("--open-only", action="store_true", help="skip closed listings from /punjabpolice-jobs")
+    s.add_argument("--force", action="store_true")
+    s.add_argument("--no-ocr", action="store_true")
+    s.set_defaults(func=cmd_run_punjab_police)
+
+    s = sub.add_parser("scrape-nadra", help="crawl NADRA /JobListing")
+    s.add_argument("--include-closed", action="store_true")
+    s.set_defaults(func=cmd_scrape_nadra)
+
+    s = sub.add_parser("run-nadra", help="full NADRA pipeline: scrape -> dedup -> store")
+    s.add_argument("--include-closed", action="store_true")
+    s.add_argument("--force", action="store_true")
+    s.add_argument("--no-pdfs", action="store_true")
+    s.set_defaults(func=cmd_run_nadra)
+
+    s = sub.add_parser("scrape-mod", help="crawl Ministry of Defence /Jobs")
+    s.add_argument("--open-only", action="store_true")
+    s.set_defaults(func=cmd_scrape_mod)
+
+    s = sub.add_parser("run-mod", help="full MoD pipeline: scrape -> dedup -> store")
+    s.add_argument("--open-only", action="store_true")
+    s.add_argument("--force", action="store_true")
+    s.add_argument("--no-ocr", action="store_true")
+    s.set_defaults(func=cmd_run_mod)
+
+    s = sub.add_parser("scrape-fia", help="crawl FIA + NPFTAS + NJP FIA")
+    s.add_argument("--open-only", action="store_true")
+    s.set_defaults(func=cmd_scrape_fia)
+
+    s = sub.add_parser("run-fia", help="full FIA pipeline: scrape -> dedup -> store")
+    s.add_argument("--open-only", action="store_true")
+    s.add_argument("--force", action="store_true")
+    s.add_argument("--no-ocr", action="store_true")
+    s.set_defaults(func=cmd_run_fia)
+
+    s = sub.add_parser("scrape-aiou", help="crawl AIOU careers portal + /jobs archive")
+    s.add_argument("--open-only", action="store_true")
+    s.set_defaults(func=cmd_scrape_aiou)
+
+    s = sub.add_parser("run-aiou", help="full AIOU pipeline: scrape -> dedup -> store")
+    s.add_argument("--open-only", action="store_true")
+    s.add_argument("--force", action="store_true")
+    s.add_argument("--no-ocr", action="store_true")
+    s.set_defaults(func=cmd_run_aiou)
 
     args = p.parse_args()
     args.func(args)

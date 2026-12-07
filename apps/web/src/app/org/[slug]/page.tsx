@@ -6,7 +6,7 @@ import { getOrgDetail } from "@/lib/api/client";
 import { ListingCard } from "@/components/listing/ListingCard";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 
-export const revalidate = 300;
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
@@ -54,7 +54,11 @@ export default async function OrgHubPage({
           <span>{org.kind}</span>
         </div>
         <h1 className="text-[24px] md:text-[30px] font-bold text-on-surface leading-tight">
-          {org.name} {org.short_name ? `(${org.short_name})` : ""} Jobs 2026
+          {org.name}{" "}
+          {org.short_name && org.short_name.toLowerCase() !== org.name.toLowerCase()
+            ? `(${org.short_name})`
+            : ""}{" "}
+          Jobs 2026
         </h1>
         <div className="flex flex-wrap items-center gap-3 text-[13px] text-on-surface-variant">
           <span>

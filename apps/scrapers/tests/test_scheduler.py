@@ -19,7 +19,7 @@ def test_scrape_runs_once_a_day_at_six():
 
 def test_daily_order_housekeeping_scrape_reminders():
     hours = {name: next(iter(e["schedule"].hour)) for name, e in DAILY.items()}
-    assert hours["housekeeping"] < hours["nts-scrape"] < hours["deadline-reminders"]
+    assert hours["verify-expiring"] < hours["housekeeping"] < hours["nts-scrape"] < hours["deadline-reminders"]
 
 
 def test_missed_run_is_not_expired_too_soon():

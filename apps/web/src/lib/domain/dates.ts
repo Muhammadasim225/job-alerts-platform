@@ -28,6 +28,18 @@ export function listingHref(item: ListingSummary): string {
   return `/jobs/${slug}`;
 }
 
+export function todayPktIso(): string {
+  return new Date(Date.now() + 5 * 3600 * 1000).toISOString().slice(0, 10);
+}
+
+export function daysLeftPkt(lastDate: string | null, fallback: number | null = null): number | null {
+  if (!lastDate) return fallback;
+  const target = new Date(lastDate.slice(0, 10) + "T00:00:00Z").getTime();
+  const today = new Date(todayPktIso() + "T00:00:00Z").getTime();
+  if (Number.isNaN(target) || Number.isNaN(today)) return fallback;
+  return Math.round((target - today) / 86_400_000);
+}
+
 export function isTodayPkt(isoTimestamp: string | null): boolean {
   if (!isoTimestamp) return false;
   const pktNow = new Date(Date.now() + 5 * 3600 * 1000).toISOString().slice(0, 10);

@@ -13,16 +13,15 @@ import {
   Lock,
   ShieldCheck,
   SlidersHorizontal,
-  Sparkles,
   Timer,
 } from "lucide-react";
 import { getHubs, getListings, getStats } from "@/lib/api/client";
-import { formatBpsRange, formatShortDate, listingHref } from "@/lib/domain/dates";
+import { daysLeftPkt, formatBpsRange, formatShortDate, isTodayPkt, listingHref } from "@/lib/domain/dates";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 import { HeroAlertForm } from "@/components/home/HeroAlertForm";
 import { ListingCard } from "@/components/listing/ListingCard";
 
-export const revalidate = 300;
+export const revalidate = 60;
 
 const COMMISSIONS = [
   { slug: "/nts", code: "NTS", region: "National" },
@@ -72,9 +71,12 @@ export default async function HomePage() {
     getStats(),
     getHubs(),
     getListings({ sort: "closing_soon", limit: 6 }),
-    getListings({ sort: "newest", limit: 6 }),
+    getListings({ kind: "job", sort: "newest", limit: 24 }),
     getListings({ kind: "admission", limit: 4 }),
   ]);
+
+  const todayJobs = fresh.items.filter((item) => isTodayPkt(item.first_seen_at));
+  const freshList = todayJobs.length > 0 ? todayJobs.slice(0, 6) : fresh.items.slice(0, 6);
 
   const cityHubs = hubs.filter((h) => h.kind === "city").slice(0, 8);
   const topCities = cityHubs.slice(0, 5);
@@ -102,44 +104,44 @@ export default async function HomePage() {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Hero Offer & Direct Email Alert CTA (7 cols) */}
         <div className="lg:col-span-7 flex flex-col gap-4">
-          <div className="inline-flex items-center gap-2 self-start px-3 py-1 rounded-full bg-surface-container text-primary-container shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-tertiary-fixed-dim animate-pulse" />
-            <span className="text-[12px] font-semibold tracking-wide">
-              Daily Circular Verification • {openTotal} Open Listings
-            </span>
-          </div>
+          <p className="text-[14px] font-semibold text-primary tabular-nums">
+            Daily Circular Verification · {openTotal} Open Listings
+          </p>
 
-          <h1 className="text-[26px] md:text-[32px] leading-tight font-bold text-primary tracking-tight">
+          <h1 className="text-[24px] md:text-[30px] leading-tight font-bold text-ink tracking-tight">
             Sarkari job ki last date ab kabhi miss nahi hogi.
           </h1>
 
-          <p className="text-[15px] md:text-[16px] text-on-surface-variant leading-relaxed max-w-xl">
+          <p className="text-[16px] text-on-surface-variant leading-relaxed max-w-xl">
             Apna shehar aur taleem chunein. Nayi job aate hi free alert, aur last date se 2 din pehle prompt reminder.
           </p>
 
           <HeroAlertForm />
 
           {/* Live Telemetry & Civic Trust Indicators */}
-          <div className="flex flex-wrap items-center gap-y-2 gap-x-4 pt-1 font-mono text-[13px] font-semibold text-on-surface-variant">
-            <div className="flex items-center gap-1.5 text-primary-container">
-              <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-              <span>Aaj {stats.checked_today} jobs check ki gayin</span>
+          <div className="flex flex-wrap items-center gap-y-2 gap-x-4 pt-1 text-[14px] font-medium text-on-surface-variant tabular-nums">
+            <div className="flex items-center gap-1.5 text-primary">
+              <CheckCircle2 className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+              <span>
+                Aaj {stats.checked_today} {stats.checked_today === 1 ? "job" : "jobs"} check ki{" "}
+                {stats.checked_today === 1 ? "gayi" : "gayin"}
+              </span>
             </div>
-            <span className="hidden sm:inline text-outline-variant">•</span>
-            <div className="flex items-center gap-1.5 text-primary-container">
-              <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+            <span className="hidden sm:inline text-outline-variant">·</span>
+            <div className="flex items-center gap-1.5 text-primary">
+              <CheckCircle2 className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
               <span>Har job ke sath official link</span>
             </div>
-            <span className="hidden sm:inline text-outline-variant">•</span>
-            <div className="flex items-center gap-1.5 text-primary-container">
-              <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+            <span className="hidden sm:inline text-outline-variant">·</span>
+            <div className="flex items-center gap-1.5 text-primary">
+              <CheckCircle2 className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
               <span>Koi fee nahi, koi CNIC nahi</span>
             </div>
           </div>
 
           {/* Quick Navigation Target Chips */}
           <div className="pt-1 space-y-2">
-            <span className="text-[11px] font-bold text-on-surface-variant uppercase tracking-wider block">
+            <span className="text-[14px] font-semibold text-on-surface-variant block">
               Fauri Talash (Quick Hubs)
             </span>
             <div className="flex flex-wrap gap-2">
@@ -154,10 +156,10 @@ export default async function HomePage() {
                 <Link
                   key={c.slug}
                   href={`/jobs/${c.slug}`}
-                  className="px-3 py-1.5 rounded-full bg-surface-container-high hover:bg-secondary-container text-on-surface text-[12px] font-semibold transition-colors"
+                  className="min-h-[36px] inline-flex items-center px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant hover:border-primary text-on-surface text-[14px] font-medium transition-colors tabular-nums"
                 >
                   {c.label}{" "}
-                  <span className="text-outline font-normal font-mono">({c.open_count})</span>
+                  <span className="text-on-surface-variant ml-1">({c.open_count})</span>
                 </Link>
               ))}
               {[
@@ -171,14 +173,14 @@ export default async function HomePage() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="px-3 py-1.5 rounded-full bg-surface-container-high hover:bg-secondary-container text-on-surface text-[12px] font-semibold transition-colors"
+                  className="min-h-[36px] inline-flex items-center px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant hover:border-primary text-on-surface text-[14px] font-medium transition-colors"
                 >
                   {item.label}
                 </Link>
               ))}
               <Link
                 href="/jobs"
-                className="px-3 py-1.5 rounded-full bg-primary-container text-on-primary text-[12px] font-semibold hover:bg-primary transition-colors flex items-center gap-1"
+                className="min-h-[36px] inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary text-on-primary text-[14px] font-semibold hover:bg-ink transition-colors"
               >
                 + Sab Hubs Dekhein →
               </Link>
@@ -187,65 +189,66 @@ export default async function HomePage() {
         </div>
 
         {/* Right Column: Compact "Jald Band Ho Rahi Hain" Urgency Feed (5 cols) */}
-        <aside className="lg:col-span-5 bg-surface-container-lowest rounded-xl shadow-md border border-outline-variant/20 p-4 md:p-5 flex flex-col gap-3">
-          <div className="flex items-center justify-between pb-1">
+        <aside className="lg:col-span-5 bg-surface-container-lowest rounded-lg border border-outline-variant overflow-hidden flex flex-col">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-outline-variant bg-surface-container-low">
             <div className="flex items-center gap-2">
-              <AlarmClock className="w-5 h-5 text-error" />
+              <AlarmClock className="w-5 h-5 text-error" aria-hidden="true" />
               <h2 className="text-[18px] font-bold text-on-surface">Jald Band Ho Rahi Hain</h2>
-              <span className="px-2 py-0.5 rounded-full bg-error-container text-on-error-container text-[12px] font-bold font-mono">
+              <span className="px-2 py-0.5 rounded-full bg-error-container text-on-error-container text-[14px] font-bold tabular-nums border border-[#FECACA]">
                 {stats.closing_in_7_days}
               </span>
             </div>
             <Link
               href="/jobs?sort=closing_soon"
-              className="text-[12px] font-semibold text-primary-container hover:underline flex items-center gap-0.5"
+              className="text-[14px] font-semibold text-primary hover:underline flex items-center gap-0.5"
             >
               Sab Dekhein →
             </Link>
           </div>
 
           {urgent.items.length > 0 ? (
-            <div className="space-y-2.5">
+            <div className="divide-y divide-outline-variant">
               {urgent.items.slice(0, 4).map((item) => {
                 const orgLabel =
                   item.org?.short_name || item.organization || item.source.toUpperCase();
                 const bps = formatBpsRange(item.bps_min, item.bps_max);
                 const shortDate = formatShortDate(item.last_date);
-                const isCritical = item.days_left !== null && item.days_left <= 3;
+                const daysLeft = daysLeftPkt(item.last_date, item.days_left);
+                const isCritical = daysLeft !== null && daysLeft <= 3;
 
                 return (
                   <Link
                     key={item.id}
                     href={listingHref(item)}
-                    className="block p-3 rounded-lg bg-surface-container-low hover:bg-surface-container transition-all group"
+                    className="block px-4 py-3 hover:bg-surface-container-low transition-colors group"
                   >
                     <div className="flex items-start justify-between gap-2 mb-1">
-                      <span className="text-[12px] font-medium text-on-surface-variant truncate">
+                      <span className="text-[14px] font-medium text-on-surface-variant truncate">
                         {orgLabel}
                       </span>
-                      {item.days_left !== null && !item.is_expired && (
+                      {daysLeft !== null && daysLeft >= 0 && (
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[14px] font-semibold shrink-0 tabular-nums border ${
                             isCritical
-                              ? "bg-error-container text-on-error-container"
-                              : "bg-tertiary-fixed text-on-tertiary-fixed-variant"
+                              ? "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]"
+                              : "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]"
                           }`}
                         >
-                          <Timer className="w-3 h-3" />
-                          {item.days_left === 0 ? "Aaj aakhri din" : `${item.days_left} din baqi`}
+                          <Timer className="w-3.5 h-3.5" aria-hidden="true" />
+                          {daysLeft === 0 ? "Aaj aakhri din" : `${daysLeft} din baqi`}
                         </span>
                       )}
                     </div>
-                    <h3 className="text-[15px] font-bold text-on-surface group-hover:text-primary-container leading-snug line-clamp-1">
+                    <h3 className="text-[16px] font-semibold text-on-surface group-hover:text-primary leading-snug line-clamp-1">
                       {item.title}
                     </h3>
-                    <div className="mt-1.5 flex items-center justify-between font-mono text-[12px] text-on-surface-variant">
+                    <div className="mt-1 flex items-center justify-between text-[14px] text-on-surface-variant tabular-nums">
                       <span>
-                        {bps ? `${bps} • ` : ""}
+                        {bps ? `${bps} · ` : ""}
                         {item.source.toUpperCase()}
                       </span>
                       {shortDate && (
-                        <span className={isCritical ? "text-error font-bold" : "font-semibold"}>
+                        <span className={isCritical ? "text-error font-semibold" : "font-medium"}>
                           Last: {shortDate}
                         </span>
                       )}
@@ -255,14 +258,14 @@ export default async function HomePage() {
               })}
             </div>
           ) : (
-            <div className="p-4 rounded-lg bg-surface-container-low text-[13px] text-on-surface-variant">
+            <div className="p-4 text-[14px] text-on-surface-variant">
               Abhi koi urgent closing listing database mein mojood nahi.
             </div>
           )}
 
-          <div className="p-2.5 rounded-lg bg-surface-container flex items-center gap-2 text-[12px] font-semibold text-on-surface-variant">
-            <BellRing className="w-4 h-4 text-primary flex-shrink-0" />
-            <span>Zero spam • Bilkul muft email &amp; push alerts</span>
+          <div className="px-4 py-2.5 border-t border-outline-variant bg-surface-container-low flex items-center gap-2 text-[14px] font-medium text-on-surface-variant">
+            <BellRing className="w-4 h-4 text-primary flex-shrink-0" aria-hidden="true" />
+            <span>Zero spam · Bilkul muft email &amp; push alerts</span>
           </div>
         </aside>
       </section>
@@ -271,86 +274,87 @@ export default async function HomePage() {
       <section className="space-y-4">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary-container">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Verified Today</span>
-            </div>
-            <h2 className="text-[22px] md:text-[26px] font-bold text-on-surface">
-              Aaj ki Nayi Jobs{" "}
-              <span className="text-primary-container font-normal font-mono">({fresh.total})</span>
+            <span className="text-[14px] font-semibold text-primary block">
+              {todayJobs.length > 0 ? "Verified Today" : "Latest Verified Jobs"}
+            </span>
+            <h2 className="text-[20px] font-bold text-on-surface tabular-nums">
+              {todayJobs.length > 0 ? "Aaj ki Nayi Jobs" : "Taza Tareen Jobs"}{" "}
+              <span className="text-primary font-normal">
+                ({todayJobs.length > 0 ? todayJobs.length : fresh.total})
+              </span>
             </h2>
           </div>
           <Link
-            href="/jobs?sort=newest"
-            className="text-[13px] font-semibold text-primary-container hover:text-primary flex items-center gap-1 flex-shrink-0"
+            href="/jobs?kind=job&sort=newest"
+            className="text-[14px] font-semibold text-primary hover:text-ink flex items-center gap-1 flex-shrink-0"
           >
             <span>Nayi Jobs Dekhein</span>
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </div>
 
-        {fresh.items.length > 0 ? (
+        {freshList.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {fresh.items.map((item) => (
+            {freshList.map((item) => (
               <ListingCard key={item.id} item={item} variant="fresh" />
             ))}
           </div>
         ) : (
-          <div className="p-5 bg-surface-container-lowest rounded-xl text-[14px] text-on-surface-variant">
+          <div className="p-4 bg-surface-container-lowest rounded-lg border border-outline-variant text-[16px] text-on-surface-variant">
             Abhi koi nayi listing database mein mojood nahi.
           </div>
         )}
       </section>
 
-      {/* VISUAL DIVIDER BANNER */}
-      <section className="w-full bg-gradient-to-r from-primary-container via-secondary to-primary-container text-on-primary rounded-xl p-5 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      {/* TRUST VERIFICATION BANNER (Flat Ink #0B3F5C — no gradient) */}
+      <section className="w-full bg-ink text-on-primary rounded-lg p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-full bg-white/15 flex items-center justify-center shrink-0">
-            <ShieldCheck className="w-6 h-6 text-amber-300" />
+          <div className="w-11 h-11 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
+            <ShieldCheck className="w-6 h-6 text-tertiary-fixed-dim" aria-hidden="true" />
           </div>
           <div>
-            <h3 className="text-[16px] md:text-[18px] font-bold text-on-primary">
+            <h2 className="text-[18px] font-bold text-on-primary">
               Koi Fake Job Nahi. Sirf Tasdeeq Shuda Ishtihar.
-            </h3>
-            <p className="text-[13px] text-on-primary/85">
+            </h2>
+            <p className="text-[14px] text-white/85">
               Every posting links directly to official gazette circulars, NTS/PPSC portals, or department challans.
             </p>
           </div>
         </div>
-        <span className="font-mono text-[12px] font-semibold bg-white/15 px-3 py-1.5 rounded-lg text-on-primary shrink-0">
+        <span className="text-[14px] font-semibold bg-white/10 border border-white/20 px-3 py-1.5 rounded-lg text-on-primary shrink-0 tabular-nums">
           {openTotal} Verified Active
         </span>
       </section>
 
       {/* 3. DENSE STRUCTURED BROWSE GRIDS (4 Dimensions) */}
-      <section id="browse-section" className="space-y-5">
+      <section id="browse-section" className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <span className="text-[11px] font-bold text-primary-container uppercase tracking-wider block">
+            <span className="text-[14px] font-semibold text-primary block">
               Structured Discovery
             </span>
-            <h2 className="text-[22px] md:text-[26px] font-bold text-on-surface">
+            <h2 className="text-[20px] font-bold text-on-surface">
               Browse By Categories &amp; Hubs
             </h2>
           </div>
-          <span className="text-[13px] text-on-surface-variant">
+          <span className="text-[14px] text-on-surface-variant">
             4 Essential Navigation Dimensions
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Grid 1: Shehar ke Hisaab se */}
-          <div className="p-5 rounded-xl bg-surface-container-lowest border border-outline-variant/20 shadow-sm flex flex-col gap-4">
+          <div className="p-4 rounded-lg bg-surface-container-lowest border border-outline-variant flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Building2 className="w-5 h-5 text-primary-container" />
-                <h3 className="text-[17px] font-bold text-on-surface">
+                <Building2 className="w-5 h-5 text-primary" aria-hidden="true" />
+                <h3 className="text-[18px] font-semibold text-on-surface">
                   Shehar ke Hisaab se (Cities)
                 </h3>
               </div>
               <Link
                 href="/jobs"
-                className="text-[12px] font-semibold text-primary-container hover:underline"
+                className="text-[14px] font-semibold text-primary hover:underline"
               >
                 All Cities →
               </Link>

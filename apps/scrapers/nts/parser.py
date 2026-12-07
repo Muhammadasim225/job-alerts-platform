@@ -14,6 +14,7 @@ import json
 import logging
 import re
 from dataclasses import asdict, dataclass, field
+from difflib import SequenceMatcher
 from pathlib import Path
 
 import config
@@ -96,9 +97,20 @@ def _looks_like_text(line: str) -> bool:
     return good / len(line) >= 0.8 and re.search(r"[A-Za-z]{3,}", line) is not None
 
 
+def _is_similar_to_existing(key: str, existing_keys: set[str], threshold: float = 0.85) -> bool:
+    """Return True when `key` is a near-duplicate of any line already in primary OCR."""
+    if len(key) < 8:
+        return False
+    return any(
+        abs(len(key) - len(s)) <= max(3, int(len(s) * 0.2))
+        and SequenceMatcher(None, key, s).ratio() >= threshold
+        for s in existing_keys
+        if len(s) >= 8
+    )
+
+
 def merge_ocr_texts(primary: str, secondary: str) -> str:
-    """primary + the lines of secondary it lacks (same de-dup and noise rules as the
-    multi-pass banner OCR)."""
+    """primary + the lines of secondary it lacks (exact + similarity de-dup and noise rules)."""
     from nts.advert_info import text_quality
 
     lines = primary.splitlines()
@@ -107,7 +119,14 @@ def merge_ocr_texts(primary: str, secondary: str) -> str:
     extra = []
     for line in secondary.splitlines():
         key = _line_key(line)
-        if not key or key in seen or key in blob or not _looks_like_text(line) or text_quality(line) < 0.8:
+        if (
+            not key
+            or key in seen
+            or key in blob
+            or _is_similar_to_existing(key, seen)
+            or not _looks_like_text(line)
+            or text_quality(line) < 0.8
+        ):
             continue
         seen.add(key)
         extra.append(line.strip())
@@ -258,24 +277,17 @@ def parse_image(path: Path) -> ParsedDocument:
 
 
 def _vlm_page(image, doc: "ParsedDocument") -> str | None:
-    """VLM text for one page image, with its tables added to doc.tables; None if unavailable/failed."""
-    from nts import vlm
-    from nts.tables import markup_to_text, tables_from_markup
+    """VLM text for one page image via configured provider, with its tables added to doc.tables."""
+    from nts.ocr_providers import get_vision_provider
 
-    if not vlm.vlm_available():
+    provider = get_vision_provider()
+    if provider is None:
         return None
-    try:
-        raw = vlm.ocr_image(image)
-    except vlm.QuotaExhausted as exc:
-        # Expected on the free tier: read with Tesseract, no review flag for this
-        log.info("VLM skipped: %s", exc)
+    result = provider.extract(image)
+    if result is None:
         return None
-    except Exception as exc:
-        log.warning("VLM OCR failed, using Tesseract: %s", exc)
-        doc.warnings.append(f"VLM OCR failed: {exc}")
-        return None
-    doc.tables.extend(tables_from_markup(raw))
-    return markup_to_text(raw).strip() or None
+    doc.tables.extend(result.tables)
+    return result.text or None
 
 
 _W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"

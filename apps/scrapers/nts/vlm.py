@@ -43,6 +43,10 @@ class InputTooLarge(VlmError):
     image holds, not only its size. deAPI refunds failed jobs."""
 
 
+class ModelRetiredError(VlmError):
+    """Raised when the configured deAPI model returns HTTP 410 (retired)."""
+
+
 def vlm_available() -> bool:
     return bool(config.DEAPI_API_KEYS)
 
@@ -168,6 +172,8 @@ def _submit(data: bytes, session) -> tuple[Key, str]:
             log.info("%s; trying the next key", exc)
             tried.add(key.id)
             continue
+        if resp.status_code == 410:
+            raise ModelRetiredError(f"deAPI model retired (HTTP 410): {resp.text[:300]}")
         if resp.status_code >= 400:
             raise VlmError(f"deAPI OCR submit failed: HTTP {resp.status_code} {resp.text[:300]}")
         body = resp.json()

@@ -1,0 +1,11 @@
+[Unit]
+Description=LastBell Daily PostgreSQL Backup
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/lastbell
+ExecStart=/opt/lastbell/scripts/backup_postgres.sh
+StandardOutput=journal
+StandardError=journal

@@ -262,6 +262,8 @@ def scrape_nts(self, force: bool = False) -> dict:
             pass
 
 
+
+
 @app.task(
     name="tasks.process_nts_listing",
     autoretry_for=(Exception,),
@@ -335,3 +337,487 @@ def housekeeping() -> dict:
     deleted = cleanup_old_runs(config.RETENTION_DAYS)
     log.info("Housekeeping: deleted %d old run file(s)", deleted)
     return {"deleted_run_files": deleted}
+
+
+@app.task(
+    name="tasks.scrape_ppsc",
+    bind=True,
+    autoretry_for=(RuntimeError, OSError),
+    dont_autoretry_for=(SoftTimeLimitExceeded,),
+    retry_backoff=60,
+    retry_backoff_max=900,
+    max_retries=3,
+)
+def scrape_ppsc(self, include_details: bool = True) -> dict:
+    """Daily PPSC scrape: Jobs.aspx (+ PostApplied details), WrittenResults, FinalResults, ExamsSchedules."""
+    from ppsc.pipeline import run_ppsc_pipeline
+
+    lock = dedup.get_redis().lock("ppsc:lock:scrape", timeout=60 * 30, blocking=False)
+    if not lock.acquire():
+        log.info("Previous PPSC scrape still running; skipping")
+        return {"skipped": "locked"}
+    try:
+        summary = run_ppsc_pipeline(include_details=include_details)
+        if summary.get("jobs_stored"):
+            _kick_outbox()
+        ping(config.HEALTHCHECK_URL_SCRAPE, message=json.dumps(summary, default=str)[:2000])
+        return summary
+    except Exception as exc:
+        ping(config.HEALTHCHECK_URL_SCRAPE, ok=False, message=f"{type(exc).__name__}: {exc}")
+        raise
+    finally:
+        try:
+            lock.release()
+        except Exception:
+            pass
+
+
+
+
+@app.task(
+    name="tasks.scrape_fpsc",
+    bind=True,
+    autoretry_for=(RuntimeError, OSError),
+    dont_autoretry_for=(SoftTimeLimitExceeded,),
+    retry_backoff=60,
+    retry_backoff_max=900,
+    max_retries=3,
+)
+def scrape_fpsc(self, results_limit: int = 50) -> dict:
+    """Daily FPSC scrape: GR Consolidated Advertisements (per-case), CSS, Merit Lists & Schedules."""
+    from fpsc.pipeline import run_fpsc_pipeline
+
+    lock = dedup.get_redis().lock("fpsc:lock:scrape", timeout=60 * 30, blocking=False)
+    if not lock.acquire():
+        log.info("Previous FPSC scrape still running; skipping")
+        return {"skipped": "locked"}
+    try:
+        summary = run_fpsc_pipeline(results_limit=results_limit)
+        if summary.get("cases_stored"):
+            _kick_outbox()
+        ping(config.HEALTHCHECK_URL_SCRAPE, message=json.dumps(summary, default=str)[:2000])
+        return summary
+    except Exception as exc:
+        ping(config.HEALTHCHECK_URL_SCRAPE, ok=False, message=f"{type(exc).__name__}: {exc}")
+        raise
+    finally:
+        try:
+            lock.release()
+        except Exception:
+            pass
+
+
+
+
+@app.task(
+    name="tasks.scrape_spsc",
+    bind=True,
+    autoretry_for=(RuntimeError, OSError),
+    dont_autoretry_for=(SoftTimeLimitExceeded,),
+    retry_backoff=60,
+    retry_backoff_max=900,
+    max_retries=3,
+)
+def scrape_spsc(self, results_limit: int = 50) -> dict:
+    """Daily SPSC scrape: Open Advertisements (+ optional OCR), Written Results & Interview Results."""
+    from spsc.pipeline import run_spsc_pipeline
+
+    lock = dedup.get_redis().lock("spsc:lock:scrape", timeout=60 * 30, blocking=False)
+    if not lock.acquire():
+        log.info("Previous SPSC scrape still running; skipping")
+        return {"skipped": "locked"}
+    try:
+        summary = run_spsc_pipeline(results_limit=results_limit)
+        if summary.get("records_stored"):
+            _kick_outbox()
+        ping(config.HEALTHCHECK_URL_SCRAPE, message=json.dumps(summary, default=str)[:2000])
+        return summary
+    except Exception as exc:
+        ping(config.HEALTHCHECK_URL_SCRAPE, ok=False, message=f"{type(exc).__name__}: {exc}")
+        raise
+    finally:
+        try:
+            lock.release()
+        except Exception:
+            pass
+
+
+
+
+@app.task(
+    name="tasks.scrape_bpsc",
+    bind=True,
+    autoretry_for=(RuntimeError, OSError),
+    dont_autoretry_for=(SoftTimeLimitExceeded,),
+    retry_backoff=60,
+    retry_backoff_max=900,
+    max_retries=3,
+)
+def scrape_bpsc(self, results_limit: int = 50) -> dict:
+    """Daily BPSC scrape: Advertisements, Exam Schedules, Interviews, Results & Syllabi."""
+    from bpsc.pipeline import run_bpsc_pipeline
+
+    lock = dedup.get_redis().lock("bpsc:lock:scrape", timeout=60 * 30, blocking=False)
+    if not lock.acquire():
+        log.info("Previous BPSC scrape still running; skipping")
+        return {"skipped": "locked"}
+    try:
+        summary = run_bpsc_pipeline(results_limit=results_limit)
+        if summary.get("records_stored"):
+            _kick_outbox()
+        ping(config.HEALTHCHECK_URL_SCRAPE, message=json.dumps(summary, default=str)[:2000])
+        return summary
+    except Exception as exc:
+        ping(config.HEALTHCHECK_URL_SCRAPE, ok=False, message=f"{type(exc).__name__}: {exc}")
+        raise
+    finally:
+        try:
+            lock.release()
+        except Exception:
+            pass
+
+
+
+
+@app.task(
+    name="tasks.scrape_kppsc",
+    bind=True,
+    autoretry_for=(RuntimeError, OSError),
+    dont_autoretry_for=(SoftTimeLimitExceeded,),
+    retry_backoff=60,
+    retry_backoff_max=900,
+    max_retries=3,
+)
+def scrape_kppsc(self, results_limit: int = 50) -> dict:
+    """Daily KPPSC scrape: Advertisement posts, CBT/Interview Schedules & Test Results."""
+    from kppsc.pipeline import run_kppsc_pipeline
+
+    lock = dedup.get_redis().lock("kppsc:lock:scrape", timeout=60 * 30, blocking=False)
+    if not lock.acquire():
+        log.info("Previous KPPSC scrape still running; skipping")
+        return {"skipped": "locked"}
+    try:
+        summary = run_kppsc_pipeline(results_limit=results_limit)
+        if summary.get("records_stored"):
+            _kick_outbox()
+        ping(config.HEALTHCHECK_URL_SCRAPE, message=json.dumps(summary, default=str)[:2000])
+        return summary
+    except Exception as exc:
+        ping(config.HEALTHCHECK_URL_SCRAPE, ok=False, message=f"{type(exc).__name__}: {exc}")
+        raise
+    finally:
+        try:
+            lock.release()
+        except Exception:
+            pass
+
+
+
+
+def verify_and_close_expiring_listings() -> dict:
+    """Re-check official portals for listings at/past `last_date` before closing them, so date extensions are caught."""
+    if not config.DATABASE_URL:
+        return {"skipped": "no database"}
+
+    from sqlalchemy import select
+    from shared.db import session_scope
+    from shared.matching import PKT
+    from shared.models import Listing
+
+    today_pkt = datetime.now(PKT).date()
+    with session_scope(config.DATABASE_URL) as session:
+        expiring_sources = sorted(
+            set(
+                session.scalars(
+                    select(Listing.source).where(
+                        Listing.status == "open",
+                        Listing.last_date.is_not(None),
+                        Listing.last_date <= today_pkt,
+                    )
+                ).all()
+            )
+        )
+
+    rechecked: dict[str, dict] = {}
+    for src in expiring_sources:
+        try:
+            if src == "nts":
+                rechecked[src] = run_nts_pipeline(include_closed_details=False)
+            elif src == "ppsc":
+                from ppsc.pipeline import run_ppsc_pipeline
+                rechecked[src] = run_ppsc_pipeline(include_details=False)
+            elif src == "fpsc":
+                from fpsc.pipeline import run_fpsc_pipeline
+                rechecked[src] = run_fpsc_pipeline()
+            elif src == "spsc":
+                from spsc.pipeline import run_spsc_pipeline
+                rechecked[src] = run_spsc_pipeline(run_ocr=False)
+            elif src == "bpsc":
+                from bpsc.pipeline import run_bpsc_pipeline
+                rechecked[src] = run_bpsc_pipeline()
+            elif src == "kppsc":
+                from kppsc.pipeline import run_kppsc_pipeline
+                rechecked[src] = run_kppsc_pipeline()
+            elif src == "punjab_police":
+                from punjab_police.pipeline import run_punjab_police_pipeline
+                rechecked[src] = run_punjab_police_pipeline(run_ocr=False)
+            elif src == "nadra":
+                from nadra.pipeline import run_nadra_pipeline
+                rechecked[src] = run_nadra_pipeline(download_pdfs=False)
+            elif src == "mod":
+                from mod.pipeline import run_mod_pipeline
+                rechecked[src] = run_mod_pipeline(run_ocr=False)
+            elif src in ("fia", "npftas"):
+                from fia.pipeline import run_fia_pipeline
+                rechecked[src] = run_fia_pipeline(run_ocr=False)
+            elif src == "aiou":
+                from aiou.pipeline import run_aiou_pipeline
+                rechecked[src] = run_aiou_pipeline(run_ocr=False)
+        except Exception as exc:
+            log.warning("Expiry re-check failed for %s: %s", src, exc)
+            rechecked[src] = {"error": f"{type(exc).__name__}: {exc}"}
+
+    failed_sources = {src for src, res in rechecked.items() if "error" in res}
+    closed_ids: list[int] = []
+    recheck_ids: list[int] = []
+    now_utc = datetime.now(UTC)
+    with session_scope(config.DATABASE_URL) as session:
+        if failed_sources:
+            # Never mark listings closed when their official portal failed to respond;
+            # flag them for recheck instead.
+            failing_rows = session.scalars(
+                select(Listing).where(
+                    Listing.status == "open",
+                    Listing.source.in_(failed_sources),
+                    Listing.last_date.is_not(None),
+                    Listing.last_date <= today_pkt,
+                )
+            ).all()
+            for row in failing_rows:
+                row.needs_recheck = True
+                row.verification_status = "needs_recheck"
+                recheck_ids.append(row.id)
+            if recheck_ids:
+                log.warning(
+                    "Flagged %d listings as needs_recheck because sources failed: %s",
+                    len(recheck_ids),
+                    sorted(failed_sources),
+                )
+
+        stale_q = select(Listing).where(
+            Listing.status == "open",
+            Listing.last_date.is_not(None),
+            Listing.last_date < today_pkt,
+        )
+        if failed_sources:
+            stale_q = stale_q.where(Listing.source.notin_(failed_sources))
+        stale = session.scalars(stale_q).all()
+        for row in stale:
+            row.status = "closed"
+            row.needs_recheck = False
+            row.verification_status = "verified"
+            row.last_verified_at = now_utc
+            closed_ids.append(row.id)
+
+    if closed_ids or expiring_sources:
+        _kick_outbox()
+
+    return {
+        "today_pkt": today_pkt.isoformat(),
+        "sources_rechecked": expiring_sources,
+        "failed_sources": sorted(failed_sources),
+        "needs_recheck_count": len(recheck_ids),
+        "closed_count": len(closed_ids),
+    }
+
+
+@app.task(name="tasks.verify_expiring_listings")
+def verify_expiring_listings() -> dict:
+    """Midnight PKT task: re-verify expiring listings on official portals before marking them closed."""
+    lock = dedup.get_redis().lock("scrapers:lock:verify_expiring", timeout=60 * 30, blocking=False)
+    if not lock.acquire():
+        return {"skipped": "locked"}
+    try:
+        return verify_and_close_expiring_listings()
+    finally:
+        try:
+            lock.release()
+        except Exception:
+            pass
+
+
+@app.task(
+    name="tasks.scrape_punjab_police",
+    bind=True,
+    autoretry_for=(RuntimeError, OSError),
+    dont_autoretry_for=(SoftTimeLimitExceeded,),
+    retry_backoff=60,
+    retry_backoff_max=900,
+    max_retries=3,
+)
+def scrape_punjab_police(self, force: bool = False) -> dict:
+    """Daily Punjab Police scrape: `/punjabpolice-jobs` with Redis dedup."""
+    from punjab_police.pipeline import run_punjab_police_pipeline
+
+    lock = dedup.get_redis().lock("punjab_police:lock:scrape", timeout=60 * 30, blocking=False)
+    if not lock.acquire():
+        log.info("Previous Punjab Police scrape still running; skipping")
+        return {"skipped": "locked"}
+    try:
+        summary = run_punjab_police_pipeline(force=force)
+        if summary.get("records_stored"):
+            _kick_outbox()
+        ping(config.HEALTHCHECK_URL_SCRAPE, message=json.dumps(summary, default=str)[:2000])
+        return summary
+    except Exception as exc:
+        ping(config.HEALTHCHECK_URL_SCRAPE, ok=False, message=f"{type(exc).__name__}: {exc}")
+        raise
+    finally:
+        try:
+            lock.release()
+        except Exception:
+            pass
+
+
+
+
+@app.task(
+    name="tasks.scrape_nadra",
+    bind=True,
+    autoretry_for=(RuntimeError, OSError),
+    dont_autoretry_for=(SoftTimeLimitExceeded,),
+    retry_backoff=60,
+    retry_backoff_max=900,
+    max_retries=2,
+)
+def scrape_nadra(self, force: bool = False) -> dict:
+    """Daily NADRA Careers scrape via isolated Playwright session with Redis dedup."""
+    from nadra.client import NadraBlockedError
+    from nadra.pipeline import run_nadra_pipeline
+
+    lock = dedup.get_redis().lock("nadra:lock:scrape", timeout=60 * 30, blocking=False)
+    if not lock.acquire():
+        log.info("Previous NADRA scrape still running; skipping")
+        return {"skipped": "locked"}
+    try:
+        summary = run_nadra_pipeline(force=force)
+        if summary.get("records_stored"):
+            _kick_outbox()
+        ping(config.HEALTHCHECK_URL_SCRAPE, message=json.dumps(summary, default=str)[:2000])
+        return summary
+    except NadraBlockedError as exc:
+        log.warning("NADRA scrape blocked by access/bot gate (not retrying): %s", exc)
+        ping(config.HEALTHCHECK_URL_SCRAPE, ok=False, message=f"NadraBlockedError: {exc}")
+        return {"source": "nadra", "blocked": True, "error": str(exc)}
+    except Exception as exc:
+        ping(config.HEALTHCHECK_URL_SCRAPE, ok=False, message=f"{type(exc).__name__}: {exc}")
+        raise
+    finally:
+        try:
+            lock.release()
+        except Exception:
+            pass
+
+
+
+
+@app.task(
+    name="tasks.scrape_mod",
+    bind=True,
+    autoretry_for=(RuntimeError, OSError),
+    dont_autoretry_for=(SoftTimeLimitExceeded,),
+    retry_backoff=60,
+    retry_backoff_max=900,
+    max_retries=3,
+)
+def scrape_mod(self, force: bool = False) -> dict:
+    """Daily Ministry of Defence scrape: `/Jobs` with Redis dedup."""
+    from mod.pipeline import run_mod_pipeline
+
+    lock = dedup.get_redis().lock("mod:lock:scrape", timeout=60 * 30, blocking=False)
+    if not lock.acquire():
+        log.info("Previous MoD scrape still running; skipping")
+        return {"skipped": "locked"}
+    try:
+        summary = run_mod_pipeline(force=force)
+        if summary.get("records_stored"):
+            _kick_outbox()
+        ping(config.HEALTHCHECK_URL_SCRAPE, message=json.dumps(summary, default=str)[:2000])
+        return summary
+    except Exception as exc:
+        ping(config.HEALTHCHECK_URL_SCRAPE, ok=False, message=f"{type(exc).__name__}: {exc}")
+        raise
+    finally:
+        try:
+            lock.release()
+        except Exception:
+            pass
+
+
+
+
+@app.task(
+    name="tasks.scrape_fia",
+    bind=True,
+    autoretry_for=(RuntimeError, OSError),
+    dont_autoretry_for=(SoftTimeLimitExceeded,),
+    retry_backoff=60,
+    retry_backoff_max=900,
+    max_retries=3,
+)
+def scrape_fia(self, force: bool = False) -> dict:
+    """Daily FIA + NPFTAS + NJP FIA scrape with Redis dedup."""
+    from fia.pipeline import run_fia_pipeline
+
+    lock = dedup.get_redis().lock("fia:lock:scrape", timeout=60 * 30, blocking=False)
+    if not lock.acquire():
+        log.info("Previous FIA scrape still running; skipping")
+        return {"skipped": "locked"}
+    try:
+        summary = run_fia_pipeline(force=force)
+        if summary.get("records_stored"):
+            _kick_outbox()
+        ping(config.HEALTHCHECK_URL_SCRAPE, message=json.dumps(summary, default=str)[:2000])
+        return summary
+    except Exception as exc:
+        ping(config.HEALTHCHECK_URL_SCRAPE, ok=False, message=f"{type(exc).__name__}: {exc}")
+        raise
+    finally:
+        try:
+            lock.release()
+        except Exception:
+            pass
+
+
+@app.task(
+    name="tasks.scrape_aiou",
+    bind=True,
+    autoretry_for=(RuntimeError, OSError),
+    dont_autoretry_for=(SoftTimeLimitExceeded,),
+    retry_backoff=60,
+    retry_backoff_max=900,
+    max_retries=3,
+)
+def scrape_aiou(self, force: bool = False) -> dict:
+    """Daily AIOU official-source scrape (`careers.aiou.edu.pk` + `aiou.edu.pk/jobs`)."""
+    from aiou.pipeline import run_aiou_pipeline
+
+    lock = dedup.get_redis().lock("aiou:lock:scrape", timeout=60 * 30, blocking=False)
+    if not lock.acquire():
+        log.info("Previous AIOU scrape still running; skipping")
+        return {"skipped": "locked"}
+    try:
+        summary = run_aiou_pipeline(force=force)
+        if summary.get("records_stored"):
+            _kick_outbox()
+        ping(config.HEALTHCHECK_URL_SCRAPE, message=json.dumps(summary, default=str)[:2000])
+        return summary
+    except Exception as exc:
+        ping(config.HEALTHCHECK_URL_SCRAPE, ok=False, message=f"{type(exc).__name__}: {exc}")
+        raise
+    finally:
+        try:
+            lock.release()
+        except Exception:
+            pass
+

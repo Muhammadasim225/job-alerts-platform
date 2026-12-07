@@ -4,6 +4,8 @@ import { Home, Search } from "lucide-react";
 import { getListings } from "@/lib/api/client";
 import { ListingCard } from "@/components/listing/ListingCard";
 
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: "All Government Jobs & Admissions 2026",
   description:

@@ -27,6 +27,7 @@ from app.schemas import (
     Stats,
     VacancyHit,
 )
+from shared.events import PUBLIC_CACHE_VERSION_KEY
 from shared.models import Listing, ListingReport
 from shared.slugs import split_listing_path_slug
 
@@ -74,7 +75,7 @@ def _filters(
         q=q,
         closing_after=closing_after,
         closing_before=closing_before,
-        include_expired=include_expired,
+        include_expired=include_expired or status in ("closed", "any"),
         indexable=indexable,
         education_level=education_level,
         gender=gender,
@@ -82,6 +83,20 @@ def _filters(
 
 
 Filt = Annotated[queries.ListingFilters, Depends(_filters)]
+
+
+@router.get("/version")
+def public_cache_version(response: Response, r: redis.Redis | None = Depends(auth.get_redis)):
+    """Lightweight public cache version counter for live UI updates (zero DB cost)."""
+    response.headers["Cache-Control"] = "no-store"
+    v = "0"
+    if r is not None:
+        try:
+            raw = r.get(PUBLIC_CACHE_VERSION_KEY)
+            v = raw.decode() if isinstance(raw, bytes) else (raw or "0")
+        except Exception:
+            pass
+    return {"version": str(v)}
 
 
 @router.get("/listings", response_model=Page[ListingSummary])
@@ -92,10 +107,28 @@ def list_listings(
     sort: Literal["closing_soon", "newest", "closing_last"] = "closing_soon",
     limit: Limit = settings.default_page_size,
     offset: Offset = 0,
+    r: redis.Redis | None = Depends(auth.get_redis),
 ):
     """Listings (jobs, admissions, tests). Default: open and not past the last date, closing soonest first."""
-    items, total = queries.search_listings(db, f, sort, limit, offset, date.today())
+    # Cache common first-page queries without free-text search; arbitrary queries hit DB directly
+    can_cache = offset == 0 and not (f.q and f.q.strip()) and limit <= 50
+    if can_cache:
+        key_raw = f"{sort}:{limit}:{f.kind}:{f.status}:{f.source}:{f.province}:{f.city}:{f.field}:{f.bps_min}:{f.bps_max}:{f.program_level}:{f.education_level}:{f.gender}:{f.include_expired}"
+        key_hash = hashlib.sha1(key_raw.encode("utf-8")).hexdigest()[:16]
+        payload = cache.cached_json(
+            r,
+            f"listings:{key_hash}",
+            lambda: _compute_listings(db, f, sort, limit, offset),
+            ttl=60,
+        )
+    else:
+        payload = _compute_listings(db, f, sort, limit, offset)
     response.headers["Cache-Control"] = CACHE
+    return payload
+
+
+def _compute_listings(db: Session, f: queries.ListingFilters, sort: str, limit: int, offset: int) -> dict:
+    items, total = queries.search_listings(db, f, sort, limit, offset, date.today())
     return {"items": items, "total": total, "limit": limit, "offset": offset}
 
 

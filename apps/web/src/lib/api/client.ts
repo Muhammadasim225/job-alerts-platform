@@ -23,7 +23,7 @@ async function fetchJson<T>(path: string, fallback: T, opts: FetchOptions = {}):
   try {
     const res = await fetch(`${API_BASE}${path}`, {
       next: {
-        revalidate: opts.revalidate ?? 300,
+        revalidate: opts.revalidate ?? 60,
         tags: opts.tags,
       },
       headers: { Accept: "application/json" },

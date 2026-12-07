@@ -19,8 +19,8 @@ export function Header() {
 
   return (
     <>
-      <header className="fixed top-0 inset-x-0 z-40 bg-surface/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] pt-safe">
-        <div className="max-w-5xl mx-auto h-14 px-4 md:px-8 flex items-center justify-between gap-2">
+      <header className="fixed top-0 inset-x-0 z-40 bg-surface-container-lowest border-b border-outline-variant pt-safe">
+        <div className="max-w-[1120px] mx-auto h-14 px-4 md:px-8 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <button
               aria-label="Menu Kholein"
@@ -60,19 +60,19 @@ export function Header() {
               <Search className="w-5 h-5" />
             </Link>
             <button
-              className="h-10 px-3 bg-primary-container hover:bg-primary text-on-primary text-[14px] font-semibold rounded-lg flex items-center justify-center gap-1.5 transition-colors shadow-sm min-w-[76px] cursor-pointer"
+              className="min-h-[44px] px-4 bg-primary hover:bg-ink text-on-primary text-[14px] font-semibold rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               onClick={() => openAlertModal()}
               type="button"
             >
-              <Bell className="w-4 h-4 text-tertiary-fixed" />
+              <Bell className="w-4 h-4 text-tertiary-fixed-dim" />
               <span>Alert</span>
             </button>
             <Link
               aria-label="My Alerts"
-              className="w-8 h-8 rounded-full bg-primary flex items-center justify-center flex-shrink-0 ml-1"
+              className="w-11 h-11 rounded-lg border border-outline-variant bg-surface-container-low hover:bg-surface-container flex items-center justify-center flex-shrink-0 text-ink"
               href="/alerts"
             >
-              <User className="w-4 h-4 text-on-primary" />
+              <User className="w-5 h-5" />
             </Link>
           </div>
         </div>

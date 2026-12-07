@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { BellRing, Mail } from "lucide-react";
 import { z } from "zod";
 import { useUIStore } from "@/lib/store/ui";
 
@@ -52,12 +53,7 @@ export function SidebarAlertBox({
   return (
     <div className="rounded-xl border border-primary/15 bg-gradient-to-br from-primary-container to-primary p-5 text-on-primary shadow-sm">
       <div className="flex items-start gap-2.5">
-        <span
-          className="material-symbols-outlined mt-0.5 text-[20px] text-amber-300"
-          aria-hidden="true"
-        >
-          mark_email_unread
-        </span>
+        <Mail className="mt-0.5 w-5 h-5 text-amber-300 shrink-0" aria-hidden="true" />
         <div>
           <h3 className="text-sm font-bold leading-snug text-on-primary">
             {orgLabel} &amp; {cityLabel} Email Alerts
@@ -97,9 +93,7 @@ export function SidebarAlertBox({
             disabled={isPending}
             className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-surface-container-lowest py-2 text-xs font-bold text-primary transition-colors hover:bg-surface-container disabled:opacity-60"
           >
-            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-              notifications_active
-            </span>
+            <BellRing className="w-4 h-4 shrink-0" aria-hidden="true" />
             {isPending ? "Bhej rahe hain..." : "Free Email Alert Lagayein"}
           </button>
         </form>
