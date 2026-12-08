@@ -38,7 +38,7 @@ export function AdmissionFilterBar({ total }: { total: number }) {
     <div
       className={`mt-1 mb-4 px-4 md:px-8 transition-opacity ${isPending ? "opacity-70" : "opacity-100"}`}
     >
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:bg-surface-container-lowest md:p-2.5 md:rounded-xl md:shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 md:bg-surface-container-lowest md:p-3 md:rounded-lg">
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 md:py-0">
           {PILLS.map((pill) => {
             const active = activeKey === pill.key;
@@ -47,16 +47,16 @@ export function AdmissionFilterBar({ total }: { total: number }) {
                 key={pill.key || "all"}
                 onClick={() => applyParams(pill.key, query)}
                 type="button"
-                className={`h-9 px-3.5 rounded-full text-[12px] font-semibold whitespace-nowrap flex items-center gap-1.5 flex-shrink-0 cursor-pointer transition-colors ${
+                className={`h-11 px-4 rounded-full text-[14px] font-semibold whitespace-nowrap flex items-center gap-2 flex-shrink-0 cursor-pointer transition-colors ${
                   active
-                    ? "bg-primary-container text-on-primary shadow-sm"
-                    : "bg-surface-container-high text-on-surface hover:bg-secondary-container"
+                    ? "bg-primary text-on-primary"
+                    : "bg-surface-container-low text-on-surface hover:bg-primary-fixed"
                 }`}
               >
                 <span>{pill.label}</span>
                 {pill.key === "" && (
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] ${
+                    className={`px-2 py-1 rounded-full text-[14px] ${
                       active ? "bg-on-primary/20" : "bg-surface-container-lowest text-primary"
                     }`}
                   >
@@ -75,13 +75,13 @@ export function AdmissionFilterBar({ total }: { total: number }) {
           }}
           className="relative flex items-center flex-shrink-0"
         >
-          <Search className="w-4 h-4 text-outline absolute left-3 pointer-events-none" />
+          <Search className="w-4 h-4 text-on-surface-variant absolute left-3 pointer-events-none" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Program ya college search karein..."
-            className="w-full md:w-60 h-9 pl-9 pr-3 bg-surface-container-lowest md:bg-surface rounded-lg text-[13px] text-on-surface placeholder:text-outline outline-none focus:ring-2 focus:ring-primary-container shadow-sm md:shadow-none"
+            className="w-full md:w-60 h-11 pl-9 pr-3 bg-surface-container-lowest md:bg-surface rounded-lg text-[14px] text-on-surface placeholder:text-on-surface-variant outline-none focus:ring-2 focus:ring-primary-container"
           />
         </form>
       </div>

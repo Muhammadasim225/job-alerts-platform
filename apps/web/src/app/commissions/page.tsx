@@ -17,12 +17,12 @@ export default async function CommissionsHubPage() {
     <CommissionHubView
       config={{
         slug: "commissions",
-        shortName: "PPSC & NTS",
+        shortName: "Commissions",
         fullName: "Pakistan Public Commissions & Testing Bodies",
-        officialUrl: "https://www.nts.org.pk",
-        applyDomain: "nts.org.pk / ppsc.gop.pk",
+        officialUrl: "",
+        applyDomain: "",
         description:
-          "Pakistan ki central testing agencies aur public service commissions ki tasdeeq shuda vacancies aur apply guides.",
+          "Pakistan ki public service commissions aur testing agencies ki vacancies aur apply guides.",
       }}
       listings={page.items}
       total={page.total}

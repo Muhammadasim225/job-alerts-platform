@@ -159,28 +159,28 @@ export default async function NtsRollNumberSlipPage() {
       />
 
       {/* Top Utility Context Bar */}
-      <section className="w-full bg-surface-container-low px-4 md:px-8 py-2.5 border-b border-outline-variant/20">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[12px]">
+      <section className="w-full bg-surface-container-low px-4 md:px-8 py-3 border-b border-outline-variant">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[14px]">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-1.5 text-on-surface-variant flex-wrap font-semibold"
+            className="flex items-center gap-2 text-on-surface-variant flex-wrap font-semibold"
           >
             <Link href="/" className="hover:text-primary transition-colors">
               Home
             </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-outline" />
+            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
             <Link href="/commissions" className="hover:text-primary transition-colors">
               Commissions
             </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-outline" />
+            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
             <Link href="/nts" className="hover:text-primary transition-colors">
               NTS (National Testing Service)
             </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-outline" />
+            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
             <span className="text-primary font-bold">Roll Number Slip 2026</span>
           </nav>
 
-          <div className="inline-flex items-center gap-1.5 text-primary bg-surface-container px-3 py-1 rounded-full font-semibold">
+          <div className="inline-flex items-center gap-2 text-primary bg-surface-container px-3 py-1 rounded-full font-semibold">
             <BadgeCheck className="w-4 h-4 text-primary" />
             <span>Verified against Official NTS Portal (nts.org.pk)</span>
           </div>
@@ -188,9 +188,9 @@ export default async function NtsRollNumberSlipPage() {
       </section>
 
       {/* Primary Page Header + Quick Metrics Ribbon */}
-      <header className="w-full bg-surface-container-lowest px-4 md:px-8 py-7 border-b border-outline-variant/20 shadow-sm">
+      <header className="w-full bg-surface-container-lowest px-4 md:px-8 py-7 border-b border-outline-variant">
         <div className="max-w-7xl mx-auto flex flex-col gap-5">
-          <div className="flex flex-wrap items-center gap-2 text-[12px] font-semibold">
+          <div className="flex flex-wrap items-center gap-2 text-[14px] font-semibold">
             <span className="px-3 py-1 rounded-full bg-surface-container text-primary uppercase tracking-wider">
               National Testing Service (Pakistan) · Lifecycle Tracker
             </span>
@@ -198,22 +198,22 @@ export default async function NtsRollNumberSlipPage() {
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
             <div className="max-w-3xl">
-              <h1 className="text-[24px] md:text-[32px] font-bold text-primary tracking-tight leading-tight">
+              <h1 className="text-[24px] md:text-[30px] font-bold text-primary tracking-tight leading-tight">
                 NTS Roll Number Slip 2026 – Download Link &amp; Test Date
               </h1>
-              <p className="text-[15px] text-on-surface-variant leading-relaxed mt-2">
+              <p className="text-[16px] text-on-surface-variant leading-relaxed mt-2">
                 National Testing Service (NTS) ke tamam active projects ki roll number slips, test
                 centers ki fehrist aur ahem tareekhein. Hum official NTS portal ka direct download
-                link faraham karte hain — koi middleman ya fake slips nahi.
+                link faraham karte hain. Koi middleman ya fake slips nahi.
               </p>
             </div>
 
-            <div className="flex flex-wrap lg:flex-col items-start lg:items-end gap-2 shrink-0 text-[12px] font-semibold">
-              <div className="inline-flex items-center gap-1.5 bg-surface-container px-3 py-1.5 rounded-lg text-primary">
+            <div className="flex flex-wrap lg:flex-col items-start lg:items-end gap-2 shrink-0 text-[14px] font-semibold">
+              <div className="inline-flex items-center gap-2 bg-surface-container px-3 py-2 rounded-lg text-primary">
                 <FolderOpen className="w-4 h-4" />
                 <span>{page.total} Active Projects Synced</span>
               </div>
-              <div className="inline-flex items-center gap-1.5 bg-surface-container-high text-on-surface-variant px-3 py-1.5 rounded-lg">
+              <div className="inline-flex items-center gap-2 bg-surface-container-low text-on-surface-variant px-3 py-2 rounded-lg">
                 <LockOpen className="w-4 h-4" />
                 <span>No Login Required For Search</span>
               </div>
@@ -222,41 +222,41 @@ export default async function NtsRollNumberSlipPage() {
 
           {/* Quick Metrics Ribbon */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 pt-1">
-            <div className="p-3.5 rounded-xl bg-surface-container-low">
-              <span className="text-[12px] font-semibold text-on-surface-variant block">
+            <div className="p-4 rounded-lg bg-surface-container-low">
+              <span className="text-[14px] font-semibold text-on-surface-variant block">
                 Search Mode
               </span>
-              <span className="text-[16px] md:text-[18px] font-bold text-primary mt-0.5 block">
+              <span className="text-[16px] md:text-[18px] font-bold text-primary mt-1 block">
                 CNIC Search (13 Digits)
               </span>
-              <span className="font-mono text-[11px] text-secondary">Baghair Dash (-) ke</span>
+              <span className="tabular-nums text-[14px] text-secondary">Baghair Dash (-) ke</span>
             </div>
-            <div className="p-3.5 rounded-xl bg-surface-container-low">
-              <span className="text-[12px] font-semibold text-on-surface-variant block">
+            <div className="p-4 rounded-lg bg-surface-container-low">
+              <span className="text-[14px] font-semibold text-on-surface-variant block">
                 Synced Projects
               </span>
-              <span className="text-[16px] md:text-[18px] font-bold text-primary mt-0.5 block">
+              <span className="text-[16px] md:text-[18px] font-bold text-primary mt-1 block">
                 {page.total} Active
               </span>
-              <span className="font-mono text-[11px] text-secondary">Official NTS Feed</span>
+              <span className="tabular-nums text-[14px] text-secondary">Official NTS Feed</span>
             </div>
-            <div className="p-3.5 rounded-xl bg-surface-container-low">
-              <span className="text-[12px] font-semibold text-on-surface-variant block">
+            <div className="p-4 rounded-lg bg-surface-container-low">
+              <span className="text-[14px] font-semibold text-on-surface-variant block">
                 Test Centers Network
               </span>
-              <span className="text-[16px] md:text-[18px] font-bold text-primary mt-0.5 block">
+              <span className="text-[16px] md:text-[18px] font-bold text-primary mt-1 block">
                 34+ Cities
               </span>
-              <span className="font-mono text-[11px] text-secondary">All Div. Headquarters</span>
+              <span className="tabular-nums text-[14px] text-secondary">All Div. Headquarters</span>
             </div>
-            <div className="p-3.5 rounded-xl bg-surface-container-low">
-              <span className="text-[12px] font-semibold text-on-surface-variant block">
+            <div className="p-4 rounded-lg bg-surface-container-low">
+              <span className="text-[14px] font-semibold text-on-surface-variant block">
                 Postal Dispatch?
               </span>
-              <span className="text-[16px] md:text-[18px] font-bold text-primary mt-0.5 block">
+              <span className="text-[16px] md:text-[18px] font-bold text-primary mt-1 block">
                 Digital Only
               </span>
-              <span className="font-mono text-[11px] text-secondary">Ghar daak nahi aati</span>
+              <span className="tabular-nums text-[14px] text-secondary">Ghar daak nahi aati</span>
             </div>
           </div>
         </div>
@@ -269,26 +269,26 @@ export default async function NtsRollNumberSlipPage() {
           <NtsRollSlipFeed listings={listings} />
 
           {/* NTS Testing Lifecycle Track */}
-          <section className="p-5 rounded-xl bg-surface-container-lowest shadow-sm border border-outline-variant/20 flex flex-col gap-4">
+          <section className="p-5 rounded-lg bg-surface-container-lowest border border-outline-variant flex flex-col gap-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <h2 className="text-[18px] font-bold text-primary">NTS Testing Lifecycle Track</h2>
-              <span className="font-mono text-[12px] font-semibold text-secondary">
+              <span className="tabular-nums text-[14px] font-semibold text-secondary">
                 Standard 5-Stage Flow
               </span>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
               {LIFECYCLE_STAGES.map((stage) => (
                 <div
                   key={stage.step}
                   className={`p-3 rounded-lg flex flex-col justify-between ${
                     stage.active
-                      ? "bg-primary-container text-on-primary shadow-sm"
+                      ? "bg-primary-container text-on-primary"
                       : "bg-surface-container-low text-primary"
                   }`}
                 >
-                  <span className="text-[13px] font-bold leading-snug">{stage.step}</span>
+                  <span className="text-[14px] font-bold leading-snug">{stage.step}</span>
                   <span
-                    className={`text-[11px] mt-1 ${
+                    className={`text-[14px] mt-1 ${
                       stage.active ? "text-primary-fixed font-semibold" : "text-on-surface-variant"
                     }`}
                   >
@@ -300,8 +300,8 @@ export default async function NtsRollNumberSlipPage() {
           </section>
 
           {/* Lifecycle Alert Prompt Card */}
-          <section className="p-5 md:p-6 rounded-xl bg-surface-container border-2 border-primary/20 shadow-sm flex flex-col md:flex-row items-start gap-4">
-            <div className="w-12 h-12 rounded-xl bg-tertiary-fixed flex items-center justify-center shrink-0 text-on-tertiary-fixed">
+          <section className="p-5 md:p-6 rounded-lg bg-surface-container border-2 border-primary/20 flex flex-col md:flex-row items-start gap-4">
+            <div className="w-12 h-12 rounded-lg bg-tertiary-fixed flex items-center justify-center shrink-0 text-on-tertiary-fixed">
               <BellRing className="w-6 h-6" />
             </div>
             <div className="flex-1 flex flex-col gap-2">
@@ -310,7 +310,7 @@ export default async function NtsRollNumberSlipPage() {
               </h3>
               <p className="text-[14px] text-on-surface-variant">
                 Free alert set karein. Roll slip upload hote hi aur result announce hote hi foran
-                verified notification milega — baghair kisi spam ke.
+                verified notification milega. Baghair kisi spam ke.
               </p>
               <div className="pt-1">
                 <AlertTriggerButton label="Haan, NTS Alert Bhejein" variant="hero" />
@@ -319,15 +319,15 @@ export default async function NtsRollNumberSlipPage() {
           </section>
 
           {/* Step-by-Step Guide Section */}
-          <section className="p-5 md:p-6 rounded-xl bg-surface-container-lowest shadow-sm border border-outline-variant/20 flex flex-col gap-4">
+          <section className="p-5 md:p-6 rounded-lg bg-surface-container-lowest border border-outline-variant flex flex-col gap-4">
             <div>
-              <span className="px-2.5 py-1 rounded-full bg-surface-container text-primary text-[11px] font-bold uppercase">
+              <span className="px-3 py-1 rounded-full bg-surface-container text-primary text-[14px] font-bold uppercase">
                 Download Rehnuma
               </span>
               <h2 className="text-[20px] font-bold text-primary tracking-tight mt-2">
                 NTS Roll Number Slip Download Karne Ka Tareeqa (Official Portal Only)
               </h2>
-              <p className="text-[13px] text-on-surface-variant mt-1">
+              <p className="text-[14px] text-on-surface-variant mt-1">
                 NTS ki official website se apni roll number slip hasil karne ke aasan marahil:
               </p>
             </div>
@@ -335,14 +335,14 @@ export default async function NtsRollNumberSlipPage() {
               {DOWNLOAD_STEPS.map((s) => (
                 <div
                   key={s.n}
-                  className="flex items-start gap-3 p-3.5 rounded-lg bg-surface-container-low"
+                  className="flex items-start gap-3 p-4 rounded-lg bg-surface-container-low"
                 >
-                  <div className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center font-mono text-[14px] font-bold shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-primary text-on-primary flex items-center justify-center tabular-nums text-[14px] font-bold shrink-0">
                     {s.n}
                   </div>
                   <div>
-                    <h3 className="text-[15px] font-bold text-primary">{s.title}</h3>
-                    <p className="text-[13px] text-on-surface-variant mt-0.5 leading-relaxed">
+                    <h3 className="text-[16px] font-bold text-primary">{s.title}</h3>
+                    <p className="text-[14px] text-on-surface-variant mt-1 leading-relaxed">
                       {s.body}
                     </p>
                   </div>
@@ -352,14 +352,14 @@ export default async function NtsRollNumberSlipPage() {
           </section>
 
           {/* Important Candidate Instructions Card */}
-          <section className="p-5 rounded-xl bg-error-container text-on-error-container shadow-sm flex flex-col gap-2">
+          <section className="p-5 rounded-lg bg-error-container text-on-error-container flex flex-col gap-2">
             <div className="flex items-center gap-2">
               <Gavel className="w-5 h-5" />
-              <h2 className="text-[17px] font-bold">
+              <h2 className="text-[18px] font-bold">
                 Important Candidate Instructions (NTS Official Rules)
               </h2>
             </div>
-            <ul className="list-disc list-inside space-y-1.5 text-[13px] leading-relaxed">
+            <ul className="list-disc list-inside space-y-2 text-[14px] leading-relaxed">
               <li>
                 <strong>Reporting Time:</strong> Paper shuru hone se kam az kam 45 minute pehle test
                 center pohnchna lazmi hai.
@@ -380,30 +380,30 @@ export default async function NtsRollNumberSlipPage() {
           </section>
 
           {/* Frequently Asked Questions */}
-          <section className="p-5 md:p-6 rounded-xl bg-surface-container-lowest shadow-sm border border-outline-variant/20 flex flex-col gap-4">
+          <section className="p-5 md:p-6 rounded-lg bg-surface-container-lowest border border-outline-variant flex flex-col gap-4">
             <div className="flex items-center justify-between">
               <div>
-                <span className="px-2.5 py-0.5 rounded-full bg-surface-container text-primary text-[11px] font-bold uppercase">
+                <span className="px-3 py-1 rounded-full bg-surface-container text-primary text-[14px] font-bold uppercase">
                   Aksar Poochay Janay Walay Sawalat
                 </span>
-                <h2 className="text-[18px] font-bold text-primary mt-1.5">
+                <h2 className="text-[18px] font-bold text-primary mt-2">
                   Frequently Asked Questions (NTS Slips 2026)
                 </h2>
               </div>
               <HelpCircle className="w-6 h-6 text-secondary" />
             </div>
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-3">
               {FAQS.map((faq, idx) => (
                 <details
                   key={faq.q}
                   open={idx === 0}
-                  className="group p-3.5 rounded-lg bg-surface-container-low"
+                  className="group p-4 rounded-lg bg-surface-container-low"
                 >
                   <summary className="flex items-center justify-between text-[14px] font-semibold text-on-surface cursor-pointer list-none gap-2">
                     <span>{faq.q}</span>
                     <ChevronDown className="w-4 h-4 text-on-surface-variant shrink-0 group-open:rotate-180 transition-transform" />
                   </summary>
-                  <p className="pt-2.5 text-[13px] text-on-surface-variant leading-relaxed">
+                  <p className="pt-3 text-[14px] text-on-surface-variant leading-relaxed">
                     {faq.a}
                   </p>
                 </details>
@@ -415,37 +415,37 @@ export default async function NtsRollNumberSlipPage() {
         {/* Right Sticky Sidebar (4 cols) */}
         <aside className="lg:col-span-4 flex flex-col gap-4 lg:sticky lg:top-20">
           {/* Agency Summary Widget */}
-          <div className="p-5 rounded-xl bg-surface-container-lowest shadow-sm border border-outline-variant/20 flex flex-col gap-4">
+          <div className="p-5 rounded-lg bg-surface-container-lowest border border-outline-variant flex flex-col gap-4">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-lg bg-primary flex items-center justify-center text-on-primary text-[16px] font-bold shrink-0">
                 NTS
               </div>
               <div>
-                <h2 className="text-[17px] font-bold text-primary">National Testing Service</h2>
-                <span className="font-mono text-[12px] text-secondary">
+                <h2 className="text-[18px] font-bold text-primary">National Testing Service</h2>
+                <span className="tabular-nums text-[14px] text-secondary">
                   Pakistan Premier Testing Body
                 </span>
               </div>
             </div>
 
-            <div className="flex flex-col gap-2 text-[13px] divide-y divide-surface-container">
-              <div className="flex justify-between items-start py-1.5 gap-2">
+            <div className="flex flex-col gap-2 text-[14px] divide-y divide-surface-container">
+              <div className="flex justify-between items-start py-2 gap-2">
                 <span className="text-on-surface-variant">Head Office:</span>
                 <span className="text-on-surface font-semibold text-right max-w-[190px]">
                   Plot # 96, Street # 4, H-8/1, Islamabad
                 </span>
               </div>
-              <div className="flex justify-between items-center py-1.5">
+              <div className="flex justify-between items-center py-2">
                 <span className="text-on-surface-variant">Synced Projects:</span>
-                <span className="font-mono font-bold text-primary">{page.total} Projects</span>
+                <span className="tabular-nums font-bold text-primary">{page.total} Projects</span>
               </div>
-              <div className="flex justify-between items-center py-1.5">
+              <div className="flex justify-between items-center py-2">
                 <span className="text-on-surface-variant">Download Mode:</span>
                 <span className="font-semibold text-on-surface">CNIC Direct Search</span>
               </div>
-              <div className="flex justify-between items-center py-1.5">
+              <div className="flex justify-between items-center py-2">
                 <span className="text-on-surface-variant">Authority Status:</span>
-                <span className="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container text-[11px] font-semibold">
+                <span className="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-[14px] font-semibold">
                   Autonomous Body
                 </span>
               </div>
@@ -455,7 +455,7 @@ export default async function NtsRollNumberSlipPage() {
               href="https://www.nts.org.pk"
               rel="noopener noreferrer"
               target="_blank"
-              className="w-full h-11 px-4 rounded-lg bg-primary-container text-on-primary text-[13px] font-semibold hover:bg-primary transition-colors flex items-center justify-center gap-2 shadow-sm"
+              className="w-full h-11 px-4 rounded-lg bg-primary text-on-primary text-[14px] font-semibold hover:bg-ink transition-colors flex items-center justify-center gap-2"
             >
               <span>Open Official NTS Portal</span>
               <ExternalLink className="w-4 h-4" />
@@ -465,45 +465,45 @@ export default async function NtsRollNumberSlipPage() {
           <SidebarAlertBox orgLabel="NTS" cityLabel="Pakistan" />
 
           {/* Official Helpdesk */}
-          <div className="p-5 rounded-xl bg-surface-container shadow-sm flex flex-col gap-3">
+          <div className="p-5 rounded-lg bg-surface-container flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <Headset className="w-5 h-5 text-primary" />
               <h3 className="text-[16px] font-bold text-primary">NTS Official Helpdesk Contacts</h3>
             </div>
-            <p className="text-[13px] text-on-surface-variant">
+            <p className="text-[14px] text-on-surface-variant">
               Roll number slip na milne ya ghalat data darj hone par official helpline par rabta karein:
             </p>
-            <div className="flex flex-col gap-2 text-[13px]">
+            <div className="flex flex-col gap-2 text-[14px]">
               <a
                 href="tel:0518444441"
-                className="p-2.5 rounded-lg bg-surface-container-lowest flex items-center justify-between hover:bg-surface-container-low transition-colors"
+                className="p-3 rounded-lg bg-surface-container-lowest flex items-center justify-between hover:bg-surface-container-low transition-colors"
               >
-                <span className="flex items-center gap-2 font-mono font-bold text-primary">
+                <span className="flex items-center gap-2 tabular-nums font-bold text-primary">
                   <Phone className="w-4 h-4 text-secondary" />
                   051-844-4441
                 </span>
-                <span className="text-[11px] font-semibold text-secondary">Official UAN</span>
+                <span className="text-[14px] font-semibold text-secondary">Official UAN</span>
               </a>
               <a
                 href="mailto:query@nts.org.pk"
-                className="p-2.5 rounded-lg bg-surface-container-lowest flex items-center justify-between hover:bg-surface-container-low transition-colors"
+                className="p-3 rounded-lg bg-surface-container-lowest flex items-center justify-between hover:bg-surface-container-low transition-colors"
               >
-                <span className="flex items-center gap-2 font-mono text-primary">
+                <span className="flex items-center gap-2 tabular-nums text-primary">
                   <Mail className="w-4 h-4 text-secondary" />
                   query@nts.org.pk
                 </span>
-                <span className="text-[11px] font-semibold text-secondary">Email Support</span>
+                <span className="text-[14px] font-semibold text-secondary">Email Support</span>
               </a>
             </div>
           </div>
 
           {/* WhatsApp Share */}
-          <div className="p-5 rounded-xl bg-surface-container-lowest shadow-sm border border-outline-variant/20 flex flex-col gap-2.5">
+          <div className="p-5 rounded-lg bg-surface-container-lowest border border-outline-variant flex flex-col gap-3">
             <div className="flex items-center gap-2 text-primary font-bold text-[16px]">
               <Share2 className="w-4 h-4" />
               <span>Doston Ko Ittila Dein</span>
             </div>
-            <p className="text-[13px] text-on-surface-variant">
+            <p className="text-[14px] text-on-surface-variant">
               WhatsApp groups par roll number slips ki verified updates share karein taake kisi ki
               date miss na ho.
             </p>
@@ -511,7 +511,7 @@ export default async function NtsRollNumberSlipPage() {
               href={whatsappUrl}
               rel="noopener noreferrer"
               target="_blank"
-              className="w-full h-11 px-4 rounded-lg bg-secondary text-on-primary text-[13px] font-semibold flex items-center justify-center gap-2 hover:bg-primary transition-colors shadow-sm"
+              className="w-full h-11 px-4 rounded-lg bg-secondary text-on-primary text-[14px] font-semibold flex items-center justify-center gap-2 hover:bg-primary transition-colors"
             >
               <Send className="w-4 h-4" />
               <span>Share on WhatsApp</span>
@@ -519,9 +519,9 @@ export default async function NtsRollNumberSlipPage() {
           </div>
 
           {/* Related Lifecycle Pages */}
-          <div className="p-5 rounded-xl bg-surface-container-lowest shadow-sm border border-outline-variant/20 flex flex-col gap-2">
+          <div className="p-5 rounded-lg bg-surface-container-lowest border border-outline-variant flex flex-col gap-2">
             <h3 className="text-[16px] font-bold text-primary">Related Testing Updates</h3>
-            <div className="flex flex-col gap-1 text-[13px]">
+            <div className="flex flex-col gap-1 text-[14px]">
               <Link
                 href="/nts/result"
                 className="p-2 rounded hover:bg-surface-container flex items-center justify-between text-on-surface-variant hover:text-primary transition-colors"
@@ -557,7 +557,7 @@ export default async function NtsRollNumberSlipPage() {
 
       {/* Civic Integrity Transparency Banner */}
       <section className="max-w-7xl w-full mx-auto px-4 md:px-8 pt-6">
-        <div className="p-5 rounded-xl bg-surface-container-lowest border border-outline-variant/20 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div className="p-5 rounded-lg bg-surface-container-lowest border border-outline-variant flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-lg bg-primary-container text-on-primary flex items-center justify-center shrink-0">
               <ShieldCheck className="w-5 h-5" />
@@ -566,14 +566,14 @@ export default async function NtsRollNumberSlipPage() {
               <h3 className="text-[16px] font-bold text-primary">
                 Civic Integrity &amp; Zero-Data Retention Standard
               </h3>
-              <p className="text-[13px] text-on-surface-variant max-w-3xl mt-0.5">
+              <p className="text-[14px] text-on-surface-variant max-w-3xl mt-1">
                 LastBell Pakistan is an independent civic utility. Hum candidates ke CNIC ya
                 password apne server par store nahi karte. Tamam download links direct official
                 National Testing Service (nts.org.pk) server par redirect karte hain.
               </p>
             </div>
           </div>
-          <span className="font-mono text-[12px] text-secondary font-bold shrink-0">
+          <span className="tabular-nums text-[14px] text-secondary font-bold shrink-0">
             100% Direct Official Links
           </span>
         </div>

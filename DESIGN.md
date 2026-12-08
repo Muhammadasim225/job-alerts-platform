@@ -3,6 +3,21 @@
 **Status:** Locked · **Stack:** Next.js 16 (App Router) + Tailwind CSS v4 + TypeScript
 **References consulted:** `aljazeera` (flat paper density, Roboto/system stack, hairline rules), `nerdwallet` (comparison tables, near-square corners, minimal shadows, trust washes), `mydealz` (high-density white-card feed, compact status vocabulary). No external brand palette, font, or identity is copied.
 
+**Palette decision (7 Dec 2026, market research — not an arbitrary lock).** Before
+choosing, the category was studied: Rozee.pk / JobsAlert.pk / PaperPK / GMC
+(Pakistan), Indeed / LinkedIn / USAJobs (global), plus SEO-design and PWA
+principles. Every serious job platform uses ONE deep blue as its trust colour;
+blue = trust/professionalism in directory colour psychology; Rozee's mobile
+PageSpeed is 35/100 (4.75s load) so speed is the gap to win. Considered and
+rejected: dark blue + green (reads "official government", forbidden; green is
+also the fake-"synced" telemetry colour in this codebase), black + yellow
+(GOV.UK-style — too stark on low-end Android, yellow fails text contrast,
+mimics a government system), teal/cyan SaaS palette (generic AI-SaaS slop).
+**Chosen: deep blue #0F5C85 + ink #0B3F5C + amber #F59E0B** — the amber is the
+single warm accent (the bell = brand recall), never text, never a large fill.
+The palette is a deliberate research-backed choice; what is locked is that it
+is applied CONSISTENTLY through one token system (see the mapping table below).
+
 ---
 
 ## 1. Visual Theme & Product Promise
@@ -10,6 +25,7 @@
 LastBell is a Pakistan govt-jobs, admissions, and testing-agency alerts platform built for job seekers (18–30, Matric to Masters) on mid-range Android phones and slow prepaid data.
 - **Core promise:** Find the deadline in 5 seconds, verify the official source link, set a free alert.
 - **Anti-slop rule:** No gradients, no glassmorphism, no purple-tinted surfaces, no stock photos, no AI illustrations, no cards-in-cards, no invented numbers.
+- **Photos:** real, credited, compressed, lazy-loaded ONLY, where they earn their place. No stock filler, no AI imagery. (0 photos ship in the 7 Dec 2026 pass — no real asset exists in the repo; a real photo earns its place only when Muhammad supplies one.)
 
 ---
 
@@ -35,6 +51,19 @@ LastBell is a Pakistan govt-jobs, admissions, and testing-agency alerts platform
 - **Extended:** `bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]` — *"Last date barha di gayi: {old} → {new}"*
 - **Closed:** `bg-[#F1F5F9] text-[#475569] border-[#E2E8F0]` — *"Closed"*
 
+### Token mapping — what the code actually uses (read before editing)
+The codebase uses Material-3 token NAMES (a Stitch-ism). Their VALUES in
+`apps/web/src/app/globals.css` mostly resolve to the locked hexes above — there
+is no purple anywhere. Do NOT rename the tokens in a de-slop pass; fix values
+and usages. Known traps:
+- `--color-primary-container` is **aliased to `#0F5C85`** (identical to primary). It is NOT a light container. Do not use it for light tints — use `--color-primary-fixed` (`#E0F2FE`). Buttons that mean "solid primary" must use `bg-primary` (with `hover:bg-ink`), never `bg-primary-container` + a dead `hover:bg-primary`.
+- `--color-surface` is `#FFFFFF` (fixed 7 Dec 2026; it was `#F8FAFC`). Page canvas uses `--color-background` (`#F8FAFC`). Never use `bg-surface` for a page background.
+- `--color-surface-container-high` / `-highest` resolve to `#E2E8F0` — the BORDER hex. Never use them as fills; use `--color-surface-container-low` (`#F1F5F9`).
+- `--color-tertiary` is `#92400E` (brown) and `--color-tertiary-container` is `#78350F` (dark brown). They are NOT amber. Amber exists only as `--color-tertiary-fixed-dim` (`#F59E0B`) and must never be body/heading text or a large fill.
+- `--color-error` is `#DC2626` (bright red). Urgent TEXT is `#991B1B`, not `#DC2626`. Emerald/green (`#10B981`, `#059669`, `#25D366`, `bg-emerald-*`) is banned as a UI colour except the Open chip above; WhatsApp actions are white + 1px border + brand text.
+- `font-mono` is banned for dates/numbers — use `tabular-nums` on the system font.
+- `text-outline` / `text-outline-variant` as text are banned (`#475569` muted and `#E2E8F0` respectively — the latter is ~1.2:1 on white). Use `text-on-surface-variant` for muted text.
+
 ---
 
 ## 3. Typography & Scale
@@ -47,7 +76,7 @@ LastBell is a Pakistan govt-jobs, admissions, and testing-agency alerts platform
   - **Body:** `16px` (`leading-relaxed text-[#0F172A]`)
   - **Meta / Table / Nav / Chip:** `14px` (`leading-normal text-[#475569]`)
 - **Numbers & Dates:** always `tabular-nums` (`font-variant-numeric: tabular-nums`) so dates, BPS grades, and seat counts align cleanly.
-- **Language:** English for titles, headings, and job data; simple Roman Urdu for value lines, buttons, and empty states. Never mix both in one sentence; never use the phrase `"sarkari naukri"`.
+- **Language:** English for titles, headings, and job data; simple Roman Urdu for value lines, buttons, and empty states. Never mix both in one sentence; never use the phrase `"sarkari naukri"` — and never the same word in the same slot (`"sarkari jobs"`, `"sarkari job"`, `"sarkari asami"`). Use "public sector jobs" / "government jobs". The institution sense (`"sarkari idare"`) is allowed only in the disclaimer sentence in §6.
 
 ---
 
@@ -68,6 +97,11 @@ LastBell is a Pakistan govt-jobs, admissions, and testing-agency alerts platform
 - **No cards-in-cards:** footer row uses a `1px` top hairline (`border-t border-[#E2E8F0] pt-3`), NEVER a nested shaded `rounded-lg` box.
 - **Urgent hierarchy:** `variant="urgent"` adds a full urgent border (`border-[#FECACA]`) with a subtle wash (`bg-[#FEF2F2]/30`) and urgent status chip so urgent deadlines stand out immediately without side-tab bars or shouting.
 - Single-line meta with `tabular-nums`: `Last date · BPS · Source · City`.
+- **Extended state:** read `deadline_changes` and render the Extended chip (§2) — an extended listing must never render as plain open/closing.
+- **One card system:** every feed renders listings with `ListingCard`. No second or third card implementation for the same data (no side stripe bars, no invented cut-off times, no duplicate mobile/desktop renderings — a table scrolls horizontally on mobile instead of being re-rendered as mini-cards).
+
+### Page width
+- One width everywhere: `max-w-[1140px]`, mobile side padding `16px` (`px-4`), desktop `32px` (`md:px-8`). (`max-w-7xl` on settings/about/how-it-works was a second width — unified to 1140px.)
 
 ---
 
@@ -75,4 +109,13 @@ LastBell is a Pakistan govt-jobs, admissions, and testing-agency alerts platform
 
 - **LCP target:** ~1s on 3G/4G mid-range Android. Zero WebGL, zero scroll-scrubbed video, zero JS animation libraries on the feed.
 - **Crawlability:** Semantic HTML (`<header>`, `<main>`, `<article>`, `<aside>`, `<footer>`), one `<h1>` per page, server-rendered App Router + ISR (`revalidate = 60`), JSON-LD (`Organization`, `WebSite`, `FAQPage`, `JobPosting` / `BreadcrumbList`), canonical URLs, `robots.ts`, `sitemap.ts`.
+- **Meta:** every public page has a unique intent-aligned title + description, Open Graph + Twitter cards, and a canonical where applicable. No invented schema — `JobPosting` only where the API fields exist; never invent `numberOfCredits`, salaries, or seat counts.
 - **Trust:** Every listing shows official source link + "Last checked" timestamp + PID number where known. Footer disclaimer on every page: *"LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein."*
+- **"Last checked" — what the timestamps actually are (do not invent one):**
+  - Hub/homepage headers: `Stats.last_scraped_at` / `HubSummary.last_scraped_at` — the last scrape time for that hub. Render as "Last checked {date}".
+  - Detail page: `ListingDetail.updated_at` is the last row UPDATE (content change), not a check — render as "Last updated {date}" plus a "Verified" badge only when `verified` is true (a human checked the record against the source). The true per-listing check time is `last_verified_at`, which the API does not expose yet — that is a backend gap, not something the UI may fake.
+  - Cards: no per-listing check time exists in `ListingSummary` — show nothing invented. `first_seen_at` may be shown as "First seen {date}".
+  - Never render "Synced / Live / Gazette Synced / 100% Active" pills. A freshness claim without a timestamp is an invented claim.
+- **No fake functionality:** every form, button, and toggle must call a real endpoint or show an honest unavailable state — never a false success. Real endpoints: `POST /v1/reports` (error reports), `PUT /v1/me/preferences` (settings save), `POST /v1/me/alerts/read` (inbox read/dismiss), `GET /v1/me/alerts` (inbox). No fake delays, no hardcoded defaults posed as the user's saved preferences, no prefilled marks/age/eligibility verdicts, no fake OTP digits, no fake email/lockscreen previews.
+- **No invented numbers, ever:** no "100%" absolutes, no round-number claims, no unverified timings/fees/ratios, no stale hardcoded trackers/matrices/tables. Every factual claim needs a source link or it is deleted.
+- **One primary filled button per screen section.** Sticky mobile bars are flat (white + top hairline), never shadowed or blurred, and never popups.

@@ -81,7 +81,7 @@ def test_email_digest_is_sent_once(db):
     assert service.deliver(did, mailer, FakePusher) == "sent"
     assert service.deliver(did, mailer, FakePusher).startswith("not claimable")  # redelivered message
     [mail] = mailer.sent
-    assert mail.to == "ali@example.com" and mail.subject == "New job: Walled City of Lahore Authority"
+    assert mail.to == "ali@example.com" and mail.subject == "Nayi job: Walled City of Lahore Authority"
     assert "Computer Operator" in mail.text and "https://portal.nts.org.pk/Alldetail/MQ==" in mail.html
     assert mail.headers["List-Unsubscribe-Post"] == "List-Unsubscribe=One-Click"
     assert _deliveries(db)["email"].status == "sent"
@@ -119,8 +119,8 @@ def test_push_goes_to_every_device_and_drops_dead_ones(db):
     assert service.deliver(did, FakeMailer(), lambda: pusher) == "sent"
     assert [e.rsplit("/", 1)[1] for e, _ in pusher.sent] == ["ok1", "ok2"]
     payload = pusher.sent[0][1]
-    assert payload["title"] == "New job: Walled City of Lahore Authority" and payload["url"].endswith(
-        "/listings/" + payload["url"].rsplit("/", 1)[1]
+    assert payload["title"] == "Nayi job: Walled City of Lahore Authority" and payload["url"].endswith(
+        "/jobs/" + payload["url"].rsplit("/", 1)[1]
     )
     with db() as s:
         left = sorted(p.endpoint.rsplit("/", 1)[1] for p in s.scalars(select(PushSubscription)))

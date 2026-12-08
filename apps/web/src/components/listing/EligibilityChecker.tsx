@@ -43,39 +43,41 @@ function matchesVacancy(v: VacancyOut, age: number, edu: string): boolean {
 }
 
 export function EligibilityChecker({ vacancies }: { vacancies: VacancyOut[] }) {
-  const [ageStr, setAgeStr] = useState("24");
-  const [edu, setEdu] = useState("bachelor");
+  const [ageStr, setAgeStr] = useState("");
+  const [edu, setEdu] = useState("");
 
   const age = Number.parseInt(ageStr, 10) || 0;
+  const hasInput = ageStr.trim() !== "" && edu !== "";
 
   const matched = useMemo(
-    () => vacancies.filter((v) => matchesVacancy(v, age, edu)),
-    [vacancies, age, edu]
+    () => (hasInput ? vacancies.filter((v) => matchesVacancy(v, age, edu)) : []),
+    [vacancies, age, edu, hasInput]
   );
 
   if (vacancies.length === 0) return null;
 
-  const eligible = age >= 14 && matched.length > 0;
+  const eligible = hasInput && age >= 14 && matched.length > 0;
 
   return (
-    <section className="bg-surface-container-low rounded-xl p-4 shadow-sm flex flex-col gap-3">
-      <div className="flex items-center gap-2.5">
+    <section className="bg-surface-container-low rounded-lg p-4 flex flex-col gap-3">
+      <div className="flex items-center gap-3">
         <div className="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center flex-shrink-0">
           <UserCheck className="w-5 h-5" />
         </div>
         <div>
-          <h2 className="text-[18px] font-semibold text-on-surface leading-tight">
+          <h2 className="text-[20px] font-semibold text-on-surface leading-tight">
             Aap eligible hain? Check karein
           </h2>
-          <p className="text-[12px] text-on-surface-variant">
-            Apni umar aur taleem dakhil kar ke foran eligibility janiye
+          <p className="text-[14px] text-on-surface-variant">
+            Apni umar aur taleem dakhil kar ke andaza lagayein. Final faisla official advert ka
+            hoga
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 pt-1">
         <div className="flex flex-col gap-1">
-          <label className="text-[12px] font-semibold text-on-surface-variant" htmlFor="eligibility-age">
+          <label className="text-[14px] font-semibold text-on-surface-variant" htmlFor="eligibility-age">
             Umar (Years)
           </label>
           <input
@@ -85,19 +87,21 @@ export function EligibilityChecker({ vacancies }: { vacancies: VacancyOut[] }) {
             max={65}
             value={ageStr}
             onChange={(e) => setAgeStr(e.target.value)}
-            className="h-11 px-3 rounded-lg bg-surface-container-lowest text-on-surface font-mono text-[14px] font-semibold shadow-sm outline-none focus:ring-2 focus:ring-primary-container"
+            placeholder="Masalan 24"
+            className="placeholder:text-on-surface-variant h-11 px-3 rounded-lg bg-surface-container-lowest text-on-surface tabular-nums text-[14px] font-semibold outline-none focus:ring-2 focus:ring-primary-container"
           />
         </div>
         <div className="flex flex-col gap-1">
-          <label className="text-[12px] font-semibold text-on-surface-variant" htmlFor="eligibility-edu">
+          <label className="text-[14px] font-semibold text-on-surface-variant" htmlFor="eligibility-edu">
             Taleem (Qualification)
           </label>
           <select
             id="eligibility-edu"
             value={edu}
             onChange={(e) => setEdu(e.target.value)}
-            className="h-11 px-2.5 rounded-lg bg-surface-container-lowest text-on-surface text-[14px] shadow-sm outline-none focus:ring-2 focus:ring-primary-container"
+            className="h-11 px-3 rounded-lg bg-surface-container-lowest text-on-surface text-[14px] outline-none focus:ring-2 focus:ring-primary-container"
           >
+            <option value="">Taleem chunein</option>
             {EDU_LEVELS.map((l) => (
               <option key={l.value} value={l.value}>
                 {l.label}
@@ -107,32 +111,46 @@ export function EligibilityChecker({ vacancies }: { vacancies: VacancyOut[] }) {
         </div>
       </div>
 
-      {eligible ? (
-        <div className="p-3 rounded-lg bg-[#DCFCE7] text-[#166534] flex items-start gap-2 shadow-sm">
-          <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" />
+      {!hasInput ? (
+        <div className="p-3 rounded-lg bg-surface-container-lowest border border-[#E2E8F0] flex items-start gap-2">
+          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-1 text-on-surface-variant" />
+          <div className="flex flex-col">
+            <span className="text-[14px] font-bold text-on-surface">
+              Umar aur taleem dakhil karein
+            </span>
+            <span className="text-[14px] text-on-surface-variant">
+              Phir is ishtihar ki sharaait se andaza dikhaya jayega. Ye sirf aik andaza hai, final
+              eligibility official prospectus/advert se tasdeeq karein.
+            </span>
+          </div>
+        </div>
+      ) : eligible ? (
+        <div className="p-3 rounded-lg bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] flex items-start gap-2">
+          <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-1" />
           <div className="flex flex-col">
             <span className="text-[14px] font-bold">
-              Mubarak! Aap {matched.length} {matched.length === 1 ? "post" : "posts"} ke liye eligible hain
+              Andaza: aap {matched.length} {matched.length === 1 ? "post" : "posts"} ki sharaait
+              se match karte hain
             </span>
-            <span className="text-[13px] text-[#14532D]">
+            <span className="text-[14px]">
               {matched
                 .slice(0, 4)
                 .map((m) => (m.bps_min ? `${m.post_name} (BPS-${m.bps_min})` : m.post_name))
                 .join(", ")}
-              {matched.length > 4 ? ` aur ${matched.length - 4} mazeed` : ""}
-              . Official advert se tasdeeq lazmi karein.
+              {matched.length > 4 ? ` aur ${matched.length - 4} mazeed` : ""}. Ye sirf aik andaza
+              hai, final eligibility official prospectus/advert se tasdeeq karein.
             </span>
           </div>
         </div>
       ) : (
-        <div className="p-3 rounded-lg bg-[#FEE2E2] text-[#991B1B] flex items-start gap-2 shadow-sm">
-          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+        <div className="p-3 rounded-lg bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] flex items-start gap-2">
+          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-1" />
           <div className="flex flex-col">
             <span className="text-[14px] font-bold">Abhi koi post match nahi hui</span>
-            <span className="text-[13px] text-[#7F1D1D]">
+            <span className="text-[14px]">
               {age < 14
                 ? "Umar kam az kam 14 saal honi chahiye."
-                : "Di gayi umar ya taleem is ishtihar ki sharaait se match nahi karti (age relaxation alag ho sakti hai)."}
+                : "Di gayi umar ya taleem is ishtihar ki sharaait se match nahi karti (age relaxation alag ho sakti hai). Ye sirf aik andaza hai, final eligibility official prospectus/advert se tasdeeq karein."}
             </span>
           </div>
         </div>

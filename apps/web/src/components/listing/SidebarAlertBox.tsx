@@ -51,28 +51,28 @@ export function SidebarAlertBox({
   }
 
   return (
-    <div className="rounded-xl border border-primary/15 bg-gradient-to-br from-primary-container to-primary p-5 text-on-primary shadow-sm">
-      <div className="flex items-start gap-2.5">
-        <Mail className="mt-0.5 w-5 h-5 text-amber-300 shrink-0" aria-hidden="true" />
+    <div className="rounded-lg border border-outline-variant bg-primary p-5 text-on-primary">
+      <div className="flex items-start gap-3">
+        <Mail className="mt-1 w-5 h-5 text-amber-300 shrink-0" aria-hidden="true" />
         <div>
-          <h3 className="text-sm font-bold leading-snug text-on-primary">
+          <p className="text-[16px] font-bold leading-snug text-on-primary">
             {orgLabel} &amp; {cityLabel} Email Alerts
-          </h3>
-          <p className="mt-1 text-xs leading-relaxed text-on-primary/80">
+          </p>
+          <p className="mt-1 text-[14px] leading-relaxed text-on-primary">
             Roll number slip, interview date aur naye jobs ki email alert muft haasil karein.
           </p>
         </div>
       </div>
 
       {sent ? (
-        <div className="mt-3 rounded-lg bg-white/10 p-3 text-xs text-on-primary">
+        <div className="mt-3 rounded-lg bg-ink p-3 text-[14px] text-on-primary">
           Verification code bhej diya gaya!{" "}
           <a href="/alerts/new" className="font-bold underline">
             Alerts setup complete karein
           </a>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="mt-3.5 space-y-2">
+        <form onSubmit={handleSubmit} className="mt-4 space-y-2">
           <label htmlFor="sidebar-alert-email" className="sr-only">
             Email address
           </label>
@@ -83,15 +83,15 @@ export function SidebarAlertBox({
             onChange={(e) => setEmail(e.target.value)}
             placeholder="name@example.com"
             required
-            className="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-xs text-on-primary placeholder:text-on-primary/60 focus:border-white focus:outline-none"
+            className="w-full h-11 rounded-lg border border-outline-variant bg-white px-3 py-2 text-[14px] text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
           />
           {errorMsg && (
-            <p className="text-[11px] font-medium text-amber-200">{errorMsg}</p>
+            <p className="text-[14px] font-semibold text-white">{errorMsg}</p>
           )}
           <button
             type="submit"
             disabled={isPending}
-            className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-surface-container-lowest py-2 text-xs font-bold text-primary transition-colors hover:bg-surface-container disabled:opacity-60"
+            className="flex w-full min-h-11 items-center justify-center gap-2 rounded-lg bg-surface-container-lowest py-2 text-[14px] font-bold text-primary transition-colors hover:bg-surface-container disabled:opacity-60"
           >
             <BellRing className="w-4 h-4 shrink-0" aria-hidden="true" />
             {isPending ? "Bhej rahe hain..." : "Free Email Alert Lagayein"}

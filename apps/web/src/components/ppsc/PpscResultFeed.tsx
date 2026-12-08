@@ -52,19 +52,19 @@ export function PpscResultFeed({ listings }: { listings: ListingSummary[] }) {
   return (
     <div className="flex flex-col gap-5">
       {/* Search & Filter Controls */}
-      <div className="bg-surface-container-lowest p-4 md:p-5 rounded-xl border border-surface-container shadow-sm flex flex-col gap-3">
+      <div className="bg-surface-container-lowest p-4 md:p-5 rounded-lg border border-surface-container flex flex-col gap-3">
         <div className="relative">
-          <Search className="w-5 h-5 text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-5 h-5 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by Post title, Department, Case Number (e.g. Tehsildar, Sub-Inspector, Lecturer)..."
-            className="w-full h-12 pl-10 pr-4 bg-surface-container-low text-on-surface placeholder:text-on-surface-variant/70 text-[14px] rounded-lg border border-surface-container focus:outline-none focus:border-primary-container focus:bg-surface-container-lowest transition-all"
+            className="w-full h-12 pl-10 pr-4 bg-surface-container-low text-on-surface placeholder:text-on-surface-variant text-[14px] rounded-lg border border-surface-container focus:outline-none focus:border-primary-container focus:bg-surface-container-lowest transition-all"
           />
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 text-[12px] font-semibold">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 text-[14px] font-semibold">
           {pills.map((pill) => {
             const active = filter === pill.id;
             return (
@@ -72,10 +72,10 @@ export function PpscResultFeed({ listings }: { listings: ListingSummary[] }) {
                 key={pill.id}
                 type="button"
                 onClick={() => setFilter(pill.id)}
-                className={`px-3.5 py-1.5 rounded-full shrink-0 transition-colors cursor-pointer ${
+                className={`px-4 py-2 rounded-full shrink-0 transition-colors cursor-pointer ${
                   active
                     ? "bg-primary text-on-primary"
-                    : "bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high"
+                    : "bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low"
                 }`}
               >
                 {pill.label}
@@ -95,13 +95,13 @@ export function PpscResultFeed({ listings }: { listings: ListingSummary[] }) {
             return (
               <article
                 key={item.id}
-                className="bg-surface-container-lowest rounded-xl border border-surface-container p-5 shadow-sm hover:border-primary-container transition-all flex flex-col gap-3"
+                className="bg-surface-container-lowest rounded-lg border border-surface-container p-5 hover:border-primary-container transition-all flex flex-col gap-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-primary tracking-wide uppercase">
+                  <span className="text-[14px] font-bold text-primary tracking-wide uppercase">
                     {orgLabel}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-[12px] font-semibold border border-emerald-200">
+                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-[14px] font-semibold border border-emerald-200">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
                     <span>Official PPSC Portal</span>
                   </span>
@@ -113,12 +113,12 @@ export function PpscResultFeed({ listings }: { listings: ListingSummary[] }) {
                   </Link>
                 </h3>
 
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-on-surface-variant pb-2 border-b border-surface-container">
-                  <span className="font-mono text-on-surface inline-flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-on-surface-variant pb-2 border-b border-surface-container">
+                  <span className="tabular-nums text-on-surface inline-flex items-center gap-1">
                     <Pin className="w-3 h-3 text-primary" />
                     <strong className="text-primary">Ref:</strong> {item.external_id}
                   </span>
-                  <span className="text-outline">•</span>
+                  <span className="text-on-surface-variant">•</span>
                   <span>
                     Schedule / Last Date:{" "}
                     <strong className="text-on-surface">
@@ -127,25 +127,25 @@ export function PpscResultFeed({ listings }: { listings: ListingSummary[] }) {
                   </span>
                   {bpsText && (
                     <>
-                      <span className="text-outline">•</span>
-                      <span className="font-mono font-semibold text-primary">{bpsText}</span>
+                      <span className="text-on-surface-variant">•</span>
+                      <span className="tabular-nums font-semibold text-primary">{bpsText}</span>
                     </>
                   )}
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
                   <a
                     href="https://www.ppsc.gop.pk"
                     rel="noopener noreferrer"
                     target="_blank"
-                    className="h-11 px-4 bg-primary hover:bg-primary-container text-on-primary text-[13px] font-semibold rounded-lg flex items-center justify-center gap-1.5 transition-colors"
+                    className="h-11 px-4 bg-primary hover:bg-ink text-on-primary text-[14px] font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors"
                   >
                     <span>Check Result / DMC on PPSC</span>
                     <ExternalLink className="w-4 h-4" />
                   </a>
                   <Link
                     href={listingHref(item)}
-                    className="h-11 px-4 bg-transparent hover:bg-surface-container text-primary border border-primary text-[13px] font-semibold rounded-lg flex items-center justify-center gap-1.5 transition-colors"
+                    className="h-11 px-4 bg-transparent hover:bg-surface-container text-primary border border-primary text-[14px] font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors"
                   >
                     <FileText className="w-4 h-4" />
                     <span>Vacancy &amp; Merit Details</span>
@@ -156,7 +156,7 @@ export function PpscResultFeed({ listings }: { listings: ListingSummary[] }) {
           })}
         </div>
       ) : (
-        <div className="bg-surface-container-lowest p-6 rounded-xl border border-surface-container text-center flex flex-col items-center gap-3">
+        <div className="bg-surface-container-lowest p-6 rounded-lg border border-surface-container text-center flex flex-col items-center gap-3">
           <CheckCircle2 className="w-8 h-8 text-primary" />
           <p className="text-[14px] text-on-surface-variant max-w-md">
             Is search ke mutabiq koi PPSC listing nahi mili. Aap seedha official PPSC portal par apna
@@ -167,7 +167,7 @@ export function PpscResultFeed({ listings }: { listings: ListingSummary[] }) {
               href="https://www.ppsc.gop.pk"
               rel="noopener noreferrer"
               target="_blank"
-              className="px-4 py-2 rounded-lg bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center gap-1.5"
+              className="px-4 py-2 rounded-lg bg-primary text-on-primary text-[14px] font-semibold inline-flex items-center gap-2"
             >
               <span>Open ppsc.gop.pk</span>
               <ExternalLink className="w-4 h-4" />

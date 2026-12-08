@@ -8,7 +8,6 @@ import {
   Home,
   Info,
   Megaphone,
-  ShieldCheck,
 } from "lucide-react";
 import type { ListingSummary } from "@/lib/api/types";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
@@ -36,19 +35,19 @@ const AGENCIES = [
 const FAQS = [
   {
     q: "Roll number slip test se kitnay din pehle aati hai?",
-    a: "Aam taur par PPSC test date se 7 din pehle SMS bhejta hai aur website par upload karta hai. NTS ki roll number slip test se taqreeban 5 se 6 din pehle portal par live hoti hai.",
+    a: "Roll number slip ki tareekh har test aur advert ke mutabiq mukhtalif hoti hai. Apni slip ke liye mutaliqa commission ke official portal par apna CNIC darj kar ke check karein.",
   },
   {
     q: "NTS aur PPSC ka challan online JazzCash / 1Link se pay ho sakta hai?",
-    a: "Jee haan, PPSC ne 1Link PSID integration shuru kar di hai — aap JazzCash, Easypaisa ya banking app se fee ada kar sakte hain. NTS ke liye specific 1Link invoice number generate hota hai.",
+    a: "Fee ada karne ka tareeqa har advert mein likha hota hai. Challan par di gayi hidayat ke mutabiq adaigi karein aur official advert ya portal se confirm karein.",
   },
   {
     q: "Roll number slip par tasveer ya naam ghalat ho to kya karein?",
-    a: "Agar slip par picture missing ho to apne sath 2 attested passport size photographs aur original CNIC le kar center pohnchein, aur test se 48 ghante pehle official helpline par call karein.",
+    a: "Slip par koi ghalti ho to test se pehle foran mutaliqa commission ki official helpline ya portal se rabta karein aur apna original CNIC sath rakhein.",
   },
   {
     q: "Kya test center badla ja sakta hai?",
-    a: "Roll slip jari hone ke baad aam taur par exam center tabdeel nahi hota. Sirf application submission ki aakhri tareekh tak portal par center edit ho sakta hai.",
+    a: "Center tabdeeli ki policy har commission ki mukhtalif hoti hai. Official advert ya portal par di gayi hidayat se confirm karein.",
   },
 ];
 
@@ -84,7 +83,7 @@ export function CommissionHubView({
   };
 
   return (
-    <div className="w-full max-w-[1120px] mx-auto px-4 md:px-8 pt-4 pb-24 md:pb-12 flex flex-col gap-6">
+    <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 pt-4 pb-24 md:pb-12 flex flex-col gap-6">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
@@ -95,48 +94,42 @@ export function CommissionHubView({
         <div className="flex flex-wrap items-center justify-between gap-y-2">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-1.5 text-[12px] font-semibold text-on-surface-variant"
+            className="flex items-center gap-2 text-[14px] font-semibold text-on-surface-variant"
           >
             <Link className="hover:text-primary flex items-center gap-1" href="/">
               <Home className="w-3.5 h-3.5" />
               <span>Home</span>
             </Link>
-            <span className="text-outline-variant">›</span>
+            <span className="text-on-surface-variant">›</span>
             <Link className="hover:text-primary" href="/commissions">
               Commissions
             </Link>
-            <span className="text-outline-variant">›</span>
+            <span className="text-on-surface-variant">›</span>
             <span className="text-primary font-bold">{config.shortName}</span>
           </nav>
-
-          <div className="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-high text-primary text-[11px] font-semibold">
-            <span className="w-2 h-2 rounded-full bg-primary" />
-            <span>Official Portals Synced</span>
-          </div>
         </div>
 
         <header className="flex flex-col gap-2">
-          <h1 className="text-[24px] md:text-[30px] font-bold text-primary-container tracking-tight leading-tight">
+          <h1 className="text-[24px] md:text-[30px] font-bold text-ink tracking-tight leading-tight">
             {config.shortName} Jobs 2026 – Online Apply, Roll Number Slip &amp; Result
           </h1>
           <p className="text-[14px] text-on-surface-variant max-w-2xl">{config.description}</p>
-          <div className="flex flex-wrap items-center gap-3 text-[13px] font-medium text-on-surface-variant pt-1">
-            <span className="inline-flex items-center gap-1.5 text-primary font-semibold">
-              <ShieldCheck className="w-4 h-4 text-primary-container" />
-              <span>Verified Civic Feed</span>
-            </span>
-            <span className="text-outline-variant">·</span>
-            <span className="font-mono font-semibold text-on-surface">{total} open jobs</span>
-            <span className="text-outline-variant">·</span>
-            <a
-              href={config.officialUrl}
-              rel="noopener"
-              target="_blank"
-              className="text-primary hover:underline inline-flex items-center gap-1"
-            >
-              <span>Official Site: {config.applyDomain}</span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+          <div className="flex flex-wrap items-center gap-3 text-[14px] font-medium text-on-surface-variant pt-1">
+            <span className="tabular-nums font-semibold text-on-surface">{total} open jobs</span>
+            {config.officialUrl && (
+              <>
+                <span className="text-on-surface-variant">·</span>
+                <a
+                  href={config.officialUrl}
+                  rel="noopener"
+                  target="_blank"
+                  className="text-primary hover:underline inline-flex items-center gap-1 min-h-6"
+                >
+                  <span>Official Site: {config.applyDomain}</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </>
+            )}
           </div>
         </header>
 
@@ -153,10 +146,10 @@ export function CommissionHubView({
             <Link
               key={item.href}
               href={item.href}
-              className={`flex-shrink-0 h-9 px-3.5 rounded-full text-[12px] font-semibold flex items-center transition-colors ${
+              className={`flex-shrink-0 h-11 px-4 rounded-full text-[14px] font-semibold flex items-center transition-colors ${
                 item.active
-                  ? "bg-primary-container text-on-primary shadow-sm"
-                  : "bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-high hover:text-primary border border-outline-variant/25"
+                  ? "bg-primary text-on-primary"
+                  : "bg-surface-container-lowest text-on-surface-variant hover:bg-surface-container-low hover:text-primary border border-outline-variant"
               }`}
             >
               {item.label}
@@ -165,17 +158,17 @@ export function CommissionHubView({
         </div>
 
         {/* Inline Alert Banner */}
-        <div className="bg-surface-container-low rounded-xl p-4 md:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm border border-outline-variant/20">
+        <div className="bg-surface-container-low rounded-lg p-4 md:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border border-outline-variant">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-lg bg-tertiary-fixed flex items-center justify-center shrink-0">
-              <Megaphone className="w-5 h-5 text-on-tertiary-fixed-variant" />
+            <div className="w-11 h-11 rounded-lg bg-primary-fixed flex items-center justify-center shrink-0">
+              <Megaphone className="w-5 h-5 text-on-primary-fixed" />
             </div>
             <div>
-              <p className="text-[15px] md:text-[16px] font-bold text-on-surface">
+              <p className="text-[16px] md:text-[16px] font-bold text-on-surface">
                 Naye {config.shortName} advert, roll slip aur result ka free alert
               </p>
-              <p className="text-[13px] text-on-surface-variant">
-                Email ya Web Push par barwaqt ittila hasil karein — bilkul muft, zero spam.
+              <p className="text-[14px] text-on-surface-variant">
+                Email ya Web Push par barwaqt ittila hasil karein. Bilkul muft.
               </p>
             </div>
           </div>
@@ -188,52 +181,16 @@ export function CommissionHubView({
         {/* LEFT COLUMN (8 cols) */}
         <div className="lg:col-span-8 flex flex-col gap-6 min-w-0">
           {/* Boxed 5-Step Online Apply Guide */}
-          <section className="bg-surface-container-lowest rounded-xl p-5 md:p-6 shadow-sm border border-outline-variant/20">
+          <section className="bg-surface-container-lowest rounded-lg p-5 md:p-6 border border-outline-variant">
             <div className="flex items-center justify-between gap-4 mb-4">
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-primary-container">
+                <span className="text-[14px] font-bold uppercase tracking-wider text-primary-container">
                   Step-by-Step Guide
                 </span>
-                <h2 className="text-[18px] md:text-[20px] font-bold text-on-surface mt-0.5">
+                <h2 className="text-[18px] md:text-[20px] font-bold text-on-surface mt-1">
                   {config.shortName} Online Apply Kaise Karein? (5 Aasan Marahil)
                 </h2>
               </div>
-              <svg
-                aria-hidden="true"
-                className="w-11 h-11 text-primary-container shrink-0 hidden sm:block"
-                fill="none"
-                viewBox="0 0 48 48"
-              >
-                <circle
-                  cx="24"
-                  cy="24"
-                  r="20"
-                  stroke="currentColor"
-                  strokeOpacity="0.15"
-                  strokeWidth="4"
-                />
-                <circle
-                  cx="24"
-                  cy="24"
-                  r="20"
-                  stroke="currentColor"
-                  strokeDasharray="125.6"
-                  strokeDashoffset="25"
-                  strokeLinecap="round"
-                  strokeWidth="4"
-                  transform="rotate(-90 24 24)"
-                />
-                <text
-                  fill="currentColor"
-                  fontSize="12"
-                  fontWeight="700"
-                  textAnchor="middle"
-                  x="24"
-                  y="28"
-                >
-                  5/5
-                </text>
-              </svg>
             </div>
 
             <ol className="grid grid-cols-1 sm:grid-cols-5 gap-3 mb-5">
@@ -246,12 +203,12 @@ export function CommissionHubView({
               ].map((stepText, idx) => (
                 <li
                   key={stepText}
-                  className="bg-surface-container-low rounded-lg p-3 flex flex-col gap-1.5"
+                  className="flex flex-col gap-2 border-t border-outline-variant pt-3"
                 >
-                  <span className="w-7 h-7 rounded-full bg-primary-container text-on-primary font-mono text-[13px] font-bold flex items-center justify-center">
+                  <span className="w-7 h-7 rounded-full bg-primary text-on-primary tabular-nums text-[14px] font-bold flex items-center justify-center">
                     {idx + 1}
                   </span>
-                  <p className="text-[13px] text-on-surface font-medium leading-snug mt-0.5">
+                  <p className="text-[14px] text-on-surface font-medium leading-snug mt-1">
                     {stepText}
                   </p>
                 </li>
@@ -259,17 +216,19 @@ export function CommissionHubView({
             </ol>
 
             <div className="flex flex-wrap items-center gap-3">
-              <a
-                href={config.officialUrl}
-                rel="noopener"
-                target="_blank"
-                className="inline-flex items-center justify-center gap-1.5 px-4 h-10 rounded-lg bg-surface-container text-primary-container text-[13px] font-semibold hover:bg-primary-fixed transition-colors"
-              >
-                <span>Official {config.shortName} Portal ↗</span>
-              </a>
+              {config.officialUrl && (
+                <a
+                  href={config.officialUrl}
+                  rel="noopener"
+                  target="_blank"
+                  className="inline-flex items-center justify-center gap-2 px-4 h-11 rounded-lg bg-surface-container text-primary-container text-[14px] font-semibold hover:bg-primary-fixed transition-colors"
+                >
+                  <span>Official {config.shortName} Portal ↗</span>
+                </a>
+              )}
               <Link
                 href="/jobs"
-                className="inline-flex items-center justify-center gap-1.5 px-4 h-10 rounded-lg bg-surface-container text-primary-container text-[13px] font-semibold hover:bg-primary-fixed transition-colors"
+                className="inline-flex items-center justify-center gap-2 px-4 h-11 rounded-lg bg-surface-container text-primary-container text-[14px] font-semibold hover:bg-primary-fixed transition-colors"
               >
                 <span>All Open Vacancies →</span>
               </Link>
@@ -279,11 +238,11 @@ export function CommissionHubView({
           {/* Interactive Lifecycle Tracker + Real Listings */}
           <section className="flex flex-col gap-3">
             <div>
-              <h2 className="text-[19px] md:text-[20px] font-bold text-on-surface">
+              <h2 className="text-[20px] font-bold text-on-surface">
                 Examination Lifecycle &amp; Open Posts
               </h2>
-              <p className="text-[13px] text-on-surface-variant mt-0.5">
-                Official portal (<span className="font-medium text-secondary">{config.applyDomain}</span>) se tasdeeq shuda listings.
+              <p className="text-[14px] text-on-surface-variant mt-1">
+                Har listing ke sath official source link diya gaya hai.
               </p>
             </div>
 
@@ -297,10 +256,10 @@ export function CommissionHubView({
           {/* Testing Agencies Directory */}
           <section className="flex flex-col gap-3">
             <div>
-              <h2 className="text-[19px] md:text-[20px] font-bold text-on-surface">
+              <h2 className="text-[20px] font-bold text-on-surface">
                 Testing Agencies Directory
               </h2>
-              <span className="text-[12px] font-semibold text-on-surface-variant">
+              <span className="text-[14px] font-semibold text-on-surface-variant">
                 Pakistan ke tamaam public sector commissions
               </span>
             </div>
@@ -309,15 +268,15 @@ export function CommissionHubView({
                 <Link
                   key={a.slug}
                   href={a.slug}
-                  className="bg-surface-container-lowest p-4 rounded-xl border border-outline-variant/20 shadow-sm flex flex-col justify-between hover:shadow-md transition-shadow"
+                  className="bg-surface-container-lowest p-4 rounded-lg border border-outline-variant flex flex-col justify-between"
                 >
                   <div>
                     <span className="text-[18px] font-bold text-primary">{a.short}</span>
-                    <p className="text-[11px] font-semibold text-on-surface-variant mt-0.5">
+                    <p className="text-[14px] font-semibold text-on-surface-variant mt-1">
                       {a.full}
                     </p>
                   </div>
-                  <div className="mt-3 flex items-center justify-between text-[12px] font-semibold text-secondary">
+                  <div className="mt-3 flex items-center justify-between text-[14px] font-semibold text-primary">
                     <span>View Hub</span>
                     <ArrowUpRight className="w-4 h-4 text-primary" />
                   </div>
@@ -330,7 +289,7 @@ export function CommissionHubView({
           <section className="flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <HelpCircle className="w-5 h-5 text-primary" />
-              <h2 className="text-[19px] md:text-[20px] font-bold text-on-surface">
+              <h2 className="text-[20px] font-bold text-on-surface">
                 Aksar Pooche Jane Wale Sawalat ({config.shortName} FAQs)
               </h2>
             </div>
@@ -339,13 +298,13 @@ export function CommissionHubView({
                 <details
                   key={f.q}
                   open={idx === 0}
-                  className="group bg-surface-container-lowest rounded-xl border border-outline-variant/20 p-4 shadow-sm"
+                  className="group bg-surface-container-lowest rounded-lg border border-outline-variant p-4"
                 >
                   <summary className="flex items-center justify-between cursor-pointer list-none select-none text-[14px] font-bold text-on-surface">
                     <span className="pr-2">{f.q}</span>
-                    <ChevronDown className="w-5 h-5 text-outline group-open:rotate-180 transition-transform flex-shrink-0" />
+                    <ChevronDown className="w-5 h-5 text-on-surface-variant group-open:rotate-180 transition-transform flex-shrink-0" />
                   </summary>
-                  <p className="mt-2.5 text-[13px] text-on-surface-variant leading-relaxed">
+                  <p className="mt-3 text-[14px] text-on-surface-variant leading-relaxed">
                     {f.a}
                   </p>
                 </details>
@@ -360,7 +319,7 @@ export function CommissionHubView({
           <SidebarAlertBox orgLabel={config.shortName} cityLabel="Commissions" />
 
           {/* Related Commissions Card */}
-          <div className="bg-surface-container-lowest rounded-xl p-5 border border-outline-variant/20 shadow-sm">
+          <div className="bg-surface-container-lowest rounded-lg p-5 border border-outline-variant">
             <h3 className="text-[16px] font-bold text-on-surface mb-3">Related Commissions</h3>
             <ul className="flex flex-col gap-1">
               {AGENCIES.map((a) => (
@@ -369,7 +328,7 @@ export function CommissionHubView({
                     href={a.slug}
                     className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-surface-container-low transition-colors"
                   >
-                    <span className="text-[13px] font-semibold text-on-surface">
+                    <span className="text-[14px] font-semibold text-on-surface">
                       {a.short} ({a.full.split(" ")[0]})
                     </span>
                     <ChevronRight className="w-4 h-4 text-primary-container" />
@@ -379,16 +338,16 @@ export function CommissionHubView({
             </ul>
           </div>
 
-          {/* Radical Honesty Disclaimer Box */}
-          <div className="bg-surface-container-low rounded-xl p-4 border border-outline-variant/20">
-            <div className="flex items-start gap-2.5">
-              <Info className="w-5 h-5 text-primary-container shrink-0 mt-0.5" />
+          {/* Disclaimer Box */}
+          <div className="bg-surface-container-low rounded-lg p-4 border border-outline-variant">
+            <div className="flex items-start gap-3">
+              <Info className="w-5 h-5 text-primary-container shrink-0 mt-1" />
               <div>
-                <h4 className="text-[13px] font-bold text-on-surface mb-1">
-                  Radical Honesty Disclaimer
+                <h4 className="text-[14px] font-bold text-on-surface mb-1">
+                  Ahem Note
                 </h4>
-                <p className="text-[12px] text-on-surface-variant leading-relaxed">
-                  LastBell ek independent civic utility hai, kisi sarkari idare ya {config.shortName} se commercial taaluq nahi. Hamesha official advert aur portal se tasdeeq karein.
+                <p className="text-[14px] text-on-surface-variant leading-relaxed">
+                  LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
                 </p>
               </div>
             </div>

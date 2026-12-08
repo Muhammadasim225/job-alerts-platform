@@ -4,7 +4,7 @@ import { AlertWizard } from "@/components/alerts/AlertWizard";
 
 export const metadata: Metadata = {
   title: "Free Job Alert Setup",
-  description: "Apna shehar aur taleem chunein aur har nayi sarkari job ka muft alert paayein.",
+  description: "Apna shehar aur taleem chunein aur har nayi public sector job ka muft alert paayein.",
   robots: { index: false, follow: false },
 };
 

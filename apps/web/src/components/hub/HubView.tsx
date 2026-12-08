@@ -9,7 +9,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import type { HubDetail, ListingSummary } from "@/lib/api/types";
-import { daysLeftPkt, formatShortDate, listingHref } from "@/lib/domain/dates";
+import { daysLeftPkt, formatFullDate, formatShortDate, listingHref } from "@/lib/domain/dates";
 import { ListingCard } from "@/components/listing/ListingCard";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 import { HubFilterBar } from "./HubFilterBar";
@@ -30,8 +30,8 @@ export function HubView({
 
   const faqs = [
     {
-      q: `${hub.label} mein kitni sarkari jobs open hain?`,
-      a: `Is waqt ${hub.label} mein ${hub.open_count} verified government listings open hain, jin mein ${hub.female_count} female candidates ke liye bhi eligible hain.`,
+      q: `${hub.label} mein kitni government jobs open hain?`,
+      a: `Is waqt ${hub.label} mein ${hub.open_count} government listings open hain, jin mein ${hub.female_count} female candidates ke liye bhi eligible hain.`,
     },
     {
       q: `${hub.label} mein sab se qareeb last date kaunsi hai?`,
@@ -41,7 +41,7 @@ export function HubView({
     },
     {
       q: `Kya ${hub.label} ke liye free alert lagaya ja sakta hai?`,
-      a: `Ji haan! Upar "Alert lagayein" par click kar ke apna email darj karein. Koi fees ya CNIC darkar nahi.`,
+      a: `Ji haan. Upar "Alert lagayein" par click kar ke apna email darj karein.`,
     },
   ];
 
@@ -68,7 +68,7 @@ export function HubView({
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto flex flex-col pb-20 md:pb-8">
+    <div className="w-full max-w-[1140px] mx-auto flex flex-col pb-20 md:pb-8">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
@@ -78,83 +78,72 @@ export function HubView({
       <div className="px-4 md:px-8 pt-4 pb-1">
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-1.5 text-on-surface-variant text-[12px] font-semibold"
+          className="flex items-center gap-2 text-on-surface-variant text-[14px] font-semibold"
         >
           <Link className="hover:text-primary transition-colors" href="/">
             Home
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-outline" />
+          <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
           <Link className="hover:text-primary transition-colors" href="/jobs">
             Jobs
           </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-outline" />
+          <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
           <span className="text-primary font-semibold">{hub.label}</span>
         </nav>
       </div>
 
       {/* Hub Hero Context */}
       <section className="px-4 md:px-8 pt-2 pb-4">
-        <div className="flex items-center justify-between gap-2 mb-1.5">
-          <div className="inline-flex items-center gap-1 bg-surface-container px-2.5 py-0.5 rounded-full text-primary text-[12px] font-semibold">
+        <div className="flex items-center justify-between gap-2 mb-2">
+          <div className="inline-flex items-center gap-1 bg-surface-container px-3 py-1 rounded-full text-primary text-[14px] font-semibold">
             <MapPin className="w-3.5 h-3.5" />
             <span>{hub.province || hub.kind.toUpperCase()}</span>
           </div>
-          <span className="font-mono text-[11px] text-on-surface-variant tracking-tight">
+          <span className="tabular-nums text-[14px] text-on-surface-variant tracking-tight">
             {hub.kind.toUpperCase()} HUB
           </span>
         </div>
 
-        <h1 className="text-[24px] md:text-[32px] font-bold text-on-surface tracking-tight leading-tight">
+        <h1 className="text-[24px] md:text-[30px] font-bold text-[#0B3F5C] tracking-tight leading-tight">
           Latest Govt Jobs in {hub.label} 2026
         </h1>
 
-        <div className="mt-3 bg-surface-container-low p-3 rounded-lg flex items-start gap-2.5 text-on-surface">
-          <ShieldCheck className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
+        <div className="mt-3 bg-surface-container-lowest p-3 rounded-lg border border-[#E2E8F0] flex items-start gap-3 text-on-surface">
+          <ShieldCheck className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[14px]">
               <span className="font-bold text-primary">{hub.open_count} open vacancies</span>
               {closingSoonCount > 0 && (
                 <>
-                  <span className="text-outline">•</span>
-                  <span className="text-error font-semibold">
+                  <span className="text-on-surface-variant">•</span>
+                  <span className="text-[#991B1B] font-semibold">
                     {closingSoonCount} closing this week
                   </span>
                 </>
               )}
             </div>
-            <p className="text-[12px] text-on-surface-variant mt-0.5">
-              Official commission websites &amp; verified adverts (Daily updated feed)
-            </p>
+            {hub.last_scraped_at && (
+              <p className="tabular-nums text-[14px] text-on-surface-variant mt-1">
+                Last checked {formatFullDate(hub.last_scraped_at)}
+              </p>
+            )}
           </div>
         </div>
       </section>
 
-      {/* Lightweight Civic Banner (0 KB image cost) */}
-      <div className="px-4 md:px-8 mb-4">
-        <div className="relative w-full h-20 rounded-xl overflow-hidden shadow-sm bg-gradient-to-r from-primary via-primary-container to-secondary flex items-center px-4">
-          <div className="text-on-primary">
-            <p className="text-[11px] font-semibold tracking-wider uppercase text-secondary-fixed">
-              {hub.province ? `${hub.province} Public Sector` : "Pakistan Public Sector"}
-            </p>
-            <p className="text-[15px] font-semibold leading-tight">
-              {hub.label} — Official Government &amp; Autonomous Departments
-            </p>
-          </div>
-        </div>
-      </div>
-
       {/* Dedicated City Alert Card */}
       <div className="px-4 md:px-8 mb-4">
-        <div className="bg-secondary-container/30 rounded-xl p-4 shadow-sm flex items-start gap-3">
-          <div className="w-10 h-10 rounded-full bg-tertiary-fixed flex items-center justify-center flex-shrink-0 shadow-sm">
-            <BellRing className="w-5 h-5 text-tertiary" />
+        <div className="bg-surface-container-lowest rounded-lg border border-[#E2E8F0] p-4 flex items-start gap-3">
+          <div className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center flex-shrink-0">
+            <BellRing className="w-5 h-5 text-[#F59E0B]" />
           </div>
           <div className="flex-1 min-w-0">
-            <h2 className="text-[16px] text-on-surface font-semibold leading-snug">
-              {hub.label} ki har nayi sarkari job ka free alert
+            <h2 className="text-[20px] text-on-surface font-semibold leading-snug">
+              {hub.label} ki har nayi government job ka free alert
             </h2>
-            <p className="text-[13px] text-on-surface-variant mt-1 leading-snug">
-              Nayi job aate hi email aur browser push par direct notification, aur last date se 2 din pehle reminder.
+            <p className="text-[14px] text-on-surface-variant mt-1 leading-snug">
+              Nayi job aate hi email aur browser push par direct notification, aur last date se
+              pehle reminder.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <AlertTriggerButton
@@ -162,9 +151,6 @@ export function HubView({
                 label="Alert lagayein"
                 variant="secondary"
               />
-              <span className="font-mono text-[11px] text-secondary font-medium">
-                Hamesha Muft • Koi CNIC nahi
-              </span>
             </div>
           </div>
         </div>
@@ -178,12 +164,9 @@ export function HubView({
       {/* Active Vacancies Feed */}
       <section className="px-4 md:px-8 flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-[18px] font-semibold text-on-surface">
+          <h2 className="text-[20px] font-semibold text-on-surface">
             Active Vacancies ({listings.total})
           </h2>
-          <span className="text-[12px] font-semibold text-on-surface-variant">
-            Sorted by: Urgency
-          </span>
         </div>
 
         {listings.items.length > 0 ? (
@@ -197,10 +180,10 @@ export function HubView({
             ))}
           </div>
         ) : (
-          <div className="p-4 bg-surface-container-lowest rounded-xl shadow-sm text-[14px] text-on-surface-variant flex flex-col gap-2">
+          <div className="p-4 bg-surface-container-lowest rounded-lg text-[14px] text-on-surface-variant flex flex-col gap-2">
             <p>Is waqt {hub.label} mein in filters ke mutabiq koi open job nahi hai.</p>
             {last_closed && (
-              <p className="text-[13px]">
+              <p className="text-[14px]">
                 Pichli job:{" "}
                 <Link className="text-primary font-semibold hover:underline" href={listingHref(last_closed)}>
                   {last_closed.title}
@@ -215,33 +198,33 @@ export function HubView({
       {/* Female Eligible Section */}
       {hub.female_count > 0 && femaleListings.length > 0 && (
         <section className="mt-6 px-4 md:px-8">
-          <div className="bg-surface-container rounded-2xl p-4">
-            <div className="flex items-center gap-2.5 mb-3">
+          <div className="bg-surface-container-lowest rounded-lg border border-[#E2E8F0] p-4">
+            <div className="flex items-center gap-3 mb-3">
               <div className="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center flex-shrink-0">
                 <UserCheck className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-[16px] text-on-surface font-bold leading-tight">
+                <h2 className="text-[20px] text-on-surface font-bold leading-tight">
                   Female candidates ke liye eligible jobs in {hub.label}
                 </h2>
-                <span className="text-[12px] text-secondary font-medium">
-                  {hub.female_count} verified listings with women eligibility
+                <span className="text-[14px] text-secondary font-medium">
+                  {hub.female_count} listings with women eligibility
                 </span>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {femaleListings.slice(0, 4).map((item) => (
                 <Link
                   key={item.id}
                   href={listingHref(item)}
-                  className="bg-surface-container-lowest p-3 rounded-lg flex items-center justify-between gap-2 shadow-sm hover:bg-surface-container-low transition-colors"
+                  className="bg-surface-container-lowest p-3 rounded-lg border border-[#E2E8F0] flex items-center justify-between gap-2 hover:bg-surface-container-low transition-colors"
                 >
                   <div className="min-w-0">
                     <h3 className="text-[14px] font-semibold text-on-surface truncate">
                       {item.title}
                     </h3>
-                    <p className="text-[12px] text-on-surface-variant truncate">
+                    <p className="text-[14px] text-on-surface-variant truncate">
                       {item.org?.short_name || item.organization || item.source.toUpperCase()}
                       {item.last_date ? ` • Last date ${formatShortDate(item.last_date)}` : ""}
                     </p>
@@ -258,11 +241,11 @@ export function HubView({
       {nearby.length > 0 && (
         <section className="mt-6 px-4 md:px-8">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-[18px] font-semibold text-on-surface">
+            <h2 className="text-[20px] font-semibold text-on-surface">
               {hub.label} ke qareeb digar shehar
             </h2>
             {hub.province && (
-              <span className="text-[12px] font-semibold text-primary">{hub.province}</span>
+              <span className="text-[14px] font-semibold text-primary">{hub.province}</span>
             )}
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -270,10 +253,10 @@ export function HubView({
               <Link
                 key={n.slug}
                 href={`/jobs/${n.slug}`}
-                className="bg-surface-container-low p-3 rounded-lg flex flex-col items-center text-center hover:bg-surface-container transition-colors"
+                className="bg-surface-container-lowest p-3 rounded-lg border border-[#E2E8F0] flex flex-col items-center text-center hover:bg-surface-container transition-colors"
               >
                 <span className="text-[14px] text-on-surface font-semibold">{n.label}</span>
-                <span className="font-mono text-[12px] text-primary font-bold mt-0.5">
+                <span className="tabular-nums text-[14px] text-primary font-bold mt-1">
                   {n.open_count} open
                 </span>
               </Link>
@@ -284,10 +267,10 @@ export function HubView({
 
       {/* Quick Commissions Directory */}
       <section className="mt-6 px-4 md:px-8">
-        <h2 className="text-[18px] font-semibold text-on-surface mb-1">
+        <h2 className="text-[20px] font-semibold text-on-surface mb-1">
           Commissions &amp; Popular Agencies
         </h2>
-        <p className="text-[13px] text-on-surface-variant mb-2">
+        <p className="text-[14px] text-on-surface-variant mb-2">
           Direct department hubs aur testing services:
         </p>
         <div className="flex flex-wrap gap-2">
@@ -303,7 +286,7 @@ export function HubView({
             <Link
               key={item.href}
               href={item.href}
-              className="bg-surface-container px-3 py-1.5 rounded-lg text-primary text-[12px] font-semibold hover:bg-surface-container-high transition-colors"
+              className="bg-surface-container-lowest px-3 py-2 rounded-lg border border-[#E2E8F0] text-primary text-[14px] font-semibold hover:bg-surface-container-low transition-colors"
             >
               {item.label}
             </Link>
@@ -314,10 +297,10 @@ export function HubView({
       {/* FAQ Accordion */}
       <section className="mt-6 px-4 md:px-8">
         <div className="mb-2">
-          <h2 className="text-[18px] font-semibold text-on-surface">
+          <h2 className="text-[20px] font-semibold text-on-surface">
             Frequently Asked Questions
           </h2>
-          <p className="text-[13px] text-on-surface-variant">
+          <p className="text-[14px] text-on-surface-variant">
             {hub.label} bhartiyon ke hawalay se ahem sawalaat
           </p>
         </div>
@@ -326,26 +309,35 @@ export function HubView({
             <details
               key={faq.q}
               open={idx === 0}
-              className="group bg-surface-container-low rounded-xl overflow-hidden shadow-sm"
+              className="group bg-surface-container-lowest rounded-lg border border-[#E2E8F0] overflow-hidden"
             >
-              <summary className="flex items-center justify-between p-3.5 cursor-pointer list-none select-none">
+              <summary className="flex items-center justify-between p-4 cursor-pointer list-none select-none">
                 <span className="text-[14px] text-on-surface font-semibold pr-2">{faq.q}</span>
                 <ChevronDown className="w-5 h-5 text-on-surface-variant group-open:rotate-180 transition-transform flex-shrink-0" />
               </summary>
-              <div className="px-3.5 pb-3.5 text-[14px] text-on-surface-variant">{faq.a}</div>
+              <div className="px-4 pb-4 text-[14px] text-on-surface-variant">{faq.a}</div>
             </details>
           ))}
         </div>
       </section>
 
+      {/* Disclaimer */}
+      <p className="mt-6 px-4 md:px-8 pt-3 border-t border-[#E2E8F0] text-[14px] text-on-surface-variant leading-relaxed flex items-start gap-2">
+        <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-1" />
+        <span>
+          LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
+          official advert se confirm karein.
+        </span>
+      </p>
+
       {/* Sticky Mobile Quick Alert Anchor */}
       <div className="md:hidden sticky bottom-20 z-30 px-4 mt-6">
-        <div className="bg-primary text-on-primary rounded-xl p-2.5 px-3.5 flex items-center justify-between shadow-xl gap-2">
+        <div className="bg-primary text-on-primary rounded-lg p-3 px-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <BellRing className="w-5 h-5 text-tertiary-fixed flex-shrink-0" />
             <div className="min-w-0">
               <p className="text-[14px] font-bold truncate">{hub.label} Jobs Alert</p>
-              <p className="text-[11px] text-secondary-fixed truncate">
+              <p className="text-[14px] text-secondary-fixed truncate">
                 Nayi asami aane par foran pata chale
               </p>
             </div>

@@ -47,10 +47,10 @@ export function AlertWizard({
   const router = useRouter();
   const pushToast = useUIStore((s) => s.pushToast);
 
-  const [step, setStep] = useState<1 | 2 | 3>(3);
+  const [step, setStep] = useState<1 | 2 | 3>(1);
   const [selectedProvinces, setSelectedProvinces] = useState<string[]>([]);
   const [selectedFields, setSelectedFields] = useState<string[]>([]);
-  const [age, setAge] = useState<string>("26");
+  const [age, setAge] = useState<string>("");
   const [experience, setExperience] = useState<string>("0");
   const [bpsMin, setBpsMin] = useState<string>("");
   const [bpsMax, setBpsMax] = useState<string>("");
@@ -117,7 +117,7 @@ export function AlertWizard({
 
   const step2Summary = useMemo(() => {
     const expLabel = experience === "0" ? "Fresh" : `${experience}+ yr`;
-    return `${age || "Any"} Saal · ${expLabel}`;
+    return `${age || "Koi bhi"} Umar · ${expLabel}`;
   }, [age, experience]);
 
   const prefSummary = useMemo(() => {
@@ -245,65 +245,69 @@ export function AlertWizard({
     const perm = await Notification.requestPermission();
     setPushState(perm === "granted" ? "granted" : "denied");
     if (perm === "granted") {
-      pushToast("Mobile Push Allowed!", "Nayi job aate hi instant notification milega.");
+      pushToast("Mobile Push Allowed!", "Nayi job aate hi notification milega.");
     }
   }
 
   return (
     <div className="w-full max-w-[520px] mx-auto px-4 pt-4 pb-16 flex flex-col gap-5">
+      <h1 className="text-[24px] md:text-[30px] font-bold leading-tight tracking-tight text-ink">
+        Free Job Alert Setup
+      </h1>
+
       {/* Sub-header back bar */}
       <div className="flex items-center justify-between">
         <button
           onClick={() => (step > 1 ? setStep((step - 1) as 1 | 2) : router.back())}
           type="button"
-          className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-on-surface hover:text-primary cursor-pointer"
+          className="inline-flex items-center gap-2 text-[14px] font-semibold text-on-surface hover:text-primary cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>{step > 1 ? `Step ${step - 1}` : "Wapas Jayein"}</span>
         </button>
-        <span className="text-[12px] font-semibold text-secondary bg-surface-container-highest px-2.5 py-0.5 rounded-full">
+        <span className="text-[14px] font-semibold text-secondary bg-surface-container-low px-3 py-1 rounded-full">
           Step {step} of 3
         </span>
       </div>
 
       {/* Trust Ribbon */}
-      <div className="flex items-center justify-between bg-surface-container-low px-3.5 py-2 rounded-full">
-        <div className="flex items-center gap-1.5">
+      <div className="flex items-center justify-between bg-surface-container-low px-4 py-2 rounded-full">
+        <div className="flex items-center gap-2">
           <ShieldCheck className="w-[18px] h-[18px] text-primary" />
-          <span className="text-[12px] font-semibold text-primary">
-            100% Free · Anti-Spam Guarantee
+          <span className="text-[14px] font-semibold text-primary">
+            Muft alert · No spam
           </span>
         </div>
-        <span className="font-mono text-[11px] font-bold text-secondary">
+        <span className="tabular-nums text-[14px] font-bold text-secondary">
           {liveCount} open matches
         </span>
       </div>
 
       {/* Stepper & Progress Context */}
-      <div className="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col gap-3">
+      <div className="bg-surface-container-lowest p-4 rounded-lg flex flex-col gap-3">
         <div className="grid grid-cols-3 gap-2">
           {[1, 2, 3].map((s) => (
             <div
               key={s}
               className={`h-1.5 rounded-full ${
-                s < step
-                  ? "bg-primary-container"
-                  : s === step
-                    ? "bg-primary"
-                    : "bg-surface-container-high"
+                s <= step ? "bg-primary" : "bg-surface-container-low"
               }`}
             />
           ))}
         </div>
 
-        <div className="flex items-center justify-between text-[12px]">
+        <div className="flex items-center justify-between text-[14px]">
           <button
             onClick={() => setStep(1)}
             type="button"
             className="flex items-center gap-1 text-on-surface-variant hover:text-primary cursor-pointer"
           >
             <span className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
-              <Check className="w-3.5 h-3.5 text-primary" />
+              {step > 1 ? (
+                <Check className="w-3.5 h-3.5 text-primary" />
+              ) : (
+                <span className="text-[14px] font-bold text-primary">1</span>
+              )}
             </span>
             <span className="truncate max-w-[110px]">{step1Summary}</span>
           </button>
@@ -314,28 +318,32 @@ export function AlertWizard({
             className="flex items-center gap-1 text-on-surface-variant hover:text-primary cursor-pointer"
           >
             <span className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
-              <Check className="w-3.5 h-3.5 text-primary" />
+              {step > 2 ? (
+                <Check className="w-3.5 h-3.5 text-primary" />
+              ) : (
+                <span className="text-[14px] font-bold text-primary">2</span>
+              )}
             </span>
             <span>{step2Summary}</span>
           </button>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-primary" />
             <span className="text-primary font-semibold">Delivery</span>
           </div>
         </div>
 
         <div className="bg-surface-container px-3 py-2 rounded-lg flex items-center justify-between">
-          <div className="flex items-center gap-1.5 truncate">
+          <div className="flex items-center gap-2 truncate">
             <SlidersHorizontal className="w-4 h-4 text-secondary flex-shrink-0" />
-            <span className="text-[12px] font-semibold text-on-secondary-container truncate">
+            <span className="text-[14px] font-semibold text-on-secondary-container truncate">
               Preference: {prefSummary}
             </span>
           </div>
           <button
             onClick={() => setStep(step === 1 ? 3 : 1)}
             type="button"
-            className="text-primary text-[12px] font-semibold shrink-0 underline ml-2 cursor-pointer"
+            className="text-primary text-[14px] font-semibold shrink-0 underline ml-2 cursor-pointer"
           >
             {step === 1 ? "Done" : "Edit"}
           </button>
@@ -344,13 +352,13 @@ export function AlertWizard({
 
       {/* STEP 1: Province & Field */}
       {step === 1 && (
-        <div className="bg-surface-container-lowest p-5 rounded-xl shadow-sm flex flex-col gap-4">
-          <h1 className="text-[18px] font-semibold text-on-surface">
+        <div className="bg-surface-container-lowest p-5 rounded-lg flex flex-col gap-4">
+          <h2 className="text-[20px] font-bold text-on-surface">
             1. Ilaqa aur Shoba Chunein
-          </h1>
+          </h2>
 
           <div className="flex flex-col gap-2">
-            <span className="text-[12px] font-semibold text-on-surface-variant">
+            <span className="text-[14px] font-semibold text-on-surface-variant">
               Province (khali chhorein = All Pakistan)
             </span>
             <div className="flex flex-wrap gap-2">
@@ -361,10 +369,10 @@ export function AlertWizard({
                     key={p}
                     onClick={() => toggleItem(selectedProvinces, p, setSelectedProvinces)}
                     type="button"
-                    className={`px-3 py-1.5 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${
+                    className={`px-3 py-2 rounded-full text-[14px] font-semibold cursor-pointer transition-colors ${
                       active
                         ? "bg-primary text-on-primary"
-                        : "bg-surface-container text-on-surface hover:bg-surface-container-high"
+                        : "bg-surface-container text-on-surface hover:bg-surface-container-low"
                     }`}
                   >
                     {p}
@@ -375,7 +383,7 @@ export function AlertWizard({
           </div>
 
           <div className="flex flex-col gap-2">
-            <span className="text-[12px] font-semibold text-on-surface-variant">
+            <span className="text-[14px] font-semibold text-on-surface-variant">
               Fields (khali chhorein = Sab fields)
             </span>
             <div className="flex flex-wrap gap-2">
@@ -386,10 +394,10 @@ export function AlertWizard({
                     key={f.value}
                     onClick={() => toggleItem(selectedFields, f.value, setSelectedFields)}
                     type="button"
-                    className={`px-3 py-1.5 rounded-full text-[13px] font-semibold cursor-pointer transition-colors ${
+                    className={`px-3 py-2 rounded-full text-[14px] font-semibold cursor-pointer transition-colors ${
                       active
                         ? "bg-primary text-on-primary"
-                        : "bg-surface-container text-on-surface hover:bg-surface-container-high"
+                        : "bg-surface-container text-on-surface hover:bg-surface-container-low"
                     }`}
                   >
                     {f.label}
@@ -411,14 +419,14 @@ export function AlertWizard({
 
       {/* STEP 2: Age, Experience, BPS */}
       {step === 2 && (
-        <div className="bg-surface-container-lowest p-5 rounded-xl shadow-sm flex flex-col gap-4">
-          <h1 className="text-[18px] font-semibold text-on-surface">
+        <div className="bg-surface-container-lowest p-5 rounded-lg flex flex-col gap-4">
+          <h2 className="text-[20px] font-bold text-on-surface">
             2. Umar, Tajurba aur BPS Scale
-          </h1>
+          </h2>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="flex flex-col gap-1">
-              <label className="text-[12px] font-semibold text-on-surface-variant" htmlFor="wiz-age">
+              <label className="text-[14px] font-semibold text-on-surface-variant" htmlFor="wiz-age">
                 Aapki Umar (Years)
               </label>
               <input
@@ -428,19 +436,19 @@ export function AlertWizard({
                 max={65}
                 value={age}
                 onChange={(e) => setAge(e.target.value)}
-                className="h-11 px-3 rounded-lg bg-surface-container-low text-[14px] font-mono font-semibold outline-none"
+                className="h-11 px-3 rounded-lg bg-surface-container-low text-[14px] tabular-nums font-semibold outline-none"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-[12px] font-semibold text-on-surface-variant" htmlFor="wiz-exp">
+              <label className="text-[14px] font-semibold text-on-surface-variant" htmlFor="wiz-exp">
                 Max Experience (Years)
               </label>
               <select
                 id="wiz-exp"
                 value={experience}
                 onChange={(e) => setExperience(e.target.value)}
-                className="h-11 px-2.5 rounded-lg bg-surface-container-low text-[14px] outline-none"
+                className="h-11 px-3 rounded-lg bg-surface-container-low text-[14px] outline-none"
               >
                 <option value="0">Fresh (0 Saal)</option>
                 <option value="1">1 Saal</option>
@@ -451,7 +459,7 @@ export function AlertWizard({
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-[12px] font-semibold text-on-surface-variant" htmlFor="wiz-bmin">
+              <label className="text-[14px] font-semibold text-on-surface-variant" htmlFor="wiz-bmin">
                 BPS Min (optional)
               </label>
               <input
@@ -462,12 +470,12 @@ export function AlertWizard({
                 placeholder="e.g. 11"
                 value={bpsMin}
                 onChange={(e) => setBpsMin(e.target.value)}
-                className="h-11 px-3 rounded-lg bg-surface-container-low text-[14px] font-mono outline-none"
+                className="placeholder:text-on-surface-variant h-11 px-3 rounded-lg bg-surface-container-low text-[14px] tabular-nums outline-none"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-[12px] font-semibold text-on-surface-variant" htmlFor="wiz-bmax">
+              <label className="text-[14px] font-semibold text-on-surface-variant" htmlFor="wiz-bmax">
                 BPS Max (optional)
               </label>
               <input
@@ -478,7 +486,7 @@ export function AlertWizard({
                 placeholder="e.g. 17"
                 value={bpsMax}
                 onChange={(e) => setBpsMax(e.target.value)}
-                className="h-11 px-3 rounded-lg bg-surface-container-low text-[14px] font-mono outline-none"
+                className="placeholder:text-on-surface-variant h-11 px-3 rounded-lg bg-surface-container-low text-[14px] tabular-nums outline-none"
               />
             </div>
           </div>
@@ -495,26 +503,26 @@ export function AlertWizard({
 
       {/* STEP 3: Email & 6-Digit OTP Verification */}
       {step === 3 && (
-        <div className="bg-surface-container-lowest p-5 rounded-xl shadow-sm flex flex-col gap-4">
+        <div className="bg-surface-container-lowest p-5 rounded-lg flex flex-col gap-4">
           <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-1.5">
-              <BellRing className="w-5 h-5 text-tertiary-container" />
-              <h1 className="text-[18px] font-semibold text-on-surface">
+            <div className="flex items-center gap-2">
+              <BellRing className="w-5 h-5 text-tertiary-fixed-dim" />
+              <h2 className="text-[20px] font-bold text-on-surface">
                 Apna Email Dakhil Karein
-              </h1>
+              </h2>
             </div>
             <p className="text-[14px] text-on-surface-variant">
-              Nayi sarkari asami aate hi direct notification aur aakhri tareekh se 2 din pehle reminder paayein.
+              Nayi public sector vacancy aate hi notification aur aakhri tareekh se pehle reminder paayein.
             </p>
           </div>
 
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-2">
             <label
               className="text-[14px] font-semibold text-on-surface flex items-center justify-between"
               htmlFor="subscriber-email"
             >
               <span>Email Address</span>
-              <span className="text-[12px] text-secondary">Verified Candidate</span>
+              <span className="text-[14px] text-secondary">Email se verify karein</span>
             </label>
             <div className="flex gap-2">
               <div className="relative flex-1 flex items-center">
@@ -524,15 +532,15 @@ export function AlertWizard({
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="e.g. arslan.khan@gmail.com"
-                  className="w-full h-12 pl-10 pr-3 rounded-lg bg-surface-container-low text-on-surface text-[14px] focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  placeholder="name@example.com"
+                  className="placeholder:text-on-surface-variant w-full h-12 pl-10 pr-3 rounded-lg bg-surface-container-low text-on-surface text-[14px] focus:outline-none focus:ring-2 focus:ring-primary/20"
                 />
               </div>
               <button
                 disabled={sendingCode || cooldown > 0}
                 onClick={requestOtp}
                 type="button"
-                className="h-12 px-3.5 rounded-lg bg-primary-container hover:bg-primary disabled:opacity-60 text-on-primary text-[13px] font-semibold flex-shrink-0 cursor-pointer"
+                className="h-12 px-4 rounded-lg bg-primary hover:bg-ink disabled:opacity-60 text-on-primary text-[14px] font-semibold flex-shrink-0 cursor-pointer"
               >
                 {sendingCode ? "..." : codeSent ? "Sent" : "Send Code"}
               </button>
@@ -540,30 +548,25 @@ export function AlertWizard({
           </div>
 
           {/* Zero-Friction Trust Callout */}
-          <div className="bg-surface-container px-3.5 py-2.5 rounded-lg flex items-start gap-2.5">
-            <Shield className="w-5 h-5 text-primary shrink-0 mt-0.5" />
-            <div className="flex flex-col gap-0.5">
-              <span className="text-[12px] text-on-surface font-semibold">
+          <div className="bg-surface-container px-4 py-3 rounded-lg flex items-start gap-3">
+            <Shield className="w-5 h-5 text-primary shrink-0 mt-1" />
+            <div className="flex flex-col gap-1">
+              <span className="text-[14px] text-on-surface font-semibold">
                 Sirf email chahiye. Koi password, phone number ya CNIC nahi.
               </span>
-              <span className="text-[13px] text-on-surface-variant leading-snug">
+              <span className="text-[14px] text-on-surface-variant leading-snug">
                 Hum kabhi bhi aap ki zaati maloomat kisi teesray idare ko nahi dete.
               </span>
             </div>
           </div>
 
           {/* 6-Digit OTP Boxes */}
-          <div className="bg-surface-container-low p-4 rounded-xl flex flex-col gap-3">
-            <div className="flex flex-col gap-0.5">
-              <div className="flex items-center justify-between">
-                <label className="text-[14px] font-semibold text-on-surface">
-                  6-Digit Verification Code
-                </label>
-                <span className="font-mono text-[11px] font-semibold text-primary bg-primary-fixed px-2 py-0.5 rounded">
-                  Instant Mail
-                </span>
-              </div>
-              <p className="text-[12px] text-on-surface-variant">
+          <div className="bg-surface-container-low p-4 rounded-lg flex flex-col gap-3">
+            <div className="flex flex-col gap-1">
+              <label className="text-[14px] font-semibold text-on-surface">
+                6-Digit Verification Code
+              </label>
+              <p className="text-[14px] text-on-surface-variant">
                 {codeSent
                   ? `Aap ke email ${email} par code bheja gaya hai.`
                   : "Email likh kar 'Send Code' dabayein, phir 6-digit code yahan darj karein."}
@@ -583,18 +586,18 @@ export function AlertWizard({
                   value={digit}
                   onChange={(e) => handleOtpChange(idx, e.target.value)}
                   onKeyDown={(e) => handleOtpKeyDown(idx, e)}
-                  className="h-12 w-full rounded-lg bg-surface-container-lowest text-primary text-center font-mono text-[20px] font-semibold shadow-sm outline-none focus:ring-2 focus:ring-primary"
+                  className="h-12 w-full rounded-lg bg-surface-container-lowest text-primary text-center tabular-nums text-[20px] font-semibold outline-none focus:ring-2 focus:ring-primary"
                 />
               ))}
             </div>
 
-            <div className="flex items-center justify-between text-[13px]">
+            <div className="flex items-center justify-between text-[14px]">
               <span className="text-on-surface-variant">Code nahi mila?</span>
               <button
                 disabled={cooldown > 0 || sendingCode}
                 onClick={requestOtp}
                 type="button"
-                className="text-[12px] font-semibold text-primary disabled:opacity-60 flex items-center gap-1 hover:underline cursor-pointer"
+                className="text-[14px] font-semibold text-primary disabled:opacity-60 flex items-center gap-1 hover:underline cursor-pointer"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 <span>
@@ -604,13 +607,13 @@ export function AlertWizard({
             </div>
           </div>
 
-          {error && <p className="text-[13px] font-medium text-error">{error}</p>}
+          {error && <p className="text-[14px] font-medium text-error">{error}</p>}
 
           <button
             disabled={submitting || activated}
             onClick={handleActivate}
             type="button"
-            className="w-full h-12 bg-primary hover:bg-primary-container disabled:opacity-70 active:scale-[0.99] transition-all rounded-lg text-on-primary text-[14px] font-semibold flex items-center justify-center gap-2 shadow-md cursor-pointer"
+            className="w-full h-12 bg-primary hover:bg-ink disabled:opacity-70 active:scale-[0.99] transition-all rounded-lg text-on-primary text-[14px] font-semibold flex items-center justify-center gap-2 cursor-pointer"
           >
             {submitting ? (
               <>
@@ -633,16 +636,16 @@ export function AlertWizard({
       )}
 
       {/* Push Notification Add-on Card */}
-      <div className="bg-surface-container-low p-4 rounded-xl flex items-center justify-between gap-3 shadow-sm">
+      <div className="bg-surface-container-low p-4 rounded-lg flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-full bg-tertiary-fixed flex items-center justify-center shrink-0">
-            <Bell className="w-5 h-5 text-tertiary" />
+          <div className="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center shrink-0">
+            <Bell className="w-5 h-5 text-primary" />
           </div>
           <div className="flex flex-col min-w-0">
             <h3 className="text-[14px] font-semibold text-on-surface truncate">
-              Instant Mobile Alert
+              Mobile Alert
             </h3>
-            <p className="text-[12px] text-on-surface-variant truncate">
+            <p className="text-[14px] text-on-surface-variant truncate">
               Job aate hi phone screen par notification
             </p>
           </div>
@@ -650,15 +653,15 @@ export function AlertWizard({
         <button
           onClick={handlePushPermission}
           type="button"
-          className="shrink-0 bg-primary text-on-primary px-3.5 py-2 rounded-lg text-[12px] font-semibold cursor-pointer"
+          className="shrink-0 bg-primary hover:bg-ink text-on-primary px-4 py-2 rounded-lg text-[14px] font-semibold cursor-pointer"
         >
-          {pushState === "granted" ? "Allowed ✓" : "Allow"}
+          {pushState === "granted" ? "Allowed" : "Allow"}
         </button>
       </div>
 
       {/* 5-Item Bundle Promise Preview */}
-      <div className="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col gap-3">
-        <div className="flex items-center gap-1.5">
+      <div className="bg-surface-container-lowest p-4 rounded-lg flex flex-col gap-3">
+        <div className="flex items-center gap-2">
           <CheckCircle2 className="w-5 h-5 text-primary" />
           <h3 className="text-[14px] font-semibold text-on-surface">
             Alert lagne ke baad aap ko yeh 5 sahuliyat milengi:
@@ -673,30 +676,30 @@ export function AlertWizard({
             },
             {
               n: "2.",
-              t: "Last date se 2 din pehle LastBell",
-              d: "Challan jama karwane aur form submit karne ka aakhri reminder.",
+              t: "Last date se pehle reminder",
+              d: "Challan jama karwane aur form submit karne ka reminder.",
             },
             {
               n: "3.",
-              t: "Zero irrelevant jobs",
-              d: "Sirf woh vacancies jin ke liye aap umar aur criteria par poora utartay hain.",
+              t: "Aap ki pasand ke mutabiq jobs",
+              d: "Sirf woh vacancies jo aap ke ilaqe, field aur umar se mutabiq hon.",
             },
             {
               n: "4.",
               t: "Roll number slip & Test date updates",
-              d: "NTS, PPSC aur FPSC ke imtihanat ki har nayi update.",
+              d: "NTS, PPSC aur FPSC ke imtihanat ki updates.",
             },
             {
               n: "5.",
               t: "Asal official advert & apply link",
-              d: "Bila kisi jhanjhat direct mehkama ki portal ka tasdeeq-shuda link.",
+              d: "Har job ke sath official advert aur apply link.",
             },
           ].map((b) => (
-            <div key={b.n} className="flex items-start gap-2.5 p-1.5 rounded-lg">
-              <span className="text-[14px] font-bold text-primary mt-0.5">{b.n}</span>
+            <div key={b.n} className="flex items-start gap-3 p-2 rounded-lg">
+              <span className="text-[14px] font-bold text-primary mt-1">{b.n}</span>
               <div className="flex flex-col">
                 <span className="text-[14px] font-semibold text-on-surface">{b.t}</span>
-                <span className="text-[13px] text-on-surface-variant">{b.d}</span>
+                <span className="text-[14px] text-on-surface-variant">{b.d}</span>
               </div>
             </div>
           ))}
@@ -705,34 +708,33 @@ export function AlertWizard({
 
       {/* Live Preview Matches */}
       {initialListings.length > 0 && (
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between px-1">
             <h3 className="text-[14px] font-semibold text-on-surface">
               Open jobs preview ({initialListings.length}):
             </h3>
-            <span className="text-[12px] font-semibold text-secondary">Verified Feed</span>
           </div>
 
           {initialListings.map((item) => (
             <Link
               key={item.id}
               href={listingHref(item)}
-              className="bg-surface-container-lowest p-3.5 rounded-xl shadow-sm flex flex-col gap-1.5 hover:shadow-md transition-shadow"
+              className="bg-surface-container-lowest p-4 rounded-lg flex flex-col gap-2 transition-"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[12px] text-on-surface-variant truncate">
+                <span className="text-[14px] text-on-surface-variant truncate">
                   {item.org?.short_name || item.organization || item.source.toUpperCase()}
                 </span>
                 {item.days_left !== null && (
-                  <span className="bg-tertiary-fixed text-on-tertiary-fixed text-[11px] font-semibold px-2.5 py-0.5 rounded-full flex items-center gap-1 flex-shrink-0">
+                  <span className="bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A] text-[14px] font-semibold px-3 py-1 rounded-full flex items-center gap-1 flex-shrink-0">
                     <AlarmClock className="w-3 h-3" />
                     <span>{item.days_left} din baqi</span>
                   </span>
                 )}
               </div>
               <h4 className="text-[16px] font-semibold text-on-surface">{item.title}</h4>
-              <div className="flex items-center justify-between text-[12px]">
-                <span className="font-mono text-on-surface-variant">
+              <div className="flex items-center justify-between text-[14px]">
+                <span className="tabular-nums text-on-surface-variant">
                   Last Date: {formatFullDate(item.last_date) ?? "Advert dekhein"}
                 </span>
                 <span className="font-semibold text-primary flex items-center">
@@ -744,11 +746,11 @@ export function AlertWizard({
         </div>
       )}
 
-      {/* Civic Disclaimer */}
-      <div className="p-3.5 rounded-xl bg-surface-container-low flex items-start gap-2.5">
-        <Info className="w-5 h-5 text-secondary shrink-0 mt-0.5" />
-        <p className="text-[12px] text-on-surface-variant leading-relaxed">
-          <strong className="text-on-surface">Radical Transparency:</strong> LastBell ek independent awami sahulat hai. Hum kisi sarkari idare ke numainday nahi hain. Har ishtihar ka asal official advertisement lazmi check karein.
+      {/* Disclaimer */}
+      <div className="p-4 rounded-lg bg-surface-container-low flex items-start gap-3">
+        <Info className="w-5 h-5 text-secondary shrink-0 mt-1" />
+        <p className="text-[14px] text-on-surface-variant leading-relaxed">
+          LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
         </p>
       </div>
     </div>

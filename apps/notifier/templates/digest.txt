@@ -1,14 +1,19 @@
 {{ subject }}
 
+Aap ki alert ke mutabiq.
+
 {% for item in items %}
 {% include "_item.txt" %}
 {# trim_blocks eats the newline after the include: put back the line end and a blank line #}
 {{ "\n" }}
 {% endfor %}
-All your alerts: {{ inbox_url }}
-Always confirm details on the official advert before applying.
+Open LastBell: {{ web_url }}
+Aap ki saari alerts: {{ inbox_url }}
+Last date se pehle apply karein. Hamesha official advert se confirm karein.
+
+LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
 
 --
-You get this because you signed up for LastBell job alerts.
-Change what you get: {{ settings_url }}
-Stop these emails: {{ unsubscribe_url }}
+Ye email is liye mila kyun ke aap ne LastBell job alerts ke liye sign up kiya tha.
+Apni alerts tabdeel karein: {{ settings_url }}
+Ye emails band karein: {{ unsubscribe_url }}

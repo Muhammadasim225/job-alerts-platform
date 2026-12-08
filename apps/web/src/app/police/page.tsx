@@ -8,13 +8,13 @@ export const metadata: Metadata = {
   title:
     "Police Jobs 2026 Pakistan – Punjab Police, Sindh Police, Balochistan & KP Recruitment Online Apply",
   description:
-    "Verified Police Constable (BPS-07), Lady Constable, Traffic Warden (BPS-11), SPU CPEC Security aur Wireless Operator bhartiyan, physical standards, running test schedule aur online apply links.",
+    "Police Constable (BPS-07), Lady Constable, Traffic Warden (BPS-11), SPU aur Wireless Operator bhartiyan aur online apply links.",
   alternates: { canonical: "/police" },
   openGraph: {
     title:
       "Police Jobs 2026 Pakistan – Punjab, Sindh, Balochistan & KP Police Recruitment",
     description:
-      "Official Police & Law Enforcement recruitment forms, height/chest/running standards aur deadline alerts LastBell par.",
+      "Official Police & Law Enforcement recruitment forms aur deadline alerts LastBell par.",
     url: "/police",
     type: "website",
   },

@@ -39,7 +39,7 @@
   /* Clean Slate Neutrals (#F8FAFC background, #FFFFFF cards, #0F172A text, #475569 muted, #E2E8F0 border) */
   --color-background: #f8fafc;
   --color-on-background: #0f172a;
-  --color-surface: #f8fafc;
+  --color-surface: #ffffff;
   --color-surface-bright: #ffffff;
   --color-surface-dim: #e2e8f0;
   --color-surface-variant: #e2e8f0;
@@ -87,6 +87,18 @@
   body {
     overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Detector-driven (7 Dec 2026): balance headings so the last line is never
+     one word alone, and keep body copy from stranding a single word. */
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 }
 

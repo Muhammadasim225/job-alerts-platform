@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Pakistan government job & admission alerts with official apply links and deadline reminders.",
     start_url: "/",
     display: "standalone",
-    background_color: "#faf8ff",
-    theme_color: "#004465",
+    background_color: "#F8FAFC",
+    theme_color: "#0F5C85",
     icons: [
       {
         src: "/icon.svg",

@@ -9,7 +9,7 @@ const POLL_INTERVAL_MS = 20_000;
  * Silently watches `/api/live-version` while the tab is visible.
  * When new jobs are scraped and the backend cache version increments,
  * `startTransition(() => router.refresh())` updates only changed Server Component
- * data in place — no full page reload, no spinner, no scroll reset.
+ * data in place. No full page reload, no spinner, no scroll reset.
  */
 export function LiveFeedRefresher() {
   const router = useRouter();

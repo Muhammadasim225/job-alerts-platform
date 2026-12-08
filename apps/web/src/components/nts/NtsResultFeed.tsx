@@ -59,15 +59,15 @@ export function NtsResultFeed({ listings }: { listings: ListingSummary[] }) {
   return (
     <div className="flex flex-col gap-5">
       {/* Search & Filter Controls Card */}
-      <div className="bg-surface-container-lowest p-4 md:p-5 rounded-xl shadow-sm border border-outline-variant/20 flex flex-col gap-3">
+      <div className="bg-surface-container-lowest p-4 md:p-5 rounded-lg border border-outline-variant flex flex-col gap-3">
         <div className="relative w-full">
-          <Search className="w-5 h-5 text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-5 h-5 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Apna project name, post, department ya test date darj karein (e.g. WAPDA, DRAP, NAT, Rescue 1122)..."
-            className="w-full h-12 pl-10 pr-4 rounded-lg bg-surface-container-low text-on-surface placeholder:text-outline text-[14px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+            className="w-full h-12 pl-10 pr-4 rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant text-[14px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
           />
         </div>
 
@@ -79,7 +79,7 @@ export function NtsResultFeed({ listings }: { listings: ListingSummary[] }) {
                 key={pill.id}
                 type="button"
                 onClick={() => setFilter(pill.id)}
-                className={`px-3.5 py-1.5 rounded-full text-[12px] font-semibold shrink-0 transition-colors cursor-pointer ${
+                className={`px-4 py-2 rounded-full text-[14px] font-semibold shrink-0 transition-colors cursor-pointer ${
                   active
                     ? "bg-primary-container text-on-primary"
                     : "bg-surface-container-low text-on-surface-variant hover:bg-surface-container"
@@ -102,13 +102,13 @@ export function NtsResultFeed({ listings }: { listings: ListingSummary[] }) {
             return (
               <article
                 key={item.id}
-                className="bg-surface-container-lowest p-5 rounded-xl shadow-sm border border-outline-variant/20 hover:shadow-md transition-shadow flex flex-col gap-3"
+                className="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant transition- flex flex-col gap-3"
               >
                 <div className="flex items-start justify-between gap-2 flex-wrap">
-                  <span className="text-[11px] font-semibold text-secondary uppercase tracking-wide">
+                  <span className="text-[14px] font-semibold text-secondary uppercase tracking-wide">
                     {orgLabel}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-semibold bg-emerald-100 text-emerald-800">
+                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[14px] font-semibold bg-emerald-100 text-emerald-800">
                     <span className="w-2 h-2 rounded-full bg-emerald-600" />
                     <span>Official Portal Synced</span>
                   </span>
@@ -120,7 +120,7 @@ export function NtsResultFeed({ listings }: { listings: ListingSummary[] }) {
                   </Link>
                 </h2>
 
-                <div className="flex flex-wrap items-center gap-y-1 gap-x-3 text-[12px] font-semibold text-on-surface-variant">
+                <div className="flex flex-wrap items-center gap-y-1 gap-x-3 text-[14px] font-semibold text-on-surface-variant">
                   <span>
                     Closing / Schedule:{" "}
                     <strong className="text-on-surface">
@@ -130,28 +130,28 @@ export function NtsResultFeed({ listings }: { listings: ListingSummary[] }) {
                   {item.posts_count > 0 && (
                     <>
                       <span>•</span>
-                      <span className="font-mono">{item.posts_count} Posts</span>
+                      <span className="tabular-nums">{item.posts_count} Posts</span>
                     </>
                   )}
-                  <span className="inline-flex items-center gap-1 font-mono text-outline">
+                  <span className="inline-flex items-center gap-1 tabular-nums text-on-surface-variant">
                     <Pin className="w-3 h-3" />
                     {item.external_id}
                   </span>
                 </div>
 
-                <div className="pt-1 flex flex-wrap items-center gap-2.5">
+                <div className="pt-1 flex flex-wrap items-center gap-3">
                   <a
                     href={resultHref}
                     rel="noopener noreferrer"
                     target="_blank"
-                    className="h-10 px-4 rounded-lg bg-primary-container text-on-primary text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-primary transition-colors shadow-sm"
+                    className="h-10 px-4 rounded-lg bg-primary text-on-primary text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-ink transition-colors"
                   >
                     <span>Check Result on Official NTS Portal</span>
                     <ExternalLink className="w-4 h-4" />
                   </a>
                   <Link
                     href={listingHref(item)}
-                    className="h-10 px-4 rounded-lg bg-surface-container text-secondary text-[13px] font-semibold inline-flex items-center gap-1.5 hover:bg-surface-container-high transition-colors"
+                    className="h-10 px-4 rounded-lg bg-surface-container text-secondary text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-surface-container-low transition-colors"
                   >
                     <FileText className="w-4 h-4" />
                     <span>Details &amp; Merit Info</span>
@@ -162,7 +162,7 @@ export function NtsResultFeed({ listings }: { listings: ListingSummary[] }) {
           })}
         </div>
       ) : (
-        <div className="bg-surface-container-lowest p-6 rounded-xl border border-outline-variant/20 text-center flex flex-col items-center gap-3">
+        <div className="bg-surface-container-lowest p-6 rounded-lg border border-outline-variant text-center flex flex-col items-center gap-3">
           <CheckCircle2 className="w-8 h-8 text-primary" />
           <p className="text-[14px] text-on-surface-variant max-w-md">
             Is search ke mutabiq koi project nahi mila. Aap seedha official NTS Results portal par
@@ -173,7 +173,7 @@ export function NtsResultFeed({ listings }: { listings: ListingSummary[] }) {
               href="https://www.nts.org.pk/new/results.php"
               rel="noopener noreferrer"
               target="_blank"
-              className="px-4 py-2 rounded-lg bg-primary text-on-primary text-[13px] font-semibold inline-flex items-center gap-1.5"
+              className="px-4 py-2 rounded-lg bg-primary text-on-primary text-[14px] font-semibold inline-flex items-center gap-2"
             >
               <span>Open nts.org.pk/results</span>
               <ExternalLink className="w-4 h-4" />

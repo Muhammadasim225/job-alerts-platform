@@ -74,7 +74,7 @@ def load_items(session: Session, alert_ids: list[int], today: date | None = None
                 days_left=days_left,
                 posts=posts[:MAX_POSTS_PER_ITEM],
                 more_posts=max(0, len(posts) - MAX_POSTS_PER_ITEM),
-                web_url=f"{config.WEB_BASE_URL}/listings/{listing.id}",
+                web_url=f"{config.WEB_BASE_URL}/jobs/{listing.slug or listing.id}",
                 official_url=listing.url,
             )
         )
@@ -97,12 +97,12 @@ def digest_subject(items: list[Item]) -> str:
     if not new:
         if len(reminders) == 1:
             r = reminders[0]
-            when = "Last day today" if r.days_left == 0 else f"Last date in {r.days_left} days" if r.days_left else "Closing soon"
+            when = "Aaj aakhri din" if r.days_left == 0 else f"{r.days_left} din baqi" if r.days_left else "Last date qareeb hai"
             return f"{when}: {r.title}"[:150]
-        return f"{len(reminders)} deadlines coming up"
-    subject = f"New {_noun(new)}: {new[0].title}" if len(new) == 1 else f"{len(new)} new {_noun(new)} for you"
+        return f"{len(reminders)} deadlines qareeb hain"
+    subject = f"Nayi {_noun(new)}: {new[0].title}" if len(new) == 1 else f"{len(new)} nayi {_noun(new)} aap ke liye"
     if reminders:
-        subject += f" (+{len(reminders)} closing soon)"
+        subject += f" (+{len(reminders)} deadlines qareeb hain)"
     return subject[:150]
 
 
@@ -116,6 +116,7 @@ def digest_email(user: User, items: list[Item]) -> Email:
         "user": user,
         "items": items,
         "subject": digest_subject(items),
+        "web_url": config.WEB_BASE_URL,
         "inbox_url": f"{config.WEB_BASE_URL}/alerts",
         "settings_url": f"{config.WEB_BASE_URL}/settings",
         "unsubscribe_url": f"{config.WEB_BASE_URL}/unsubscribe?token={token}",
@@ -140,9 +141,9 @@ def digest_push(items: list[Item]) -> dict:
     if len(items) == 1:
         body = first.title
         if first.days_left == 0:
-            body += " · last day today"
+            body += " · aaj aakhri din"
         elif first.days_left is not None:
-            body += f" · last date in {first.days_left} days"
+            body += f" · {first.days_left} din baqi"
         url = first.web_url
     else:
         body = "; ".join(i.title for i in items[:3])
@@ -160,7 +161,7 @@ def login_email(email: str, code: str, ttl_minutes: int = 10) -> Email:
     ctx = {"code": code, "ttl_minutes": ttl_minutes, "web_url": config.WEB_BASE_URL}
     return Email(
         to=email,
-        subject=f"{code} is your LastBell sign-in code",
+        subject=f"{code} — aap ka LastBell sign-in code",
         text=_env.get_template("login_code.txt").render(ctx),
         html=_env.get_template("login_code.html").render(ctx),
     )

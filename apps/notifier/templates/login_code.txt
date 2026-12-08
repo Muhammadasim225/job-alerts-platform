@@ -1,7 +1,11 @@
-Your LastBell sign-in code is: {{ code }}
+LastBell
 
-It is valid for {{ ttl_minutes }} minutes and can be used once.
+Aap ka LastBell sign-in code hai: {{ code }}
 
-If you did not try to sign in, ignore this email: nobody can sign in without the code.
+Ye code {{ ttl_minutes }} minutes ke liye valid hai aur sirf ek dafa use ho sakta hai.
 
-{{ web_url }}
+Agar aap ne sign in ki koshish nahi ki to is email ko ignore karein: code ke baghair koi sign in nahi kar sakta.
+
+Open LastBell: {{ web_url }}
+
+LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.

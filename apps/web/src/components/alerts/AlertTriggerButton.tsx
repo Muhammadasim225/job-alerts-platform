@@ -20,11 +20,11 @@ export function AlertTriggerButton({
       type="button"
       className={
         variant === "hero"
-          ? "w-full md:w-auto md:px-6 h-12 bg-primary hover:bg-primary-container text-on-primary text-[14px] font-semibold rounded-lg flex items-center justify-center gap-2 shadow-md active:scale-[0.98] transition-all cursor-pointer"
-          : "w-full md:w-auto md:px-6 h-11 bg-primary hover:bg-primary-container text-on-primary text-[14px] font-semibold rounded-lg flex items-center justify-center gap-1.5 shadow-sm active:scale-[0.98] transition-transform cursor-pointer"
+          ? "w-full md:w-auto md:px-6 h-12 bg-primary hover:bg-ink text-on-primary text-[14px] font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer"
+          : "w-full md:w-auto md:px-6 h-11 bg-primary hover:bg-ink text-on-primary text-[14px] font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer"
       }
     >
-      <BellPlus className="w-5 h-5 text-tertiary-fixed" />
+      <BellPlus className="w-5 h-5 text-tertiary-fixed-dim" />
       <span>{label}</span>
     </button>
   );

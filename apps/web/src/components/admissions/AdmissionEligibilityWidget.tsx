@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { CheckCircle2, ClipboardCheck } from "lucide-react";
+import { CheckCircle2, ClipboardCheck, Info } from "lucide-react";
 
 const QUALIFICATIONS = [
   { value: "fsc_premed", label: "F.Sc Pre-Medical (12th Grade)" },
@@ -18,81 +18,75 @@ const PROVINCES = [
   "Islamabad / AJK",
 ] as const;
 
+/**
+ * Admissions eligibility helper for the admissions hub page.
+ * It does NOT decide eligibility: there is no per-program data on this page,
+ * so it only records what the user entered and points to the official
+ * prospectus, where the real minimum marks, age and domicile rules live.
+ */
 export function AdmissionEligibilityWidget() {
-  const [qual, setQual] = useState<string>("fsc_premed");
-  const [marksStr, setMarksStr] = useState<string>("72");
-  const [province, setProvince] = useState<string>("Punjab");
+  const [qual, setQual] = useState<string>("");
+  const [marksStr, setMarksStr] = useState<string>("");
+  const [province, setProvince] = useState<string>("");
 
   const marks = Number.parseInt(marksStr, 10) || 0;
+  const hasInput = qual !== "" || marksStr !== "" || province !== "";
+  const qualLabel = QUALIFICATIONS.find((q) => q.value === qual)?.label;
 
   const result = useMemo(() => {
-    if (marks < 33 || marks > 100) {
+    if (!hasInput) {
+      return {
+        ok: false,
+        title: "Apni taleem aur marks darj karein",
+        body: "Upar apni qualification, marks aur domicile muntakhab karein. Phir yahan agla qadam dikhaya jayega.",
+      };
+    }
+    if (marksStr !== "" && (marks < 33 || marks > 100)) {
       return {
         ok: false,
         title: "Sahi percentage (33–100) darj karein",
         body: "Marks percentage ke mutabiq eligibility calculate ki jati hai.",
       };
     }
-    if (qual === "matric_science") {
-      return {
-        ok: true,
-        title: `Status Checked (${marks}% · ${province}):`,
-        body:
-          marks >= 50
-            ? "Aap AIOU FA/FSc, Diploma Courses aur Certified Nursing Assistant (LHV/CMW) ke liye eligible hain."
-            : "Aap AIOU General I.Com aur Arts Programs mein daakhla le sakte hain.",
-      };
-    }
-    if (qual === "fsc_premed") {
-      return {
-        ok: true,
-        title: `Status Checked (${marks}% · ${province}):`,
-        body:
-          marks >= 50
-            ? "Mubarak! Aap Generic BSN Nursing (50% min fulfilled) aur BS Allied Health / AIOU BS Programs ke liye qualified hain."
-            : "Aap AIOU BS Social Sciences ya Distance Learning Degree Programs ke liye qualified hain.",
-      };
-    }
-    if (qual === "fsc_preeng") {
-      return {
-        ok: true,
-        title: `Status Checked (${marks}% · ${province}):`,
-        body: "Aap Engineering / CS entry tests (NTS NAT-IE) aur AIOU BS programs ke liye eligible hain.",
-      };
-    }
+    const parts = [
+      qualLabel,
+      marksStr !== "" ? `${marks}% marks` : null,
+      province || null,
+    ].filter(Boolean);
     return {
       ok: true,
-      title: `Status Checked (${marks}% · ${province}):`,
-      body: "Aap University Post-Graduate (MS/MPhil), B.Ed (1.5 / 2.5 Years) aur Professional Certificates ke liye eligible hain.",
+      title: parts.length > 0 ? `Aapka criteria: ${parts.join(" · ")}` : "Aapka criteria darj ho gaya",
+      body: "Final eligibility har program ke official prospectus mein darj hoti hai. Minimum marks, age aur domicile ki shart wahan se tasdeeq karein. Is tool ka natija faisla nahi, sirf rehnumai hai.",
     };
-  }, [qual, marks, province]);
+  }, [marks, marksStr, province, hasInput, qualLabel]);
 
   return (
-    <section className="bg-primary text-on-primary rounded-xl p-4 md:p-5 shadow-md">
+    <section className="bg-surface-container-lowest text-on-surface rounded-lg border border-outline-variant p-4 md:p-5">
       <div className="flex items-center gap-2">
-        <ClipboardCheck className="w-6 h-6 text-tertiary-fixed" />
-        <h2 className="text-[18px] font-bold text-on-primary">
+        <ClipboardCheck className="w-6 h-6 text-primary" />
+        <h2 className="text-[18px] font-bold text-on-surface">
           Aap Eligible Hain? Check Karein
         </h2>
       </div>
-      <p className="text-[13px] text-on-primary-container mt-1">
-        Apni taleem aur marks darj karein, LastBell system aapko foran qualified programs batayega.
+      <p className="text-[14px] text-on-surface-variant mt-1">
+        Apni taleem aur marks darj karein. Phir agle qadam ki rehnumai dikhayi jayegi.
       </p>
 
-      <div className="mt-4 flex flex-col gap-3 text-on-surface">
+      <div className="mt-4 flex flex-col gap-3">
         <div>
           <label
-            htmlFor="adm-qual"
-            className="block text-[11px] text-on-primary-container uppercase font-semibold mb-1"
+            htmlFor="widget-adm-qual"
+            className="block text-[14px] text-on-surface font-semibold mb-1"
           >
             Current Qualification
           </label>
           <select
-            id="adm-qual"
+            id="widget-adm-qual"
             value={qual}
             onChange={(e) => setQual(e.target.value)}
-            className="w-full h-11 px-3 rounded-lg bg-surface-container-lowest text-on-surface text-[14px] shadow-inner focus:outline-none"
+            className="w-full h-11 px-3 rounded-lg bg-surface-container-low text-on-surface text-[14px] focus:outline-none focus:ring-2 focus:ring-primary"
           >
+            <option value="">Select karein</option>
             {QUALIFICATIONS.map((q) => (
               <option key={q.value} value={q.value}>
                 {q.label}
@@ -104,34 +98,36 @@ export function AdmissionEligibilityWidget() {
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label
-              htmlFor="adm-marks"
-              className="block text-[11px] text-on-primary-container uppercase font-semibold mb-1"
+              htmlFor="widget-adm-marks"
+              className="block text-[14px] text-on-surface font-semibold mb-1"
             >
               Marks / % Percentage
             </label>
             <input
-              id="adm-marks"
+              id="widget-adm-marks"
               type="number"
               min={33}
               max={100}
               value={marksStr}
               onChange={(e) => setMarksStr(e.target.value)}
-              className="w-full h-11 px-3 rounded-lg bg-surface-container-lowest text-on-surface font-mono text-[14px] font-semibold shadow-inner focus:outline-none"
+              placeholder="Masalan 72"
+              className="w-full h-11 px-3 rounded-lg bg-surface-container-low text-on-surface tabular-nums text-[14px] font-semibold placeholder:text-on-surface-variant placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
           <div>
             <label
-              htmlFor="adm-prov"
-              className="block text-[11px] text-on-primary-container uppercase font-semibold mb-1"
+              htmlFor="widget-adm-prov"
+              className="block text-[14px] text-on-surface font-semibold mb-1"
             >
               Domicile Province
             </label>
             <select
-              id="adm-prov"
+              id="widget-adm-prov"
               value={province}
               onChange={(e) => setProvince(e.target.value)}
-              className="w-full h-11 px-3 rounded-lg bg-surface-container-lowest text-on-surface text-[14px] shadow-inner focus:outline-none"
+              className="w-full h-11 px-3 rounded-lg bg-surface-container-low text-on-surface text-[14px] focus:outline-none focus:ring-2 focus:ring-primary"
             >
+              <option value="">Select karein</option>
               {PROVINCES.map((p) => (
                 <option key={p} value={p}>
                   {p}
@@ -142,12 +138,16 @@ export function AdmissionEligibilityWidget() {
         </div>
       </div>
 
-      <div className="mt-4 p-3 rounded-lg bg-surface-container-lowest text-on-surface shadow-sm">
+      <div className="mt-4 pt-3 border-t border-outline-variant">
         <div className="flex items-start gap-2">
-          <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-0.5" />
-          <div className="flex-1 text-[13px] leading-snug">
-            <span className="font-bold text-primary block">{result.title}</span>
-            <p className="text-[12px] text-on-surface-variant mt-0.5">{result.body}</p>
+          {result.ok ? (
+            <CheckCircle2 className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
+          ) : (
+            <Info className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
+          )}
+          <div className="flex-1 text-[14px] leading-snug">
+            <span className="font-bold text-on-surface block">{result.title}</span>
+            <p className="text-[14px] text-on-surface-variant mt-1">{result.body}</p>
           </div>
         </div>
       </div>

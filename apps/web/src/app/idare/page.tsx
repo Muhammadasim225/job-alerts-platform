@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getListings } from "@/lib/api/client";
+import { getListings, getStats } from "@/lib/api/client";
 import type { ListingSummary } from "@/lib/api/types";
 import { FederalOrgsHubView } from "@/components/idare/FederalOrgsHubView";
 
@@ -8,7 +8,7 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "Federal Organizations Jobs 2026 – NADRA, FIA & Pak Army Online Registration",
   description:
-    "NADRA, Pak Army, FIA aur WAPDA ki verified recruitment advertisements, online registration portals, eligibility criteria, roll number slips aur merit lists LastBell par.",
+    "NADRA, Pak Army, FIA aur WAPDA ki latest job listings aur official portal links LastBell par.",
   alternates: { canonical: "/idare" },
 };
 
@@ -35,6 +35,12 @@ async function getFederalOrgListings(): Promise<{ items: ListingSummary[]; total
 }
 
 export default async function FederalOrgsPage() {
-  const data = await getFederalOrgListings();
-  return <FederalOrgsHubView listings={data.items} total={data.total} />;
+  const [data, stats] = await Promise.all([getFederalOrgListings(), getStats()]);
+  return (
+    <FederalOrgsHubView
+      listings={data.items}
+      total={data.total}
+      lastChecked={stats.last_scraped_at}
+    />
+  );
 }

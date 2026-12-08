@@ -2,10 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
-  BadgeCheck,
   BellRing,
   Building2,
-  Calculator,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
@@ -13,7 +11,6 @@ import {
   ExternalLink,
   FileCheck2,
   Share2,
-  ShieldCheck,
 } from "lucide-react";
 import { getListings } from "@/lib/api/client";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
@@ -23,20 +20,20 @@ import { PpscResultFeed } from "@/components/ppsc/PpscResultFeed";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "PPSC Written Test Results 2026 – Check Online by Roll No, CNIC & Merit List",
+  title: "PPSC Results 2026 – Check by Roll No & CNIC",
   description:
     "Punjab Public Service Commission (PPSC) ke written test results, qualified candidate shortlists, Detailed Marks Certificates (DMC) aur interview schedules check karein.",
   alternates: { canonical: "/ppsc/result" },
   openGraph: {
-    title: "PPSC Written Test Results 2026 – Check Online by Roll No, CNIC & Merit List",
+    title: "PPSC Results 2026 – Check by Roll No & CNIC",
     description:
-      "PPSC ke written test results, Single DMC by CNIC, interview schedules aur 240-marks merit matrix LastBell par.",
+      "PPSC ke written test results, Single DMC by CNIC aur interview schedules LastBell par.",
     url: "/ppsc/result",
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: "PPSC Written Test Results 2026 – Check Online by Roll No, CNIC & Merit List",
+    title: "PPSC Results 2026 – Check by Roll No & CNIC",
     description:
       "Official PPSC written test results, Single DMC lookup guide aur free interview alerts.",
   },
@@ -56,7 +53,7 @@ const PPSC_STEPS = [
   {
     n: "3",
     title: "Enter 13-Digit CNIC & Case Number",
-    body: "Apna CNIC number baghair dashes ke darj karein (e.g. 3520112345671) aur mutaliqa case number enter karein.",
+    body: "Apna CNIC number baghair dashes ke darj karein (masalan 35201XXXXXXX) aur mutaliqa case number enter karein.",
   },
   {
     n: "4",
@@ -65,27 +62,27 @@ const PPSC_STEPS = [
   },
   {
     n: "5",
-    title: "View Total Marks & Negative Penalties",
-    body: "Screen par aapke Paper-I aur Paper-II ke marks, negative deduction score, aur qualified/non-qualified status display ho jayega.",
+    title: "Result Status Check Karein",
+    body: "Screen par aapke marks aur qualified/non-qualified status official portal par display ho jayega. Har tafseel official PPSC portal se confirm karein.",
   },
 ];
 
 const FAQS = [
   {
     q: "DMC kab upload hota hai agar candidate written test mein pass na ho?",
-    a: "PPSC aam tor par complete written test result gazette announce hone ke 48 se 72 hours ke andar single Detailed Marks Certificate (DMC) online link active kar deta hai. Non-qualified candidates apne marks aur cut-off comparison dekh sakte hain.",
+    a: "DMC kab upload hota hai, ye official PPSC portal par check karein. Waqt har gazette ke sath mukhtalif ho sakta hai. Non-qualified candidates apne marks official portal se dekh sakte hain.",
   },
   {
     q: "Negative marking formula PPSC written tests mein kya hai?",
-    a: "PPSC ke 100-mark Multiple Choice Questions (MCQ) tests mein negative marking 0.25 marks fi ghalat jawab hoti hai. Yaani agar aap 4 sawalaat ghalat hal karte hain, to 1 mukammal sahi mark deduct hoga. Khali chhore gaye sawal ka koi number nahi kat-ta.",
+    a: "Negative marking ka tareeqa har test ke official advert aur PPSC rules mein diya hota hai. Official PPSC advert se confirm karein.",
   },
   {
     q: "Interview shortlist ratio kitna hota hai?",
-    a: "PPSC standard rules ke mutabiq agar 1 se 5 posts hon to har post ke muqable mein 5 umeedwar (1:5 ratio) interview ke liye call kiye jate hain. Badi tadad wali vacancies mein yeh ratio 1:3 tak adjust ki jati hai.",
+    a: "Interview shortlist ka ratio har post ke official advert mein diya hota hai. Official PPSC advert se confirm karein.",
   },
   {
     q: "Agar PPSC result gazette mein roll number na miley to kya karein?",
-    a: "Pehlay yeh tasdeeq karein ke gazette usi case number aur sub-quota ka hai jisme aapne apply kiya tha. Agar shortlist mein naam nahi hai to 48 ghantay baad apna DMC download karein taake actual marks aur cut-off difference maloom ho sake.",
+    a: "Pehlay yeh tasdeeq karein ke gazette usi case number aur sub-quota ka hai jisme aapne apply kiya tha. Agar shortlist mein naam nahi hai to apna DMC official portal se download karein taake actual marks maloom ho sakein.",
   },
 ];
 
@@ -153,27 +150,26 @@ export default async function PpscResultPage() {
         <div className="max-w-[1140px] mx-auto px-4 md:px-8 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
           <nav
             aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-1.5 text-[12px] font-semibold text-on-surface-variant"
+            className="flex flex-wrap items-center gap-2 text-[14px] font-semibold text-on-surface-variant"
           >
             <Link href="/" className="hover:text-primary transition-colors">
               Home
             </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-outline" />
+            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
             <Link href="/commissions" className="hover:text-primary transition-colors">
               Commissions
             </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-outline" />
+            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
             <Link href="/ppsc" className="hover:text-primary transition-colors">
               PPSC (Punjab Public Service Commission)
             </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-outline" />
+            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
             <span className="text-primary font-bold">Written Test Results 2026</span>
           </nav>
 
-          <div className="inline-flex items-center gap-2 bg-surface-container-lowest px-3 py-1 rounded-full border border-surface-variant/80 shadow-sm self-start lg:self-auto">
-            <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-            <span className="font-mono text-[11px] text-on-surface">
-              Verified against Official PPSC Gazette (ppsc.gop.pk)
+          <div className="inline-flex items-center gap-2 bg-surface-container-lowest px-3 py-1 rounded-full border border-[#E2E8F0] self-start lg:self-auto">
+            <span className="tabular-nums text-[14px] text-on-surface">
+              Official portal: ppsc.gop.pk. Result official website se confirm karein
             </span>
           </div>
         </div>
@@ -182,21 +178,16 @@ export default async function PpscResultPage() {
       {/* Hero & Primary Header Segment */}
       <header className="w-full bg-surface-container-lowest border-b border-surface-container">
         <div className="max-w-[1140px] mx-auto px-4 md:px-8 pt-8 pb-6">
-          <div className="mb-2.5">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-[11px] tracking-wider uppercase font-semibold">
-              <BadgeCheck className="w-4 h-4" />
-              <span>RADICALLY VERIFIED PROVINCIAL TESTING RESULTS</span>
-            </span>
-          </div>
 
-          <h1 className="text-[24px] md:text-[32px] font-bold text-on-surface mb-2 tracking-tight leading-tight">
+
+          <h1 className="text-[24px] md:text-[30px] font-bold text-on-surface mb-2 tracking-tight leading-tight">
             PPSC Written Test Results 2026 – Check Online by Roll No, CNIC &amp; Merit List
           </h1>
 
-          <p className="text-[15px] text-on-surface-variant max-w-4xl mb-6 leading-relaxed">
+          <p className="text-[16px] text-on-surface-variant max-w-4xl mb-6 leading-relaxed">
             Official written test results, qualified candidate shortlists, Detailed Marks
-            Certificates (DMC) aur interview schedules check karein. 100% direct official gazette
-            pointers without middleman fees.
+            Certificates (DMC) aur interview schedules check karein. Result official PPSC portal
+            se confirm karein.
           </p>
 
           {/* 4 Quick Key Metrics */}
@@ -206,11 +197,11 @@ export default async function PpscResultPage() {
                 <CheckCircle2 className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <span className="block font-mono text-[15px] font-bold text-primary leading-tight">
-                  {page.total} Synced
+                <span className="block tabular-nums text-[16px] font-bold text-primary leading-tight">
+                  {page.total} Notices
                 </span>
-                <span className="block text-[11px] font-semibold text-on-surface-variant truncate">
-                  PPSC Notices Live
+                <span className="block text-[14px] font-semibold text-on-surface-variant truncate">
+                  PPSC Notices
                 </span>
               </div>
             </div>
@@ -220,10 +211,10 @@ export default async function PpscResultPage() {
                 <CreditCard className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <span className="block font-mono text-[15px] font-bold text-on-surface leading-tight">
+                <span className="block tabular-nums text-[16px] font-bold text-on-surface leading-tight">
                   13-Digit
                 </span>
-                <span className="block text-[11px] font-semibold text-on-surface-variant truncate">
+                <span className="block text-[14px] font-semibold text-on-surface-variant truncate">
                   Case No &amp; CNIC Search
                 </span>
               </div>
@@ -234,24 +225,24 @@ export default async function PpscResultPage() {
                 <FileCheck2 className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <span className="block font-mono text-[15px] font-bold text-on-surface leading-tight">
-                  Instant DMC
+                <span className="block tabular-nums text-[16px] font-bold text-on-surface leading-tight">
+                  DMC Lookup
                 </span>
-                <span className="block text-[11px] font-semibold text-on-surface-variant truncate">
-                  Single Token Access
+                <span className="block text-[14px] font-semibold text-on-surface-variant truncate">
+                  Official Portal Se Check Karein
                 </span>
               </div>
             </div>
 
             <div className="flex items-center gap-3 p-3 rounded-lg bg-surface-container-low border border-surface-container">
-              <div className="w-10 h-10 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
                 <BellRing className="w-5 h-5" />
               </div>
               <div className="min-w-0">
-                <span className="block font-mono text-[15px] font-bold text-on-surface leading-tight">
+                <span className="block tabular-nums text-[16px] font-bold text-on-surface leading-tight">
                   WhatsApp / SMS
                 </span>
-                <span className="block text-[11px] font-semibold text-on-surface-variant truncate">
+                <span className="block text-[14px] font-semibold text-on-surface-variant truncate">
                   Free Interview Alerts
                 </span>
               </div>
@@ -265,7 +256,7 @@ export default async function PpscResultPage() {
         aria-label="PPSC Lifecycle Navigation"
         className="w-full bg-surface-container-lowest border-b border-surface-container sticky top-16 z-30"
       >
-        <div className="max-w-[1140px] mx-auto px-4 md:px-8 flex items-center overflow-x-auto no-scrollbar gap-2 py-2 text-[13px] font-semibold">
+        <div className="max-w-[1140px] mx-auto px-4 md:px-8 flex items-center overflow-x-auto no-scrollbar gap-2 py-2 text-[14px] font-semibold">
           <Link
             href="/ppsc"
             className="px-4 py-2 text-on-surface-variant hover:text-primary whitespace-nowrap rounded-md hover:bg-surface-container transition-colors"
@@ -292,16 +283,16 @@ export default async function PpscResultPage() {
           <PpscResultFeed listings={listings} />
 
           {/* Retention & Lifecycle Alert Card */}
-          <section className="bg-amber-50/70 border border-amber-200 rounded-xl p-5 md:p-6 shadow-sm flex flex-col gap-3">
+          <section className="bg-surface-container-lowest border border-surface-container rounded-lg p-5 md:p-6 flex flex-col gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-full bg-amber-400/20 text-tertiary flex items-center justify-center shrink-0 mt-0.5">
+              <div className="w-10 h-10 rounded-full bg-surface-container-low text-[#F59E0B] flex items-center justify-center shrink-0 mt-1">
                 <BellRing className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-[17px] font-bold text-tertiary mb-1">
+                <h2 className="text-[20px] font-bold text-on-surface mb-1">
                   PPSC Test de diya? Interview callup ya DMC aate hi foran alert paayein!
                 </h2>
-                <p className="text-[14px] text-on-tertiary-fixed-variant">
+                <p className="text-[14px] text-on-surface-variant">
                   Free alert lagayein. Jab bhi official website par gazette upload hoga, WhatsApp
                   par direct link mil jayega. Tareekh nikalne se pehle khabar.
                 </p>
@@ -313,15 +304,15 @@ export default async function PpscResultPage() {
           </section>
 
           {/* Step-by-Step Practical Checking Guide */}
-          <section className="bg-surface-container-lowest rounded-xl border border-surface-container p-5 md:p-6 shadow-sm flex flex-col gap-4">
+          <section className="bg-surface-container-lowest rounded-lg border border-surface-container p-5 md:p-6 flex flex-col gap-4">
             <div>
-              <span className="text-[11px] text-primary font-bold uppercase tracking-wider">
+              <span className="text-[14px] text-primary font-bold uppercase tracking-wider">
                 Official Procedure
               </span>
               <h2 className="text-[20px] font-bold text-on-surface mt-1">
                 PPSC Result &amp; DMC Check Karne Ka Tareeqa (Official Step-by-Step Guide)
               </h2>
-              <p className="text-[13px] text-on-surface-variant mt-1">
+              <p className="text-[14px] text-on-surface-variant mt-1">
                 Agar aap written test mein appear hue hain to PPSC portal par Detailed Marks
                 Certificate (DMC) aur merit standing check karne ke liye darj zail tareeqa apnayein:
               </p>
@@ -330,12 +321,12 @@ export default async function PpscResultPage() {
             <div className="flex flex-col gap-3">
               {PPSC_STEPS.map((s) => (
                 <div key={s.n} className="flex items-start gap-3">
-                  <div className="w-8 h-8 rounded-full bg-primary text-on-primary font-mono font-bold text-[13px] flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-full bg-primary text-on-primary tabular-nums font-bold text-[14px] flex items-center justify-center shrink-0">
                     {s.n}
                   </div>
                   <div>
-                    <h3 className="text-[15px] font-bold text-on-surface">{s.title}</h3>
-                    <p className="text-[13px] text-on-surface-variant mt-0.5 leading-relaxed">
+                    <h3 className="text-[16px] font-bold text-on-surface">{s.title}</h3>
+                    <p className="text-[14px] text-on-surface-variant mt-1 leading-relaxed">
                       {s.body}
                     </p>
                   </div>
@@ -345,22 +336,22 @@ export default async function PpscResultPage() {
           </section>
 
           {/* FAQs Accordion */}
-          <section className="bg-surface-container-lowest rounded-xl border border-surface-container p-5 md:p-6 shadow-sm flex flex-col gap-4">
+          <section className="bg-surface-container-lowest rounded-lg border border-surface-container p-5 md:p-6 flex flex-col gap-4">
             <h2 className="text-[20px] font-bold text-on-surface">
               Frequently Asked Questions (PPSC Candidates)
             </h2>
-            <div className="flex flex-col gap-2.5">
+            <div className="flex flex-col gap-3">
               {FAQS.map((faq, idx) => (
                 <details
                   key={faq.q}
                   open={idx === 0}
                   className="group bg-surface-container-low rounded-lg p-4"
                 >
-                  <summary className="text-[15px] font-semibold text-on-surface cursor-pointer flex items-center justify-between list-none gap-2">
+                  <summary className="text-[16px] font-semibold text-on-surface cursor-pointer flex items-center justify-between list-none gap-2">
                     <span>{faq.q}</span>
-                    <ChevronDown className="w-4 h-4 text-outline shrink-0 group-open:rotate-180 transition-transform" />
+                    <ChevronDown className="w-4 h-4 text-on-surface-variant shrink-0 group-open:rotate-180 transition-transform" />
                   </summary>
-                  <p className="text-[13px] text-on-surface-variant mt-2.5 pt-2.5 border-t border-surface-container leading-relaxed">
+                  <p className="text-[14px] text-on-surface-variant mt-3 pt-3 border-t border-surface-container leading-relaxed">
                     {faq.a}
                   </p>
                 </details>
@@ -372,34 +363,19 @@ export default async function PpscResultPage() {
         {/* Right 4-Column Sticky Aside */}
         <aside className="lg:col-span-4 flex flex-col gap-4 lg:sticky lg:top-28">
           {/* Official Helpdesk */}
-          <div className="bg-surface-container-lowest rounded-xl border border-surface-container p-5 shadow-sm flex flex-col gap-3">
+          <div className="bg-surface-container-lowest rounded-lg border border-surface-container p-5 flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <Building2 className="w-5 h-5 text-primary" />
-              <h3 className="text-[17px] font-bold text-on-surface">PPSC Official Helpdesk</h3>
+              <h3 className="text-[18px] font-bold text-on-surface">PPSC Official Helpdesk</h3>
             </div>
-            <div className="flex flex-col gap-2 text-[13px] text-on-surface-variant">
-              <div>
-                <span className="block text-[11px] font-semibold text-on-surface">Head Office:</span>
-                <span>LDA Plaza, 7-Edgerton Road, Lahore, Punjab</span>
-              </div>
-              <div>
-                <span className="block text-[11px] font-semibold text-on-surface">UAN Helpline:</span>
-                <a href="tel:042111988722" className="font-mono text-primary font-bold hover:underline">
-                  042-111-988-722
-                </a>
-              </div>
-              <div>
-                <span className="block text-[11px] font-semibold text-on-surface">
-                  Direct Verification:
-                </span>
-                <span className="font-mono text-[12px]">ppsc.gop.pk</span>
-              </div>
-            </div>
+            <p className="text-[14px] text-on-surface-variant">
+              Rabte ke liye official portal par latest helpline dekhein.
+            </p>
             <a
               href="https://www.ppsc.gop.pk"
               rel="noopener noreferrer"
               target="_blank"
-              className="w-full h-11 bg-primary hover:bg-primary-container text-on-primary text-[13px] font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors"
+              className="w-full h-11 bg-primary hover:bg-ink text-on-primary text-[14px] font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors"
             >
               <span>Open Official PPSC Portal</span>
               <ExternalLink className="w-4 h-4" />
@@ -409,12 +385,12 @@ export default async function PpscResultPage() {
           <SidebarAlertBox orgLabel="PPSC" cityLabel="Punjab" />
 
           {/* WhatsApp Share */}
-          <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-5 shadow-sm flex flex-col gap-2.5">
-            <div className="flex items-center gap-2 text-emerald-900 font-bold text-[16px]">
+          <div className="bg-surface-container-lowest border border-surface-container rounded-lg p-5 flex flex-col gap-3">
+            <div className="flex items-center gap-2 text-on-surface font-bold text-[16px]">
               <Share2 className="w-4 h-4" />
               <span>Study Group Share</span>
             </div>
-            <p className="text-[13px] text-emerald-800">
+            <p className="text-[14px] text-on-surface-variant">
               Doston aur study groups ke sath verified PPSC result link share karein taake fake
               gazettes se bachein.
             </p>
@@ -422,97 +398,68 @@ export default async function PpscResultPage() {
               href={whatsappUrl}
               rel="noopener noreferrer"
               target="_blank"
-              className="w-full h-11 bg-[#25D366] hover:bg-[#1EBE5D] text-white text-[13px] font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors shadow-sm"
+              className="w-full h-11 bg-primary hover:bg-ink text-on-primary text-[14px] font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors"
             >
               <span>Share on WhatsApp</span>
             </a>
           </div>
 
-          {/* PPSC Merit Score Matrix */}
-          <div className="bg-surface-container-lowest rounded-xl border border-surface-container p-5 shadow-sm flex flex-col gap-3">
-            <div className="flex items-center gap-2">
-              <Calculator className="w-5 h-5 text-primary" />
-              <h3 className="text-[16px] font-bold text-on-surface">PPSC Merit Score Matrix</h3>
-            </div>
-            <p className="text-[12px] text-on-surface-variant">
-              General recruitment posts ke liye total 240 marks ka formal division:
-            </p>
-            <div className="flex flex-col gap-1.5 text-[12px]">
-              <div className="flex items-center justify-between py-1.5 border-b border-surface-container">
-                <span className="text-on-surface-variant">Academic Record (Matric-Master)</span>
-                <span className="font-mono font-bold text-on-surface">40 Marks</span>
-              </div>
-              <div className="flex items-center justify-between py-1.5 border-b border-surface-container">
-                <span className="text-on-surface-variant">Written Examination (Scaled)</span>
-                <span className="font-mono font-bold text-on-surface">100 Marks</span>
-              </div>
-              <div className="flex items-center justify-between py-1.5 border-b border-surface-container">
-                <span className="text-on-surface-variant">Interview &amp; Viva Voce</span>
-                <span className="font-mono font-bold text-on-surface">100 Marks</span>
-              </div>
-              <div className="flex items-center justify-between py-2 bg-surface-container px-2.5 rounded font-semibold text-primary">
-                <span>Final Merit Aggregate</span>
-                <span className="font-mono text-[14px] font-bold">240 Marks</span>
-              </div>
-            </div>
-          </div>
 
-          {/* Other Testing Bodies Results */}
-          <div className="bg-surface-container-lowest rounded-xl border border-surface-container p-5 shadow-sm flex flex-col gap-2.5">
+          <div className="bg-surface-container-lowest rounded-lg border border-surface-container p-5 flex flex-col gap-3">
             <h3 className="text-[16px] font-bold text-on-surface">Other Testing Bodies Results</h3>
-            <div className="flex flex-col gap-1.5 text-[13px] font-semibold">
+            <div className="flex flex-col gap-2 text-[14px] font-semibold">
               <Link
                 href="/fpsc/result"
-                className="p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container flex items-center justify-between text-on-surface transition-colors"
+                className="p-3 rounded-lg bg-surface-container-low hover:bg-surface-container flex items-center justify-between text-on-surface transition-colors"
               >
                 <span>FPSC CSS &amp; General Recruitment</span>
-                <ArrowRight className="w-4 h-4 text-outline" />
+                <ArrowRight className="w-4 h-4 text-on-surface-variant" />
               </Link>
               <Link
                 href="/nts/result"
-                className="p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container flex items-center justify-between text-on-surface transition-colors"
+                className="p-3 rounded-lg bg-surface-container-low hover:bg-surface-container flex items-center justify-between text-on-surface transition-colors"
               >
                 <span>NTS Results 2026 (Check by CNIC)</span>
-                <ArrowRight className="w-4 h-4 text-outline" />
+                <ArrowRight className="w-4 h-4 text-on-surface-variant" />
               </Link>
               <Link
                 href="/spsc/result"
-                className="p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container flex items-center justify-between text-on-surface transition-colors"
+                className="p-3 rounded-lg bg-surface-container-low hover:bg-surface-container flex items-center justify-between text-on-surface transition-colors"
               >
                 <span>SPSC Combined Competitive Exam</span>
-                <ArrowRight className="w-4 h-4 text-outline" />
+                <ArrowRight className="w-4 h-4 text-on-surface-variant" />
               </Link>
               <Link
                 href="/kppsc/result"
-                className="p-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container flex items-center justify-between text-on-surface transition-colors"
+                className="p-3 rounded-lg bg-surface-container-low hover:bg-surface-container flex items-center justify-between text-on-surface transition-colors"
               >
                 <span>KPPSC Provincial Results</span>
-                <ArrowRight className="w-4 h-4 text-outline" />
+                <ArrowRight className="w-4 h-4 text-on-surface-variant" />
               </Link>
             </div>
           </div>
 
           {/* Civic Charter */}
-          <div className="bg-surface-container-high/60 rounded-xl p-4 border border-surface-container text-on-surface-variant flex flex-col gap-1">
-            <div className="flex items-center gap-1.5 text-primary font-semibold text-[11px] uppercase tracking-wider">
-              <ShieldCheck className="w-4 h-4" />
-              <span>Civic Verification Charter</span>
-            </div>
-            <p className="text-[12px] leading-relaxed">
-              LastBell is an independent civic utility and is strictly not affiliated with PPSC or
-              Government of the Punjab. We do not collect private CNIC credentials on our servers.
+          <div className="bg-surface-container-low/60 rounded-lg p-4 border border-surface-container text-on-surface-variant flex flex-col gap-1">
+            <p className="text-[14px] leading-relaxed">
+              LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
             </p>
           </div>
         </aside>
       </div>
 
+      {/* Disclaimer */}
+      <p className="max-w-[1140px] w-full mx-auto px-4 md:px-8 text-[14px] text-on-surface-variant leading-relaxed">
+        LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+      </p>
+
       {/* Mobile Sticky Bottom Quick Alert Bar */}
-      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 px-4 py-2 bg-primary text-on-primary shadow-[0_-3px_12px_rgba(0,0,0,0.12)] flex items-center justify-between gap-2">
+      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 px-4 py-2 bg-primary text-on-primary flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <BellRing className="w-5 h-5 text-tertiary-fixed shrink-0" />
           <div className="min-w-0">
-            <p className="text-[12px] font-bold leading-tight truncate">PPSC Result Alert</p>
-            <p className="text-[11px] text-primary-fixed truncate">Foran WhatsApp khabar paayein</p>
+            <p className="text-[14px] font-bold leading-tight truncate">PPSC Result Alert</p>
+            <p className="text-[14px] text-primary-fixed truncate">Foran WhatsApp khabar paayein</p>
           </div>
         </div>
         <AlertTriggerButton label="Alert Lagayein" variant="hero" />

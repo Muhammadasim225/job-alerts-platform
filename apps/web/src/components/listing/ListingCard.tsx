@@ -16,7 +16,7 @@ export function ListingCard({
   activeCity,
 }: {
   item: ListingSummary;
-  variant?: "urgent" | "fresh" | "default";
+  variant?: "fresh" | "default";
   activeCity?: string;
 }) {
   const orgLabel = item.org?.short_name || item.org?.name || item.organization || item.source.toUpperCase();
@@ -45,12 +45,12 @@ export function ListingCard({
   if (item.status === "closed" || item.is_expired || (daysLeft !== null && daysLeft < 0)) {
     badgeClass = "bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0]";
     badgeText = "Closed";
-    cardTone = "bg-[#FFFFFF] border-[#E2E8F0] opacity-90";
+    cardTone = "bg-[#FFFFFF] border-[#E2E8F0]";
   } else if (daysLeft !== null && daysLeft <= 3) {
     badgeClass = "bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]";
     badgeText = daysLeft === 0 ? "Aaj aakhri din" : `${daysLeft} din baqi`;
     BadgeIcon = AlarmClock;
-    cardTone = "bg-[#FEF2F2]/30 border-[#FECACA] hover:border-[#DC2626]/60";
+    cardTone = "bg-[#FEF2F2]/30 border-[#FECACA] hover:border-[#991B1B]/50";
   } else if (daysLeft !== null && daysLeft <= 7) {
     badgeClass = "bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A]";
     badgeText = `${daysLeft} din baqi`;
@@ -77,7 +77,7 @@ export function ListingCard({
           {orgLabel}
         </span>
         <span
-          className={`px-2.5 py-0.5 rounded-full text-[14px] font-semibold flex items-center gap-1 flex-shrink-0 tabular-nums ${badgeClass}`}
+          className={`px-3 py-1 rounded-full text-[14px] font-semibold flex items-center gap-1 flex-shrink-0 tabular-nums ${badgeClass}`}
         >
           <BadgeIcon className="w-3.5 h-3.5" aria-hidden="true" />
           <span>{badgeText}</span>
@@ -93,8 +93,8 @@ export function ListingCard({
 
       <p className="text-[14px] text-[#475569] tabular-nums">{metaParts.join(" · ")}</p>
 
-      <div className="flex items-center justify-between pt-2.5 mt-auto border-t border-[#E2E8F0]">
-        <div className="flex items-center gap-1.5 text-[#475569]">
+      <div className="flex items-center justify-between pt-3 mt-auto border-t border-[#E2E8F0]">
+        <div className="flex items-center gap-2 text-[#475569]">
           <Calendar className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
           <span className="text-[14px] font-semibold text-[#0F172A] tabular-nums">
             {fullDate ?? "Date on advert"}

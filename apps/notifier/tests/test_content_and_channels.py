@@ -31,14 +31,16 @@ def item(title="WCLA", alert_type="new", kind="job", days_left=5, posts=("Comput
 
 
 def test_subjects():
-    assert content.digest_subject([item()]) == "New job: WCLA"
-    assert content.digest_subject([item(), item("B")]) == "2 new jobs for you"
-    assert content.digest_subject([item(kind="admission"), item("B", kind="test")]) == "2 new admissions for you"
-    assert content.digest_subject([item(), item("B", kind="admission")]) == "2 new listings for you"
-    assert content.digest_subject([item(alert_type="deadline_reminder", days_left=2)]) == "Last date in 2 days: WCLA"
-    assert content.digest_subject([item(alert_type="deadline_reminder", days_left=0)]) == "Last day today: WCLA"
-    assert content.digest_subject([item(alert_type="deadline_reminder")] * 3) == "3 deadlines coming up"
-    assert content.digest_subject([item(), item("R", alert_type="deadline_reminder")]) == "New job: WCLA (+1 closing soon)"
+    assert content.digest_subject([item()]) == "Nayi job: WCLA"
+    assert content.digest_subject([item(), item("B")]) == "2 nayi jobs aap ke liye"
+    assert content.digest_subject([item(kind="admission"), item("B", kind="test")]) == "2 nayi admissions aap ke liye"
+    assert content.digest_subject([item(), item("B", kind="admission")]) == "2 nayi listings aap ke liye"
+    assert content.digest_subject([item(alert_type="deadline_reminder", days_left=2)]) == "2 din baqi: WCLA"
+    assert content.digest_subject([item(alert_type="deadline_reminder", days_left=0)]) == "Aaj aakhri din: WCLA"
+    assert content.digest_subject([item(alert_type="deadline_reminder")] * 3) == "3 deadlines qareeb hain"
+    assert (
+        content.digest_subject([item(), item("R", alert_type="deadline_reminder")]) == "Nayi job: WCLA (+1 deadlines qareeb hain)"
+    )
 
 
 def test_digest_email_escapes_and_links():
@@ -46,11 +48,11 @@ def test_digest_email_escapes_and_links():
     mail = content.digest_email(user, [item(title="<script>alert(1)</script> & Co", more=3)])
     assert "<script>alert" not in mail.html and "&lt;script&gt;" in mail.html
     assert "<script>alert(1)</script> & Co" in mail.text  # plain text is not HTML-escaped
-    assert "and 3 more" in mail.text and "and 3 more" in mail.html
+    assert "aur 3 mazeed" in mail.text and "aur 3 mazeed" in mail.html
     assert "Official advert: https://portal.nts.org.pk/Alldetail/MQ==" in mail.text
     two = content.digest_email(user, [item("A"), item("B", days_left=0)]).text
     assert "MQ==\n\nB\n" in two  # a blank line between items
-    assert "(last day today)" in two and "(5 days left)" in two
+    assert "(aaj aakhri din)" in two and "(5 din baqi)" in two
     unsubscribe = mail.headers["List-Unsubscribe"]
     assert unsubscribe.startswith("<http://localhost:8000/v1/email/unsubscribe?token=")
     token = unsubscribe.split("token=")[1].rstrip(">")
@@ -59,7 +61,7 @@ def test_digest_email_escapes_and_links():
 
 def test_push_payload_is_small_and_points_to_the_right_page():
     one = content.digest_push([item()])
-    assert one["url"] == "http://localhost:3000/listings/1" and "last date in 5 days" in one["body"]
+    assert one["url"] == "http://localhost:3000/listings/1" and "5 din baqi" in one["body"]
     many = content.digest_push([item(title="x" * 300)] * 50)
     assert many["url"] == "http://localhost:3000/alerts" and many["count"] == 50
     assert len(json.dumps(many).encode()) < 1024  # Web Push allows ~4 KB

@@ -5,7 +5,7 @@ import { CommissionHubView } from "@/components/commission/CommissionHubView";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "FPSC Jobs 2026 – Online Apply, Admission Certificate & Results",
+  title: "FPSC Jobs 2026 – Online Apply & Results",
   description:
     "Federal Public Service Commission (FPSC) jobs, CSS/General Recruitment updates aur official apply guide.",
   alternates: { canonical: "/fpsc" },

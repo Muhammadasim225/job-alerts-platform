@@ -85,15 +85,24 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html className="h-full bg-surface" lang="en">
-      <body className="bg-surface text-on-surface flex flex-col min-h-screen selection:bg-secondary-container selection:text-on-secondary-container">
+    <html className="h-full bg-background" lang="en">
+      <body className="bg-background text-on-surface flex flex-col min-h-screen selection:bg-secondary-container selection:text-on-secondary-container">
         <script
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
           type="application/ld+json"
         />
         <LiveFeedRefresher />
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-[14px] focus:font-bold focus:text-on-primary"
+        >
+          Skip to main content
+        </a>
         <Header />
-        <main className="flex-1 flex flex-col relative w-full pt-14 pb-20 md:pb-0 bg-surface min-h-[calc(100vh-3.5rem)]">
+        <main
+          id="main-content"
+          className="flex-1 flex flex-col relative w-full pt-14 pb-20 md:pb-0 bg-background min-h-[calc(100vh-3.5rem)]"
+        >
           {children}
           <Footer />
         </main>

@@ -41,12 +41,10 @@ type TabKey = "unread" | "all" | "saved" | "matches";
 
 export function AlertInboxFeed({
   inbox,
-  unread,
   saved,
   matches,
 }: {
   inbox: InboxAlertItem[];
-  unread: number;
   saved: SavedItem[];
   matches: MatchItem[];
 }) {
@@ -55,76 +53,107 @@ export function AlertInboxFeed({
     inbox.filter((i) => i.read).map((i) => i.id)
   );
   const [dismissedIds, setDismissedIds] = useState<number[]>([]);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [marking, setMarking] = useState(false);
 
   const visibleInbox = inbox.filter((i) => !dismissedIds.includes(i.id));
   const unreadItems = visibleInbox.filter((i) => !readIds.includes(i.id));
   const displayInbox = tab === "unread" ? unreadItems : visibleInbox;
 
-  function markAllRead() {
-    setReadIds(inbox.map((i) => i.id));
+  async function postRead(ids: number[], all: boolean): Promise<boolean> {
+    setActionError(null);
+    setMarking(true);
+    try {
+      const res = await fetch("/api/me/alerts/read", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids, all }),
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => null)) as { detail?: string } | null;
+        setActionError(data?.detail || "Parha hua nishan lagane mein masla aaya.");
+        return false;
+      }
+      return true;
+    } catch {
+      setActionError("Network error. Dobara koshish karein.");
+      return false;
+    } finally {
+      setMarking(false);
+    }
   }
 
-  function dismissItem(id: number) {
+  async function markAllRead() {
+    const ok = await postRead([], true);
+    if (ok) setReadIds(inbox.map((i) => i.id));
+  }
+
+  async function dismissItem(id: number) {
+    // No separate dismiss endpoint exists: dismissing marks the alert read
+    // on the server, then hides it from this inbox view.
+    const ok = await postRead([id], false);
+    if (!ok) return;
+    setReadIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
     setDismissedIds((prev) => [...prev, id]);
   }
 
   return (
     <div className="flex flex-col gap-5">
       {/* Tab Navigation & Mark All Read */}
-      <div className="bg-surface-container-lowest rounded-xl p-2 shadow-sm border border-outline-variant/20 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar" role="tablist">
+      <div className="bg-surface-container-lowest rounded-lg p-2 border border-outline-variant flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar" role="tablist">
           <button
             type="button"
             onClick={() => setTab("unread")}
-            className={`px-3.5 py-2 rounded-full sm:rounded-lg text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 ${
+            className={`px-4 py-2 rounded-full sm:rounded-lg text-[14px] font-semibold flex items-center gap-2 cursor-pointer transition-colors shrink-0 ${
               tab === "unread"
-                ? "bg-primary-container text-on-primary shadow-xs"
+                ? "bg-primary text-on-primary"
                 : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container"
             }`}
           >
             <span>Naye</span>
-            <span className="inline-flex items-center justify-center h-5 px-1.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed text-[11px] font-bold">
-              {unreadItems.length || unread}
+            <span className="inline-flex items-center justify-center h-5 px-2 rounded-full bg-primary-fixed text-primary text-[14px] font-bold">
+              {unreadItems.length}
             </span>
           </button>
 
           <button
             type="button"
             onClick={() => setTab("all")}
-            className={`px-3.5 py-2 rounded-lg text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 ${
+            className={`px-4 py-2 rounded-lg text-[14px] font-semibold flex items-center gap-2 cursor-pointer transition-colors shrink-0 ${
               tab === "all"
-                ? "bg-primary-container text-on-primary shadow-xs"
+                ? "bg-primary text-on-primary"
                 : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container"
             }`}
           >
             <span>Sab Alerts</span>
-            <span className="font-mono text-[11px] opacity-80">{visibleInbox.length}</span>
+            <span className="tabular-nums text-[14px] opacity-80">{visibleInbox.length}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setTab("saved")}
-            className={`px-3.5 py-2 rounded-lg text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 ${
+            className={`px-4 py-2 rounded-lg text-[14px] font-semibold flex items-center gap-2 cursor-pointer transition-colors shrink-0 ${
               tab === "saved"
-                ? "bg-primary-container text-on-primary shadow-xs"
+                ? "bg-primary text-on-primary"
                 : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container"
             }`}
           >
             <span>Saved / Reminders</span>
-            <span className="font-mono text-[11px] opacity-80">{saved.length}</span>
+            <span className="tabular-nums text-[14px] opacity-80">{saved.length}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setTab("matches")}
-            className={`px-3.5 py-2 rounded-lg text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer transition-colors shrink-0 ${
+            className={`px-4 py-2 rounded-lg text-[14px] font-semibold flex items-center gap-2 cursor-pointer transition-colors shrink-0 ${
               tab === "matches"
-                ? "bg-primary-container text-on-primary shadow-xs"
+                ? "bg-primary text-on-primary"
                 : "text-on-surface-variant hover:text-on-surface hover:bg-surface-container"
             }`}
           >
             <span>Open Matches</span>
-            <span className="font-mono text-[11px] opacity-80">{matches.length}</span>
+            <span className="tabular-nums text-[14px] opacity-80">{matches.length}</span>
           </button>
         </div>
 
@@ -132,13 +161,20 @@ export function AlertInboxFeed({
           <button
             type="button"
             onClick={markAllRead}
-            className="inline-flex items-center justify-center gap-1.5 px-3 h-9 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface text-[12px] font-semibold cursor-pointer shrink-0 transition-colors"
+            disabled={marking}
+            className="inline-flex items-center justify-center gap-2 px-3 h-11 rounded-lg bg-surface-container hover:bg-surface-container-low text-on-surface text-[14px] font-semibold cursor-pointer shrink-0 transition-colors disabled:opacity-60"
           >
             <Check className="w-4 h-4 text-primary" />
             <span>Sab parh liye</span>
           </button>
         )}
       </div>
+
+      {actionError && (
+        <p className="text-[14px] font-medium text-error" role="alert">
+          {actionError}
+        </p>
+      )}
 
       {/* Inbox List Tab */}
       {(tab === "unread" || tab === "all") && (
@@ -147,31 +183,25 @@ export function AlertInboxFeed({
             displayInbox.map((a) => {
               const isRead = readIds.includes(a.id);
               const isDeadline = a.alert_type.includes("deadline") || a.alert_type.includes("remind");
-              const stripColor = isRead
-                ? "bg-outline-variant"
-                : isDeadline
-                  ? "bg-error"
-                  : "bg-emerald-600";
 
               return (
                 <article
                   key={a.id}
-                  className={`group rounded-xl p-4 md:p-5 shadow-sm hover:shadow-md transition-all relative overflow-hidden border border-outline-variant/20 ${
+                  className={`group rounded-lg p-4 md:p-5 transition-colors relative overflow-hidden border border-outline-variant ${
                     isRead ? "bg-surface-container-low/70 opacity-90" : "bg-surface-container-lowest"
                   }`}
                 >
-                  <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${stripColor}`} />
-                  <div className="pl-2 flex flex-col gap-2">
+                  <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
                       <div className="flex items-center gap-2">
                         {!isRead && (
-                          <span className="w-2.5 h-2.5 rounded-full bg-primary-container shrink-0" />
+                          <span className="w-2.5 h-2.5 rounded-full bg-primary shrink-0" />
                         )}
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold inline-flex items-center gap-1 ${
+                          className={`px-3 py-1 rounded-full border text-[14px] font-semibold inline-flex items-center gap-1 ${
                             isDeadline
-                              ? "bg-tertiary-fixed text-on-tertiary-fixed"
-                              : "bg-[#DCFCE7] text-[#166534]"
+                              ? "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]"
+                              : "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]"
                           }`}
                         >
                           {isDeadline ? (
@@ -185,10 +215,12 @@ export function AlertInboxFeed({
 
                       {a.listing.days_left !== null && !a.listing.is_expired && (
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
+                          className={`px-3 py-1 rounded-full border text-[14px] font-bold ${
                             a.listing.days_left <= 3
-                              ? "bg-error-container text-on-error-container"
-                              : "bg-surface-container text-on-surface-variant"
+                              ? "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]"
+                              : a.listing.days_left <= 7
+                                ? "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]"
+                                : "bg-[#F1F5F9] text-[#475569] border-[#E2E8F0]"
                           }`}
                         >
                           {a.listing.days_left === 0
@@ -200,13 +232,13 @@ export function AlertInboxFeed({
 
                     <Link
                       href={listingHref(a.listing)}
-                      className="text-[16px] md:text-[17px] font-bold text-on-surface group-hover:text-primary transition-colors"
+                      className="text-[16px] md:text-[18px] font-bold text-on-surface group-hover:text-primary transition-colors"
                     >
                       {a.listing.title}
                     </Link>
 
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-on-surface-variant">
-                      <span className="font-mono font-bold text-error">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-on-surface-variant">
+                      <span className="tabular-nums font-bold text-[#991B1B]">
                         Last Date: {formatShortDate(a.listing.last_date) ?? "Open"}
                       </span>
                       <span>•</span>
@@ -215,7 +247,7 @@ export function AlertInboxFeed({
                         <>
                           <span>•</span>
                           <span className="inline-flex items-center gap-1">
-                            <MapPin className="w-3.5 h-3.5 text-outline" />
+                            <MapPin className="w-3.5 h-3.5 text-on-surface-variant" />
                             {a.listing.cities[0]}
                           </span>
                         </>
@@ -228,11 +260,11 @@ export function AlertInboxFeed({
                       )}
                     </div>
 
-                    <div className="pt-2.5 mt-1 border-t border-outline-variant/20 flex items-center justify-between gap-2">
+                    <div className="pt-3 mt-1 border-t border-outline-variant flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
                         <Link
                           href={listingHref(a.listing)}
-                          className="inline-flex items-center gap-1.5 px-3.5 h-9 rounded-lg bg-primary-container hover:bg-primary text-on-primary text-[12px] font-semibold transition-colors"
+                          className="inline-flex items-center gap-2 px-4 h-11 rounded-lg bg-primary hover:bg-ink text-on-primary text-[14px] font-semibold transition-colors"
                         >
                           <span>Details &amp; Apply</span>
                           <ArrowRight className="w-3.5 h-3.5" />
@@ -242,7 +274,7 @@ export function AlertInboxFeed({
                             href={a.listing.apply_url}
                             rel="noopener"
                             target="_blank"
-                            className="inline-flex items-center gap-1 px-3 h-9 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface text-[12px] font-semibold transition-colors"
+                            className="inline-flex items-center gap-1 px-3 h-11 rounded-lg bg-surface-container hover:bg-surface-container-low text-on-surface text-[14px] font-semibold transition-colors"
                           >
                             <span>Portal</span>
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -253,7 +285,8 @@ export function AlertInboxFeed({
                       <button
                         type="button"
                         onClick={() => dismissItem(a.id)}
-                        className="text-[12px] text-outline hover:text-on-surface inline-flex items-center gap-1 px-2 py-1 rounded hover:bg-surface-container cursor-pointer transition-colors"
+                        disabled={marking}
+                        className="text-[14px] text-on-surface-variant hover:text-on-surface inline-flex items-center gap-1 px-3 h-11 rounded hover:bg-surface-container cursor-pointer transition-colors disabled:opacity-60"
                       >
                         <X className="w-3.5 h-3.5" />
                         <span>Dismiss</span>
@@ -264,7 +297,7 @@ export function AlertInboxFeed({
               );
             })
           ) : (
-            <div className="p-6 bg-surface-container-lowest rounded-xl border border-outline-variant/20 text-[14px] text-on-surface-variant">
+            <div className="p-6 bg-surface-container-lowest rounded-lg border border-outline-variant text-[14px] text-on-surface-variant">
               Abhi aap ke inbox mein koi unread alert nahi hai. Nayi matching job aate hi yahan aur email par notification aayegi.
             </div>
           )}
@@ -281,7 +314,7 @@ export function AlertInboxFeed({
               ))}
             </div>
           ) : (
-            <div className="p-6 bg-surface-container-lowest rounded-xl border border-outline-variant/20 flex items-center gap-3 text-[14px] text-on-surface-variant">
+            <div className="p-6 bg-surface-container-lowest rounded-lg border border-outline-variant flex items-center gap-3 text-[14px] text-on-surface-variant">
               <Bookmark className="w-5 h-5 text-secondary shrink-0" />
               <span>Aap ne abhi koi job save nahi ki. Kisi bhi listing par Reminder lagayein.</span>
             </div>
@@ -299,7 +332,7 @@ export function AlertInboxFeed({
               ))}
             </div>
           ) : (
-            <div className="p-6 bg-surface-container-lowest rounded-xl border border-outline-variant/20 flex items-center gap-3 text-[14px] text-on-surface-variant">
+            <div className="p-6 bg-surface-container-lowest rounded-lg border border-outline-variant flex items-center gap-3 text-[14px] text-on-surface-variant">
               <CheckCircle2 className="w-5 h-5 text-primary shrink-0" />
               <span>Is waqt aap ki preferences ke mutabiq koi open match nahi hai.</span>
             </div>

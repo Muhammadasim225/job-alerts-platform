@@ -5,7 +5,7 @@ import { CommissionHubView } from "@/components/commission/CommissionHubView";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "PPSC Jobs 2026 – Online Apply, Roll Number Slip & Results",
+  title: "PPSC Jobs 2026 – Online Apply & Results",
   description:
     "Punjab Public Service Commission (PPSC) jobs, online apply guide, challan PSID aur test updates LastBell par.",
   alternates: { canonical: "/ppsc" },

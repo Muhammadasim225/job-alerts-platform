@@ -38,8 +38,8 @@ export default async function OrgHubPage({
   const label = org.short_name || org.name;
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-4 md:px-8 py-5 flex flex-col gap-5">
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[12px] font-semibold text-on-surface-variant">
+    <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 py-5 flex flex-col gap-5">
+      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[14px] font-semibold text-on-surface-variant">
         <Link className="hover:text-primary flex items-center gap-1" href="/">
           <Home className="w-3.5 h-3.5" />
           <span>Home</span>
@@ -48,19 +48,19 @@ export default async function OrgHubPage({
         <span className="text-primary">{label}</span>
       </nav>
 
-      <header className="bg-surface-container-lowest p-5 rounded-xl shadow-sm flex flex-col gap-3">
-        <div className="flex items-center gap-2 text-primary text-[12px] font-semibold uppercase tracking-wider">
+      <header className="bg-surface-container-lowest p-5 rounded-lg border border-[#E2E8F0] flex flex-col gap-3">
+        <div className="flex items-center gap-2 text-primary text-[14px] font-semibold uppercase tracking-wider">
           <Building2 className="w-4 h-4" />
           <span>{org.kind}</span>
         </div>
-        <h1 className="text-[24px] md:text-[30px] font-bold text-on-surface leading-tight">
+        <h1 className="text-[24px] md:text-[30px] font-bold text-[#0B3F5C] leading-tight">
           {org.name}{" "}
           {org.short_name && org.short_name.toLowerCase() !== org.name.toLowerCase()
             ? `(${org.short_name})`
             : ""}{" "}
           Jobs 2026
         </h1>
-        <div className="flex flex-wrap items-center gap-3 text-[13px] text-on-surface-variant">
+        <div className="flex flex-wrap items-center gap-3 text-[14px] text-on-surface-variant">
           <span>
             <strong className="text-primary">{open_count}</strong> open
           </span>
@@ -87,7 +87,7 @@ export default async function OrgHubPage({
       </header>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-[18px] font-semibold text-on-surface">
+        <h2 className="text-[20px] font-semibold text-on-surface">
           All Listings ({listings.total})
         </h2>
         {listings.items.length > 0 ? (
@@ -97,11 +97,16 @@ export default async function OrgHubPage({
             ))}
           </div>
         ) : (
-          <div className="p-4 bg-surface-container-lowest rounded-xl text-[14px] text-on-surface-variant">
+          <div className="p-4 bg-surface-container-lowest rounded-lg border border-[#E2E8F0] text-[14px] text-on-surface-variant">
             Is waqt {label} ki koi listing database mein mojood nahi. Nayi asami aate hi yahan update hogi.
           </div>
         )}
       </section>
+
+      <p className="pt-3 mt-1 border-t border-[#E2E8F0] text-[14px] text-on-surface-variant leading-relaxed">
+        LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
+        official advert se confirm karein.
+      </p>
     </div>
   );
 }

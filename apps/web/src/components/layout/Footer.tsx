@@ -3,26 +3,26 @@ import { ArrowRight } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="w-full bg-primary text-surface-container-high mt-8 pt-8 pb-12 px-4 md:px-8">
-      <div className="max-w-5xl mx-auto flex flex-col gap-6">
+    <footer className="w-full bg-ink text-on-primary mt-8 pt-8 pb-12 px-4 md:px-8">
+      <div className="max-w-[1140px] mx-auto flex flex-col gap-6">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-left">
           <div className="flex flex-col gap-1">
-            <span className="text-[14px] font-semibold text-tertiary-fixed uppercase tracking-wider">
+            <span className="text-[14px] font-semibold text-on-primary uppercase tracking-wider">
               Shehar
             </span>
             {["Karachi", "Lahore", "Islamabad", "Rawalpindi", "Multan", "Peshawar", "Quetta"].map(
               (city) => (
                 <Link
                   key={city}
-                  className="text-[14px] text-surface-container-low hover:text-white py-1"
-                  href={`/jobs/${city.toLowerCase()}`}
+                  className="text-[14px] text-on-primary hover:text-white min-h-6 inline-flex items-center"
+                  href={`/jobs?q=${encodeURIComponent(city)}`}
                 >
                   {city}
                 </Link>
               )
             )}
             <Link
-              className="text-[12px] font-semibold text-on-primary-container hover:underline pt-1 flex items-center gap-1"
+              className="text-[14px] font-semibold text-on-primary-container hover:underline min-h-6 inline-flex items-center gap-1"
               href="/#browse-section"
             >
               <span>Sab shehar</span>
@@ -31,7 +31,7 @@ export function Footer() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-[14px] font-semibold text-tertiary-fixed uppercase tracking-wider">
+            <span className="text-[14px] font-semibold text-on-primary uppercase tracking-wider">
               Commission
             </span>
             {[
@@ -43,7 +43,7 @@ export function Footer() {
             ].map((item) => (
               <Link
                 key={item.label}
-                className="text-[14px] text-surface-container-low hover:text-white py-1"
+                className="text-[14px] text-on-primary hover:text-white min-h-6 inline-flex items-center"
                 href={item.href}
               >
                 {item.label}
@@ -52,7 +52,7 @@ export function Footer() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-[14px] font-semibold text-tertiary-fixed uppercase tracking-wider">
+            <span className="text-[14px] font-semibold text-on-primary uppercase tracking-wider">
               Idare
             </span>
             {[
@@ -66,7 +66,7 @@ export function Footer() {
             ].map((item) => (
               <Link
                 key={item.label}
-                className="text-[14px] text-surface-container-low hover:text-white py-1"
+                className="text-[14px] text-on-primary hover:text-white min-h-6 inline-flex items-center"
                 href={item.href}
               >
                 {item.label}
@@ -75,23 +75,35 @@ export function Footer() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-[14px] font-semibold text-tertiary-fixed uppercase tracking-wider">
+            <span className="text-[14px] font-semibold text-on-primary uppercase tracking-wider">
               Admissions
             </span>
             <Link
-              className="text-[14px] text-surface-container-low hover:text-white py-1"
+              className="text-[14px] text-on-primary hover:text-white min-h-6 inline-flex items-center"
               href="/org/aiou"
             >
               AIOU Matric/MA
             </Link>
             <Link
-              className="text-[14px] text-surface-container-low hover:text-white py-1"
+              className="text-[14px] text-on-primary hover:text-white min-h-6 inline-flex items-center"
               href="/admissions?track=bsn"
             >
               Nursing / BSN
             </Link>
             <Link
-              className="text-[12px] font-semibold text-on-primary-container hover:underline pt-1 flex items-center gap-1"
+              className="text-[14px] text-on-primary hover:text-white min-h-6 inline-flex items-center"
+              href="/admissions?track=medical"
+            >
+              Medical / MDCAT
+            </Link>
+            <Link
+              className="text-[14px] text-on-primary hover:text-white min-h-6 inline-flex items-center"
+              href="/admissions?track=postgrad"
+            >
+              Postgraduate
+            </Link>
+            <Link
+              className="text-[14px] font-semibold text-on-primary-container hover:underline min-h-6 inline-flex items-center gap-1"
               href="/admissions"
             >
               <span>Sab admissions</span>
@@ -100,33 +112,33 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[12px] font-semibold text-surface-container-high">
-          <Link className="hover:text-white" href="/about">
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-[14px] font-semibold text-on-primary">
+          <Link className="hover:text-white min-h-6 inline-flex items-center" href="/about">
             About Us
           </Link>
           <span>•</span>
-          <Link className="hover:text-white" href="/how-it-works">
+          <Link className="hover:text-white min-h-6 inline-flex items-center" href="/how-it-works">
             How it Works
           </Link>
           <span>•</span>
-          <Link className="hover:text-white" href="/privacy">
+          <Link className="hover:text-white min-h-6 inline-flex items-center" href="/privacy">
             Privacy Policy
           </Link>
           <span>•</span>
-          <Link className="hover:text-white" href="/terms">
+          <Link className="hover:text-white min-h-6 inline-flex items-center" href="/terms">
             Terms
           </Link>
           <span>•</span>
-          <Link className="hover:text-tertiary-fixed text-tertiary-fixed-dim" href="/report-error">
+          <Link className="hover:text-white text-on-primary-container min-h-6 inline-flex items-center" href="/report-error">
             Report Error (Ghalti batayein)
           </Link>
         </div>
 
-        <div className="p-3 bg-on-primary-fixed/40 rounded-lg flex flex-col gap-1">
-          <p className="text-[14px] leading-relaxed text-surface-container-low">
+        <div className="pt-4 border-t border-outline-variant flex flex-col gap-1">
+          <p className="text-[14px] leading-relaxed text-on-primary">
             LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
           </p>
-          <p className="text-[12px] text-surface-variant/80">
+          <p className="text-[14px] text-on-primary-container">
             Copyright © 2026 LastBell Pakistan. All rights reserved.
           </p>
         </div>

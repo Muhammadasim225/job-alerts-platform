@@ -130,23 +130,18 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
   }
 
   return (
-    <div className="w-full max-w-[480px] bg-surface-container-lowest rounded-t-2xl sm:rounded-2xl shadow-2xl border border-outline-variant/20 overflow-hidden">
-      {/* Mobile Bottom Sheet Drag Handle */}
-      <div className="sm:hidden pt-3 flex justify-center">
-        <div className="w-10 h-1 bg-outline-variant rounded-full" />
-      </div>
-
+    <div className="w-full max-w-[480px] bg-surface-container-lowest rounded-lg shadow-2xl border border-outline-variant overflow-hidden">
       {/* Top Bar */}
       <div className="px-5 sm:px-6 pt-3 sm:pt-6 pb-2 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <div className="inline-flex items-center gap-1.5 bg-tertiary-fixed text-on-tertiary-fixed px-2.5 py-1 rounded-full">
+          <div className="inline-flex items-center gap-2 bg-tertiary-fixed text-on-tertiary-fixed px-3 py-1 rounded-full">
             <BellRing className="w-3.5 h-3.5 text-tertiary-container" />
-            <span className="text-[11px] tracking-wide uppercase font-bold">
+            <span className="text-[14px] tracking-wide uppercase font-bold">
               Passwordless Login
             </span>
           </div>
-          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-container-high text-primary text-[11px] font-semibold">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-low text-primary text-[14px] font-semibold">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary" />
             {sent ? "Step 2 / 2" : "Step 1 / 2"}
           </span>
         </div>
@@ -154,7 +149,7 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
         <Link
           href="/"
           aria-label="Band karein"
-          className="w-9 h-9 rounded-full flex items-center justify-center text-outline hover:text-on-surface hover:bg-surface-container transition-colors"
+          className="w-11 h-11 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
         >
           <X className="w-5 h-5" />
         </Link>
@@ -163,34 +158,34 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
       <div className="px-6 pb-6 flex flex-col gap-5">
         {/* Heading */}
         <div className="space-y-1">
-          <h1 className="text-[22px] font-bold text-on-surface tracking-tight">
+          <h1 className="text-[24px] md:text-[30px] font-bold text-on-surface tracking-tight">
             Candidate Sign-in
           </h1>
-          <p className="text-[13px] text-on-surface-variant leading-relaxed">
+          <p className="text-[14px] text-on-surface-variant leading-relaxed">
             Apne alerts, saved reminders aur inbox tak rasai ke liye apna email darj karein. Koi password ya CNIC number nahi.
           </p>
         </div>
 
-        {/* Civic Safety Guarantee */}
-        <div className="bg-surface-container-low rounded-lg p-3 flex items-start gap-2.5">
-          <ShieldCheck className="w-5 h-5 text-primary-container shrink-0 mt-0.5" />
-          <p className="text-[12px] text-on-secondary-fixed-variant leading-relaxed">
-            <strong className="text-primary">100% Mehfooz:</strong> Hum kabhi password nahi maangte. Har login sirf aap ke verified email ke 6-digit code se hota hai.
+        {/* Safety Note */}
+        <div className="bg-surface-container-low rounded-lg p-3 flex items-start gap-3">
+          <ShieldCheck className="w-5 h-5 text-primary shrink-0 mt-1" />
+          <p className="text-[14px] text-on-surface-variant leading-relaxed">
+            <strong className="text-primary">Mehfooz:</strong> Hum kabhi password nahi maangte. Har login sirf aap ke verified email ke 6-digit code se hota hai.
           </p>
         </div>
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           {!sent ? (
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               <label
                 htmlFor="signin-email-input"
-                className="text-[13px] font-semibold text-on-surface block"
+                className="text-[14px] font-semibold text-on-surface block"
               >
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Mail className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   id="signin-email-input"
                   type="email"
@@ -198,20 +193,20 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full h-12 pl-9 pr-10 rounded-lg bg-surface-container-low text-on-surface text-[14px] placeholder:text-outline focus:outline-none focus:ring-2 focus:ring-primary-container/30"
+                  className="w-full h-12 pl-9 pr-10 rounded-lg bg-surface-container-low text-on-surface text-[14px] placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary-container/30"
                 />
                 {email && (
                   <button
                     type="button"
                     aria-label="Email saaf karein"
                     onClick={() => setEmail("")}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-outline hover:text-on-surface cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 )}
               </div>
-              {error && <p className="text-[12px] font-semibold text-error">{error}</p>}
+              {error && <p className="text-[14px] font-semibold text-error">{error}</p>}
             </div>
           ) : (
             <>
@@ -220,10 +215,10 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
                 <div className="flex items-center gap-2 min-w-0">
                   <CheckCircle2 className="w-5 h-5 text-primary-container shrink-0" />
                   <div className="min-w-0">
-                    <span className="font-mono text-[13px] font-semibold text-on-surface truncate block">
+                    <span className="tabular-nums text-[14px] font-semibold text-on-surface truncate block">
                       {email}
                     </span>
-                    <span className="text-[11px] text-secondary font-medium">
+                    <span className="text-[14px] text-secondary font-medium">
                       6-digit code bhej diya gaya
                     </span>
                   </div>
@@ -234,7 +229,7 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
                     setSent(false);
                     setError(null);
                   }}
-                  className="text-[12px] text-primary-container hover:text-primary font-bold underline shrink-0 cursor-pointer"
+                  className="text-[14px] text-primary-container hover:text-primary font-bold underline shrink-0 cursor-pointer"
                 >
                   Badlein
                 </button>
@@ -242,7 +237,7 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
 
               {/* 6-Digit OTP */}
               <div className="space-y-2">
-                <label className="text-[13px] font-semibold text-on-surface block">
+                <label className="text-[14px] font-semibold text-on-surface block">
                   Aap ke email par 6-digit verification code bheja gaya hai
                 </label>
                 <div className="grid grid-cols-6 gap-2">
@@ -260,15 +255,15 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
                       onKeyDown={(e) => handleOtpKeyDown(idx, e)}
                       onPaste={idx === 0 ? handleOtpPaste : undefined}
                       aria-label={`OTP digit ${idx + 1}`}
-                      className="w-full h-12 text-center bg-surface-container-low text-on-surface font-mono text-[20px] font-bold rounded-lg border border-outline-variant/30 focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary-container"
+                      className="w-full h-12 text-center bg-surface-container-low text-on-surface tabular-nums text-[20px] font-bold rounded-lg border border-outline-variant focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary-container"
                     />
                   ))}
                 </div>
-                {error && <p className="text-[12px] font-semibold text-error">{error}</p>}
+                {error && <p className="text-[14px] font-semibold text-error">{error}</p>}
 
-                <div className="flex items-center justify-between text-[12px] text-on-surface-variant pt-1">
+                <div className="flex items-center justify-between text-[14px] text-on-surface-variant pt-1">
                   <span className="flex items-center gap-1">
-                    <History className="w-3.5 h-3.5 text-outline" />
+                    <History className="w-3.5 h-3.5 text-on-surface-variant" />
                     <span>Code nahi mila?</span>
                   </span>
                   <button
@@ -289,13 +284,13 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
           <button
             type="submit"
             disabled={isPending}
-            className="w-full h-12 bg-primary-container hover:bg-primary text-on-primary rounded-lg text-[14px] font-bold shadow-md flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+            className="w-full h-12 bg-primary hover:bg-ink text-on-primary rounded-lg text-[14px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
           >
             <span>
               {isPending
                 ? "Process ho raha hai..."
                 : sent
-                  ? "Sign In Karein & Save Karein"
+                  ? "Sign In Karein"
                   : "6-Digit Code Bhejein"}
             </span>
             <CheckCircle2 className="w-4 h-4" />
@@ -303,7 +298,7 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
         </form>
 
         {/* Guarantees */}
-        <div className="bg-surface-container-low rounded-lg p-3 space-y-1.5 text-[12px] text-on-surface-variant">
+        <div className="bg-surface-container-low rounded-lg p-3 space-y-2 text-[14px] text-on-surface-variant">
           <div className="flex items-center gap-2">
             <Check className="w-4 h-4 text-primary-container shrink-0" />
             <span>
@@ -328,7 +323,7 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
         <div className="text-center">
           <Link
             href="/alerts/new"
-            className="text-[12px] text-primary-container hover:text-primary font-bold inline-flex items-center gap-1 group"
+            className="text-[14px] text-primary-container hover:text-primary font-bold inline-flex items-center gap-1 group"
           >
             <span>Naye candidate hain? Yahan se Free Alert lagayein</span>
             <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />

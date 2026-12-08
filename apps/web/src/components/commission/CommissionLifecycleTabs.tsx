@@ -58,10 +58,10 @@ export function CommissionLifecycleTabs({
               key={t.id}
               onClick={() => setTab(t.id)}
               type="button"
-              className={`flex-shrink-0 h-10 px-4 rounded-full text-[14px] font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              className={`flex-shrink-0 h-11 px-4 rounded-full text-[14px] font-semibold flex items-center gap-2 transition-colors cursor-pointer ${
                 active
-                  ? "bg-primary-container text-on-primary shadow-sm"
-                  : "bg-surface-container-high text-on-surface hover:bg-secondary-fixed"
+                  ? "bg-primary text-on-primary"
+                  : "bg-surface-container-low text-on-surface hover:bg-primary-fixed"
               }`}
             >
               <Icon className={`w-[18px] h-[18px] ${active ? "text-on-primary" : "text-primary"}`} />
@@ -79,7 +79,7 @@ export function CommissionLifecycleTabs({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Project, department ya post talash karein..."
-          className="w-full h-12 pl-10 pr-4 rounded-lg bg-surface-container-lowest text-on-surface text-[14px] shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-container"
+          className="placeholder:text-on-surface-variant w-full h-12 pl-10 pr-4 rounded-lg bg-surface-container-lowest text-on-surface text-[14px] focus:outline-none focus:ring-2 focus:ring-primary-container"
         />
       </div>
 
@@ -93,38 +93,44 @@ export function CommissionLifecycleTabs({
                 return (
                 <article
                   key={item.id}
-                  className="bg-surface-container-lowest rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow flex flex-col gap-2"
+                  className="bg-surface-container-lowest rounded-lg p-4 border border-outline-variant flex flex-col gap-2"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed">
+                    <span className="text-[14px] font-bold px-2 py-1 rounded-full bg-surface-container-low text-on-surface-variant">
                       {item.source.toUpperCase()}
                     </span>
                     {daysLeft !== null && daysLeft >= 0 && (
                       <span
-                        className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                        className={`text-[14px] font-semibold px-3 py-1 rounded-full border ${
                           daysLeft <= 3
-                            ? "bg-error-container text-on-error-container"
-                            : "bg-tertiary-fixed text-on-tertiary-fixed"
+                            ? "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]"
+                            : daysLeft <= 7
+                              ? "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]"
+                              : "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]"
                         }`}
                       >
-                        {daysLeft === 0 ? "Aaj aakhri din" : `${daysLeft} din baqi`}
+                        {daysLeft <= 7
+                          ? daysLeft === 0
+                            ? "Aaj aakhri din"
+                            : `${daysLeft} din baqi`
+                          : "Open"}
                       </span>
                     )}
                   </div>
 
-                  <h3 className="text-[17px] font-semibold text-on-surface leading-snug">
+                  <h3 className="text-[18px] font-semibold text-on-surface leading-snug">
                     <Link className="hover:text-primary" href={listingHref(item)}>
                       {item.title}
                     </Link>
                   </h3>
 
-                  <div className="flex items-center justify-between pt-2 border-t border-surface-container text-[13px]">
-                    <span className="font-mono font-semibold text-primary">
+                  <div className="flex items-center justify-between pt-2 border-t border-outline-variant text-[14px]">
+                    <span className="tabular-nums font-semibold text-primary">
                       Last Date: {formatFullDate(item.last_date) ?? "Advert dekhein"}
                     </span>
                     <Link
                       href={listingHref(item)}
-                      className="text-[13px] font-semibold text-primary hover:underline"
+                      className="text-[14px] font-semibold text-primary hover:underline"
                     >
                       Details &amp; Apply →
                     </Link>
@@ -134,7 +140,7 @@ export function CommissionLifecycleTabs({
               })}
             </div>
           ) : (
-            <div className="p-4 bg-surface-container-lowest rounded-xl text-[14px] text-on-surface-variant">
+            <div className="p-4 bg-surface-container-lowest rounded-lg text-[14px] text-on-surface-variant">
               Is waqt {commissionName} ki koi matching open listing database mein mojood nahi. Official portal check karein ya free alert lagayein.
             </div>
           )}
@@ -142,8 +148,8 @@ export function CommissionLifecycleTabs({
       )}
 
       {(tab === "slips" || tab === "dates" || tab === "results") && (
-        <div className="bg-surface-container-lowest rounded-xl p-5 shadow-sm flex flex-col gap-3">
-          <h3 className="text-[18px] font-semibold text-primary">
+        <div className="bg-surface-container-lowest rounded-lg p-5 border border-outline-variant flex flex-col gap-3">
+          <h3 className="text-[18px] font-semibold text-on-surface">
             {commissionName}{" "}
             {tab === "slips"
               ? "Roll Number Slip"
@@ -152,14 +158,13 @@ export function CommissionLifecycleTabs({
                 : "Results & Merit Lists"}
           </h3>
           <p className="text-[14px] text-on-surface-variant leading-relaxed">
-            Automated roll-number slip aur result tracking agle phase mein shamil ki jayegi. Is waqt aap seedha{" "}
-            <strong>{commissionName}</strong> ke official portal par apna CNIC darj kar ke tasdeeq kar sakte hain, ya free alert laga sakte hain.
+            Roll number slip, test dates aur results sirf official portal par check kiye ja sakte hain. Apna CNIC darj kar ke tasdeeq karein, ya free alert lagayein.
           </p>
           <div className="flex flex-wrap items-center gap-3 pt-1">
             {commissionName === "NTS" && tab === "slips" && (
               <Link
                 href="/nts/roll-number-slip"
-                className="h-10 px-4 rounded-lg bg-primary-container text-on-primary text-[14px] font-semibold inline-flex items-center gap-1.5 shadow-sm hover:bg-primary"
+                className="h-11 px-4 rounded-lg bg-surface-container-low text-primary border border-outline-variant text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-primary-fixed"
               >
                 <span>NTS Roll Number Slip Hub 2026</span>
                 <BadgeCheck className="w-4 h-4" />
@@ -168,7 +173,7 @@ export function CommissionLifecycleTabs({
             {commissionName === "NTS" && tab === "results" && (
               <Link
                 href="/nts/result"
-                className="h-10 px-4 rounded-lg bg-primary-container text-on-primary text-[14px] font-semibold inline-flex items-center gap-1.5 shadow-sm hover:bg-primary"
+                className="h-11 px-4 rounded-lg bg-surface-container-low text-primary border border-outline-variant text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-primary-fixed"
               >
                 <span>NTS Result 2026 (Check by CNIC)</span>
                 <Award className="w-4 h-4" />
@@ -177,7 +182,7 @@ export function CommissionLifecycleTabs({
             {commissionName === "PPSC" && tab === "results" && (
               <Link
                 href="/ppsc/result"
-                className="h-10 px-4 rounded-lg bg-primary-container text-on-primary text-[14px] font-semibold inline-flex items-center gap-1.5 shadow-sm hover:bg-primary"
+                className="h-11 px-4 rounded-lg bg-surface-container-low text-primary border border-outline-variant text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-primary-fixed"
               >
                 <span>PPSC Written Test Results 2026</span>
                 <Award className="w-4 h-4" />
@@ -186,7 +191,7 @@ export function CommissionLifecycleTabs({
             {commissionName === "FPSC" && tab === "results" && (
               <Link
                 href="/fpsc/result"
-                className="h-10 px-4 rounded-lg bg-primary-container text-on-primary text-[14px] font-semibold inline-flex items-center gap-1.5 shadow-sm hover:bg-primary"
+                className="h-11 px-4 rounded-lg bg-surface-container-low text-primary border border-outline-variant text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-primary-fixed"
               >
                 <span>FPSC CSS &amp; GR Results 2026</span>
                 <Award className="w-4 h-4" />
@@ -196,7 +201,7 @@ export function CommissionLifecycleTabs({
               href={officialUrl}
               rel="noopener"
               target="_blank"
-              className="h-10 px-4 rounded-lg bg-primary text-on-primary text-[14px] font-semibold inline-flex items-center gap-1.5 shadow-sm hover:bg-primary-container"
+              className="h-11 px-4 rounded-lg bg-primary text-on-primary text-[14px] font-semibold inline-flex items-center gap-2 hover:bg-ink"
             >
               <span>Official {commissionName} Portal</span>
               <ExternalLink className="w-4 h-4" />

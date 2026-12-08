@@ -40,14 +40,14 @@ export function BottomNav() {
               key={tab.label}
               aria-current={active ? "page" : undefined}
               href={tab.href}
-              className={`flex flex-col items-center justify-center gap-0.5 min-w-[56px] min-h-[44px] transition-colors ${
+              className={`flex flex-col items-center justify-center gap-1 min-w-[56px] min-h-[44px] transition-colors ${
                 active
                   ? "text-primary font-semibold"
                   : "text-on-surface-variant hover:text-on-surface"
               }`}
             >
               <Icon className="w-5 h-5" />
-              <span className="text-[12px] leading-tight font-medium">{tab.label}</span>
+              <span className="text-[14px] leading-tight font-medium">{tab.label}</span>
             </Link>
           );
         })}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info } from "lucide-react";
 import type { ProgramOut } from "@/lib/api/types";
 
 const QUALIFICATION_OPTIONS = [
@@ -47,13 +47,15 @@ function matchesProgram(program: ProgramOut, age: number, userRank: number): boo
     if (program.age_max !== null && age > program.age_max) return false;
   }
   const minRank = inferMinRank(program);
-  if (minRank > 0 && userRank < minRank) return false;
+  if (userRank > 0 && minRank > 0 && userRank < minRank) return false;
   return true;
 }
 
 /**
  * Interactive eligibility checker for admission detail pages.
- * Evaluates user marks, qualification, domicile, and age against announced programs.
+ * Matches the user's qualification and age against the announced programs'
+ * own age limits and stated eligibility text. The result is only an
+ * indication. Final eligibility is decided by the official prospectus.
  */
 export function AdmissionEligibilityChecker({
   programs,
@@ -64,14 +66,13 @@ export function AdmissionEligibilityChecker({
   provinces: string[];
   orgShort: string;
 }) {
-  const [marksStr, setMarksStr] = useState("75");
-  const [qualification, setQualification] = useState("inter");
-  const [domicile, setDomicile] = useState(provinces[0] || "All Pakistan");
-  const [ageStr, setAgeStr] = useState("19");
+  const [qualification, setQualification] = useState("");
+  const [domicile, setDomicile] = useState("");
+  const [ageStr, setAgeStr] = useState("");
 
-  const marks = Number.parseFloat(marksStr) || 0;
   const age = Number.parseInt(ageStr, 10) || 0;
-  const userRank = LEVEL_RANK[qualification] ?? 2;
+  const userRank = qualification ? LEVEL_RANK[qualification] ?? 0 : 0;
+  const hasInput = qualification !== "" || ageStr !== "";
 
   const matchedPrograms = useMemo(
     () => programs.filter((p) => matchesProgram(p, age, userRank)),
@@ -88,12 +89,11 @@ export function AdmissionEligibilityChecker({
     return ages.length > 0 ? Math.max(...ages) : null;
   }, [programs]);
 
-  const isLowMarks = marks < 50;
   const isAgeOver = maxAgeAllowed !== null && age > maxAgeAllowed;
-  const isEligible = !isLowMarks && !isAgeOver && (programs.length === 0 || matchedPrograms.length > 0);
+  const isEligible = !isAgeOver && (programs.length === 0 || matchedPrograms.length > 0);
 
   return (
-    <section className="bg-surface-container-lowest p-5 md:p-6 rounded-xl border border-outline-variant/20 shadow-sm flex flex-col gap-5">
+    <section className="bg-surface-container-lowest p-5 md:p-6 rounded-lg border border-outline-variant flex flex-col gap-5">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-lg bg-primary-fixed text-on-primary-fixed flex items-center justify-center shrink-0">
@@ -103,35 +103,16 @@ export function AdmissionEligibilityChecker({
             <h2 className="text-[18px] font-bold text-on-surface">
               {orgShort} Admission Eligibility Checker
             </h2>
-            <p className="text-[12px] text-on-surface-variant">
-              Apne number, taleem aur domicile darj karein aur foran eligibility status check karein
+            <p className="text-[14px] text-on-surface-variant">
+              Apni taleem aur umar darj karein. Ye sirf aik andaza hai, final eligibility official prospectus se tasdeeq karein
             </p>
           </div>
         </div>
-        <span className="text-[12px] font-semibold px-2.5 py-0.5 rounded bg-surface-container-high text-primary font-mono">
-          Live Check
-        </span>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <div className="flex flex-col gap-1">
-          <label className="text-[12px] font-semibold text-on-surface" htmlFor="adm-marks">
-            Recent Marks (%)
-          </label>
-          <input
-            id="adm-marks"
-            type="number"
-            min={33}
-            max={100}
-            value={marksStr}
-            onChange={(e) => setMarksStr(e.target.value)}
-            className="h-11 px-3 bg-surface-container-low rounded-lg font-mono text-[14px] font-semibold text-on-surface focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary"
-          />
-          <span className="text-[11px] text-outline">Minimum 50% recommended</span>
-        </div>
-
-        <div className="flex flex-col gap-1">
-          <label className="text-[12px] font-semibold text-on-surface" htmlFor="adm-qual">
+          <label className="text-[14px] font-semibold text-on-surface" htmlFor="adm-qual">
             Qualification
           </label>
           <select
@@ -140,17 +121,18 @@ export function AdmissionEligibilityChecker({
             onChange={(e) => setQualification(e.target.value)}
             className="h-11 px-3 bg-surface-container-low rounded-lg text-[14px] text-on-surface focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary"
           >
+            <option value="">Select karein</option>
             {QUALIFICATION_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
               </option>
             ))}
           </select>
-          <span className="text-[11px] text-outline">Verified result card lazmi</span>
+          <span className="text-[14px] text-on-surface-variant">Apna result card check kar lein</span>
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-[12px] font-semibold text-on-surface" htmlFor="adm-domicile">
+          <label className="text-[14px] font-semibold text-on-surface" htmlFor="adm-domicile">
             Domicile / Province
           </label>
           <select
@@ -159,17 +141,18 @@ export function AdmissionEligibilityChecker({
             onChange={(e) => setDomicile(e.target.value)}
             className="h-11 px-3 bg-surface-container-low rounded-lg text-[14px] text-on-surface focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary"
           >
+            <option value="">Select karein</option>
             {provinceOptions.map((p) => (
               <option key={p} value={p}>
                 {p}
               </option>
             ))}
           </select>
-          <span className="text-[11px] text-outline">Original domicile zaruri hai</span>
+          <span className="text-[14px] text-on-surface-variant">Domicile ki tafseel prospectus mein dekhein</span>
         </div>
 
         <div className="flex flex-col gap-1">
-          <label className="text-[12px] font-semibold text-on-surface" htmlFor="adm-age">
+          <label className="text-[14px] font-semibold text-on-surface" htmlFor="adm-age">
             Umar (Age in Years)
           </label>
           <input
@@ -179,82 +162,80 @@ export function AdmissionEligibilityChecker({
             max={60}
             value={ageStr}
             onChange={(e) => setAgeStr(e.target.value)}
-            className="h-11 px-3 bg-surface-container-low rounded-lg font-mono text-[14px] font-semibold text-on-surface focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary"
+            placeholder="Masalan 19"
+            className="h-11 px-3 bg-surface-container-low rounded-lg tabular-nums text-[14px] font-semibold text-on-surface placeholder:text-on-surface-variant placeholder:font-normal focus:outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary"
           />
-          <span className="text-[11px] text-outline">
+          <span className="text-[14px] text-on-surface-variant">
             {maxAgeAllowed ? `Max age: ${maxAgeAllowed} Years` : "As per official prospectus"}
           </span>
         </div>
       </div>
 
       {/* Result Banner */}
-      {isLowMarks ? (
-        <div className="p-4 rounded-xl bg-error-container flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
-          <div className="flex items-start gap-3">
-            <XCircle className="w-6 h-6 text-error shrink-0 mt-0.5" />
-            <div>
-              <p className="text-[15px] font-bold text-on-error-container">
-                Not Eligible (Marks Criteria Incomplete)
-              </p>
-              <p className="text-[13px] text-on-error-container/90 mt-0.5">
-                Ziyada tar degree aur merit admissions ke liye kam az kam 50% marks darkar hote hain. Official prospectus mein diploma/relaxed quota check karein.
-              </p>
-            </div>
+      {!hasInput ? (
+        <div className="p-4 rounded-lg bg-surface-container-low flex items-start gap-3">
+          <Info className="w-6 h-6 text-primary shrink-0 mt-1" />
+          <div>
+            <p className="text-[16px] font-bold text-on-surface">
+              Apni taleem aur umar darj karein
+            </p>
+            <p className="text-[14px] text-on-surface-variant mt-1">
+              Upar apni qualification aur umar muntakhab karein. Phir yahan andaza dikhaya jayega.
+            </p>
           </div>
         </div>
       ) : isAgeOver ? (
-        <div className="p-4 rounded-xl bg-amber-100 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+        <div className="p-4 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="w-6 h-6 text-amber-800 shrink-0 mt-0.5" />
+            <AlertTriangle className="w-6 h-6 text-[#92400E] shrink-0 mt-1" />
             <div>
-              <p className="text-[15px] font-bold text-amber-950">
+              <p className="text-[16px] font-bold text-[#92400E]">
                 Age Limit Exceeded (General Quota)
               </p>
-              <p className="text-[13px] text-amber-900 mt-0.5">
-                Announced programs ke mutabiq aam umar ki had {maxAgeAllowed} saal hai. Reserved ya in-service quota ki tafseel official notice mein dekhein.
+              <p className="text-[14px] text-[#92400E] mt-1">
+                Announced programs ke mutabiq aam umar ki had {maxAgeAllowed} saal hai. Reserved ya in-service quota ki tafseel official notice mein dekhein. Ye sirf aik andaza hai.
               </p>
             </div>
           </div>
         </div>
       ) : isEligible ? (
-        <div className="p-4 rounded-xl bg-surface-container-low flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+        <div className="p-4 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-6 h-6 text-[#065F46] shrink-0 mt-1" />
             <div>
-              <p className="text-[15px] font-bold text-emerald-900">
-                Mubarak! Aap Eligible Hain ({domicile})
-              </p>
-              <p className="text-[13px] text-on-surface-variant mt-0.5">
+              <p className="text-[16px] font-bold text-[#065F46]">
                 {programs.length > 0
-                  ? `Aap ke criteria ke mutabiq ${matchedPrograms.length} of ${programs.length} announced programs match karte hain.`
-                  : "Aapka academic record buniyadi criteria par pura utarta hai. Official portal par apply karein."}
+                  ? `${matchedPrograms.length} of ${programs.length} announced programs match karte hain`
+                  : "Aapka criteria buniyadi shart par pura utarta hai"}
               </p>
-              <div className="flex flex-wrap gap-2 mt-2">
-                <span className="text-[11px] font-mono bg-surface-container-lowest px-2 py-0.5 rounded text-secondary">
-                  Marks: {marks}%
-                </span>
-                <span className="text-[11px] font-mono bg-surface-container-lowest px-2 py-0.5 rounded text-secondary">
-                  Age: {age} yrs
-                </span>
-              </div>
+              <p className="text-[14px] text-on-surface-variant mt-1">
+                Ye sirf aik andaza hai. Final eligibility, merit aur fee official prospectus se tasdeeq karein.
+              </p>
+              {age > 0 && (
+                <div className="flex flex-wrap gap-2 mt-2">
+                  <span className="text-[14px] tabular-nums bg-surface-container-lowest px-2 py-1 rounded text-secondary">
+                    Age: {age} yrs
+                  </span>
+                </div>
+              )}
             </div>
           </div>
           <a
             href="#schedule-table"
-            className="shrink-0 px-4 py-2 bg-primary text-on-primary rounded-lg text-[13px] font-semibold hover:bg-primary-container transition-colors"
+            className="shrink-0 h-11 px-4 inline-flex items-center bg-primary text-on-primary rounded-lg text-[14px] font-semibold hover:bg-ink transition-colors"
           >
             Schedule Dekhein
           </a>
         </div>
       ) : (
-        <div className="p-4 rounded-xl bg-surface-container-low flex items-start gap-3">
-          <AlertTriangle className="w-6 h-6 text-amber-700 shrink-0 mt-0.5" />
+        <div className="p-4 rounded-lg bg-surface-container-low flex items-start gap-3">
+          <AlertTriangle className="w-6 h-6 text-[#92400E] shrink-0 mt-1" />
           <div>
-            <p className="text-[15px] font-bold text-on-surface">
+            <p className="text-[16px] font-bold text-on-surface">
               Selected Qualification Ke Liye Program Match Nahi Hua
             </p>
-            <p className="text-[13px] text-on-surface-variant mt-0.5">
-              Qualification ya age filter badal kar neeche programs table mein eligibility check karein.
+            <p className="text-[14px] text-on-surface-variant mt-1">
+              Qualification ya age filter badal kar neeche programs table mein eligibility check karein. Ye sirf aik andaza hai. Final shart official prospectus mein hoti hai.
             </p>
           </div>
         </div>

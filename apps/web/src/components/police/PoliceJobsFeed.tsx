@@ -37,14 +37,19 @@ export function PoliceJobsFeed({ listings }: { listings: ListingSummary[] }) {
       ]
         .join(" ")
         .toLowerCase();
+      const places = [...item.provinces, ...item.cities].map((s) => s.toLowerCase());
 
       if (region !== "all") {
-        if (region === "kp" && !haystack.includes("kp") && !haystack.includes("khyber") && !haystack.includes("peshawar")) {
-          return false;
-        }
-        if (region !== "kp" && !haystack.includes(region)) {
-          return false;
-        }
+        const regionMatch =
+          region === "kp"
+            ? places.some(
+                (place) =>
+                  place === "kp" ||
+                  place.includes("khyber") ||
+                  place.includes("peshawar")
+              )
+            : places.some((place) => place.includes(region));
+        if (!regionMatch) return false;
       }
 
       if (cadre === "constable" && !haystack.includes("constable")) return false;
@@ -70,7 +75,7 @@ export function PoliceJobsFeed({ listings }: { listings: ListingSummary[] }) {
     { id: "constable", label: "Constable (BPS-7)" },
     { id: "warden", label: "Traffic Warden (BPS-11)" },
     { id: "operator", label: "Wireless Operator" },
-    { id: "spu", label: "SPU CPEC Security" },
+    { id: "spu", label: "SPU (Special Protection Unit)" },
   ];
 
   return (
@@ -78,7 +83,7 @@ export function PoliceJobsFeed({ listings }: { listings: ListingSummary[] }) {
       {/* Filter & Search Sub-Bar */}
       <section
         aria-label="Filters and Search"
-        className="bg-surface-container-lowest p-4 md:p-5 rounded-xl shadow-sm flex flex-col gap-4 border border-surface-container"
+        className="bg-surface-container-lowest p-4 md:p-5 rounded-lg flex flex-col gap-4 border border-surface-container"
       >
         <div className="relative w-full">
           <Search className="w-5 h-5 text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -91,8 +96,8 @@ export function PoliceJobsFeed({ listings }: { listings: ListingSummary[] }) {
           />
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-semibold text-on-surface-variant uppercase tracking-wider">
+        <div className="flex flex-col gap-2">
+          <span className="text-[14px] font-semibold text-on-surface-variant uppercase tracking-wider">
             Regional Force Filter:
           </span>
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -103,10 +108,10 @@ export function PoliceJobsFeed({ listings }: { listings: ListingSummary[] }) {
                   key={r.id}
                   type="button"
                   onClick={() => setRegion(r.id)}
-                  className={`px-3.5 py-1.5 rounded-full text-[13px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`h-11 px-4 rounded-full text-[14px] font-semibold whitespace-nowrap transition-colors cursor-pointer ${
                     active
-                      ? "bg-primary text-on-primary shadow-sm"
-                      : "bg-surface-container hover:bg-surface-container-high text-on-surface"
+                      ? "bg-primary text-on-primary"
+                      : "bg-surface-container hover:bg-surface-container-low text-on-surface"
                   }`}
                 >
                   {r.label}
@@ -116,7 +121,7 @@ export function PoliceJobsFeed({ listings }: { listings: ListingSummary[] }) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-2 border-t border-surface-container text-[12px] font-semibold">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-2 border-t border-surface-container text-[14px] font-semibold">
           <span className="text-on-surface-variant shrink-0">Cadre:</span>
           {cadres.map((c) => {
             const active = cadre === c.id;
@@ -125,10 +130,10 @@ export function PoliceJobsFeed({ listings }: { listings: ListingSummary[] }) {
                 key={c.id}
                 type="button"
                 onClick={() => setCadre(c.id)}
-                className={`px-2.5 py-1 rounded shrink-0 transition-colors cursor-pointer ${
+                className={`h-11 px-4 rounded-full shrink-0 transition-colors cursor-pointer ${
                   active
-                    ? "bg-secondary-fixed text-on-secondary-fixed"
-                    : "bg-surface-container hover:bg-surface-container-high text-on-surface"
+                    ? "bg-primary text-on-primary"
+                    : "bg-surface-container-low hover:bg-surface-container text-on-surface"
                 }`}
               >
                 {c.label}
@@ -150,42 +155,62 @@ export function PoliceJobsFeed({ listings }: { listings: ListingSummary[] }) {
             return (
               <article
                 key={item.id}
-                className="bg-surface-container-lowest p-5 md:p-6 rounded-xl shadow-sm hover:shadow-md transition-shadow flex flex-col gap-3 border border-surface-container"
+                className="bg-surface-container-lowest p-4 md:p-6 rounded-lg transition- flex flex-col gap-3 border border-surface-container"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2.5 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed text-[11px] font-semibold">
+                    <span className="px-3 py-1 rounded-full bg-[#EFF6FF] text-[#0F5C85] border border-[#BFDBFE] text-[14px] font-semibold">
                       {orgLabel}
                     </span>
-                    <span className="font-mono text-[11px] text-on-surface-variant">
+                    <span className="tabular-nums text-[14px] text-on-surface-variant">
                       Ref: {item.external_id}
                     </span>
                   </div>
 
                   {(() => {
                     const daysLeft = daysLeftPkt(item.last_date, item.days_left);
-                    return daysLeft !== null && daysLeft >= 0 ? (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-error-container text-on-error-container text-[11px] font-semibold">
-                        <AlarmClock className="w-3.5 h-3.5" />
-                        <span>{daysLeft === 0 ? "Aaj aakhri din" : `${daysLeft} din baqi`}</span>
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-[11px] font-semibold">
-                        <span>{daysLeft !== null && daysLeft < 0 ? "Closed" : "Open"}</span>
+                    if (daysLeft !== null && daysLeft >= 0 && daysLeft <= 3) {
+                      return (
+                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] text-[14px] font-semibold">
+                          <AlarmClock className="w-3.5 h-3.5" />
+                          <span>{daysLeft === 0 ? "Aaj aakhri din" : `${daysLeft} din baqi`}</span>
+                        </span>
+                      );
+                    }
+                    if (daysLeft !== null && daysLeft >= 4 && daysLeft <= 7) {
+                      return (
+                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A] text-[14px] font-semibold">
+                          <AlarmClock className="w-3.5 h-3.5" />
+                          <span>{daysLeft} din baqi</span>
+                        </span>
+                      );
+                    }
+                    if (daysLeft !== null && daysLeft < 0) {
+                      return (
+                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] text-[14px] font-semibold">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>Closed</span>
+                        </span>
+                      );
+                    }
+                    return (
+                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] text-[14px] font-semibold">
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Open</span>
                       </span>
                     );
                   })()}
                 </div>
 
                 <div>
-                  <h3 className="text-[19px] font-bold text-on-surface leading-snug">
+                  <h3 className="text-[18px] font-bold text-on-surface leading-snug">
                     <Link href={listingHref(item)} className="hover:text-primary transition-colors">
                       {item.title}
                     </Link>
                   </h3>
-                  <div className="flex flex-wrap items-center gap-3 text-[13px] font-semibold text-primary mt-1">
+                  <div className="flex flex-wrap items-center gap-3 text-[14px] font-semibold text-primary mt-1">
                     {item.posts_count > 0 && <span>{item.posts_count.toLocaleString()} Vacancies</span>}
-                    {bpsText && <span className="font-mono">{bpsText}</span>}
+                    {bpsText && <span className="tabular-nums">{bpsText}</span>}
                     <span className="text-on-surface-variant font-normal inline-flex items-center gap-1">
                       <MapPin className="w-3.5 h-3.5 text-primary" />
                       {locationText}
@@ -194,13 +219,13 @@ export function PoliceJobsFeed({ listings }: { listings: ListingSummary[] }) {
                 </div>
 
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-surface-container">
-                  <span className="font-mono text-[12px] text-on-surface-variant">
+                  <span className="tabular-nums text-[14px] text-on-surface-variant">
                     Last Date: {formatFullDate(item.last_date) ?? "Official advert dekhein"}
                   </span>
                   <div className="flex items-center gap-2 flex-wrap">
                     <Link
                       href={listingHref(item)}
-                      className="px-3.5 py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary text-[13px] font-semibold transition-colors inline-flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-primary text-[14px] font-semibold transition-colors inline-flex items-center gap-2"
                     >
                       <FileText className="w-4 h-4" />
                       <span>Criteria &amp; Details</span>
@@ -209,7 +234,7 @@ export function PoliceJobsFeed({ listings }: { listings: ListingSummary[] }) {
                       href={applyHref}
                       rel="noopener noreferrer"
                       target="_blank"
-                      className="px-4 py-2 rounded-lg bg-primary-container hover:bg-primary text-on-primary text-[13px] font-semibold transition-colors inline-flex items-center gap-1.5"
+                      className="px-4 py-2 rounded-lg bg-primary hover:bg-ink text-on-primary text-[14px] font-semibold transition-colors inline-flex items-center gap-2"
                     >
                       <span>Apply / Official Portal</span>
                       <ExternalLink className="w-4 h-4" />
@@ -221,7 +246,7 @@ export function PoliceJobsFeed({ listings }: { listings: ListingSummary[] }) {
           })}
         </div>
       ) : (
-        <div className="bg-surface-container-lowest p-6 rounded-xl border border-surface-container text-center flex flex-col items-center gap-3">
+        <div className="bg-surface-container-lowest p-6 rounded-lg border border-surface-container flex flex-col items-start gap-3">
           <CheckCircle2 className="w-8 h-8 text-primary" />
           <p className="text-[14px] text-on-surface-variant max-w-md">
             Is filter ke mutabiq koi active Police recruitment listing nahi mili. Aap free

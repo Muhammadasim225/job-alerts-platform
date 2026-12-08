@@ -62,15 +62,15 @@ export function HubFilterBar({
 
   return (
     <div className={`mb-4 transition-opacity ${isPending ? "opacity-70" : "opacity-100"}`}>
-      <div className="px-4 md:px-8 mb-1.5 flex items-center justify-between">
-        <span className="text-[12px] font-semibold uppercase tracking-wider text-on-surface-variant">
+      <div className="px-4 md:px-8 mb-2 flex items-center justify-between">
+        <span className="text-[14px] font-semibold uppercase tracking-wider text-on-surface-variant">
           Taleemi Qabiliyat Filter
         </span>
         {hasFilters && (
           <button
             onClick={clearAll}
             type="button"
-            className="text-[11px] font-semibold text-primary hover:underline cursor-pointer"
+            className="text-[14px] font-semibold text-primary hover:underline cursor-pointer"
           >
             Clear all
           </button>
@@ -81,16 +81,16 @@ export function HubFilterBar({
         <button
           onClick={clearAll}
           type="button"
-          className={`h-9 px-3.5 rounded-full text-[12px] font-semibold flex items-center gap-1.5 shadow-sm flex-shrink-0 cursor-pointer transition-colors ${
+          className={`h-11 min-h-[44px] px-4 rounded-full text-[14px] font-semibold flex items-center gap-2 flex-shrink-0 cursor-pointer transition-colors ${
             !hasFilters
               ? "bg-primary text-on-primary"
-              : "bg-surface-container text-on-surface hover:bg-surface-container-high"
+              : "bg-surface-container text-on-surface hover:bg-surface-container-low"
           }`}
         >
           <span>All</span>
           <span
-            className={`px-1.5 py-0.5 rounded-full text-[11px] ${
-              !hasFilters ? "bg-primary-container text-on-primary" : "text-on-surface-variant"
+            className={`px-2 py-1 rounded-full text-[14px] ${
+              !hasFilters ? "bg-[#0B3F5C] text-on-primary" : "text-on-surface-variant"
             }`}
           >
             {totalOpen}
@@ -109,10 +109,10 @@ export function HubFilterBar({
                 })
               }
               type="button"
-              className={`h-9 px-3.5 rounded-full text-[12px] font-semibold flex items-center gap-1 flex-shrink-0 cursor-pointer transition-colors ${
+              className={`h-11 min-h-[44px] px-4 rounded-full text-[14px] font-semibold flex items-center gap-1 flex-shrink-0 cursor-pointer transition-colors ${
                 active
-                  ? "bg-primary text-on-primary shadow-sm"
-                  : "bg-surface-container text-on-surface hover:bg-surface-container-high"
+                  ? "bg-primary text-on-primary"
+                  : "bg-surface-container text-on-surface hover:bg-surface-container-low"
               }`}
             >
               <span>{chip.label}</span>
@@ -128,19 +128,19 @@ export function HubFilterBar({
             })
           }
           type="button"
-          className={`h-9 px-3.5 rounded-full text-[12px] font-semibold flex items-center gap-1 flex-shrink-0 cursor-pointer transition-colors ${
+          className={`h-11 min-h-[44px] px-4 rounded-full text-[14px] font-semibold flex items-center gap-1 flex-shrink-0 cursor-pointer transition-colors ${
             activeGender === "female"
-              ? "bg-primary text-on-primary shadow-sm"
-              : "bg-surface-container text-on-surface hover:bg-surface-container-high"
+              ? "bg-primary text-on-primary"
+              : "bg-surface-container text-on-surface hover:bg-surface-container-low"
           }`}
         >
           <UserCheck
             className={`w-4 h-4 ${
-              activeGender === "female" ? "text-tertiary-fixed" : "text-tertiary"
+              activeGender === "female" ? "text-tertiary-fixed" : "text-on-surface-variant"
             }`}
           />
           <span>Female eligible</span>
-          <span className="text-[11px] opacity-80">({femaleCount})</span>
+          <span className="text-[14px] opacity-80">({femaleCount})</span>
         </button>
 
         <select
@@ -159,7 +159,7 @@ export function HubFilterBar({
               }
             });
           }}
-          className={`h-9 px-3 rounded-full text-[12px] font-semibold outline-none flex-shrink-0 cursor-pointer ${
+          className={`h-11 min-h-[44px] px-3 rounded-full text-[14px] font-semibold outline-none flex-shrink-0 cursor-pointer ${
             activeBps
               ? "bg-primary text-on-primary"
               : "bg-surface-container text-on-surface"

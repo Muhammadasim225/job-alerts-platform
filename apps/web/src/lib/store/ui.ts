@@ -22,7 +22,7 @@ interface UIState {
 
 export const useUIStore = create<UIState>((set) => ({
   alertModalOpen: false,
-  alertPrefillCity: "Karachi",
+  alertPrefillCity: "",
   menuOpen: false,
   toasts: [],
   openAlertModal: (city) =>

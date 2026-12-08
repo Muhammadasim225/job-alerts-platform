@@ -20,11 +20,11 @@ export function Header() {
   return (
     <>
       <header className="fixed top-0 inset-x-0 z-40 bg-surface-container-lowest border-b border-outline-variant pt-safe">
-        <div className="max-w-[1120px] mx-auto h-14 px-4 md:px-8 flex items-center justify-between gap-2">
+        <div className="max-w-[1140px] mx-auto h-14 px-4 md:px-8 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <button
               aria-label="Menu Kholein"
-              className="md:hidden w-11 h-11 flex items-center justify-center -ml-2 text-on-surface active:scale-95 transition-transform"
+              className="md:hidden w-11 h-11 flex items-center justify-center -ml-2 text-on-surface"
               onClick={() => setMenuOpen(true)}
               type="button"
             >
@@ -33,12 +33,12 @@ export function Header() {
 
             <Link className="flex items-center gap-2 min-w-0" href="/">
               <LastBellLogo className="h-8 w-8 flex-shrink-0" />
-              <span className="text-[18px] leading-6 font-semibold text-primary truncate tracking-tight">
+              <span className="hidden min-[400px]:inline text-[18px] leading-6 font-semibold text-primary tracking-tight">
                 LastBell
               </span>
             </Link>
 
-            <nav className="hidden md:flex items-center gap-5 ml-8" aria-label="Primary">
+            <nav className="hidden md:flex items-center gap-4 ml-8" aria-label="Primary">
               {NAV_LINKS.map((item) => (
                 <Link
                   key={item.href}
@@ -51,7 +51,7 @@ export function Header() {
             </nav>
           </div>
 
-          <div className="flex items-center gap-1.5 flex-shrink-0">
+          <div className="flex items-center gap-2 flex-shrink-0">
             <Link
               aria-label="Search Vacancies"
               className="w-11 h-11 flex items-center justify-center text-on-surface hover:text-primary transition-colors"
@@ -60,7 +60,7 @@ export function Header() {
               <Search className="w-5 h-5" />
             </Link>
             <button
-              className="min-h-[44px] px-4 bg-primary hover:bg-ink text-on-primary text-[14px] font-semibold rounded-lg flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              className="min-h-[44px] px-4 bg-primary hover:bg-ink text-on-primary text-[14px] font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer"
               onClick={() => openAlertModal()}
               type="button"
             >
@@ -81,10 +81,10 @@ export function Header() {
       {menuOpen && (
         <div className="fixed inset-0 z-50 md:hidden flex">
           <div
-            className="fixed inset-0 bg-inverse-surface/40 backdrop-blur-sm"
+            className="fixed inset-0 bg-inverse-surface/40"
             onClick={() => setMenuOpen(false)}
           />
-          <aside className="relative w-72 max-w-[82vw] bg-surface-container-lowest h-full p-5 flex flex-col gap-5 shadow-2xl">
+          <aside className="relative w-72 max-w-[82vw] bg-surface-container-lowest h-full p-4 flex flex-col gap-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <LastBellLogo className="h-7 w-7" />
@@ -92,7 +92,7 @@ export function Header() {
               </div>
               <button
                 aria-label="Menu Band Karein"
-                className="w-9 h-9 flex items-center justify-center text-outline hover:text-on-surface"
+                className="w-11 h-11 flex items-center justify-center text-on-surface-variant hover:text-on-surface"
                 onClick={() => setMenuOpen(false)}
                 type="button"
               >
@@ -105,7 +105,7 @@ export function Header() {
                   key={item.href}
                   href={item.href}
                   onClick={() => setMenuOpen(false)}
-                  className="px-3 py-2.5 rounded-lg text-[15px] font-medium text-on-surface hover:bg-surface-container-low"
+                  className="px-3 py-3 rounded-lg text-[16px] font-medium text-on-surface hover:bg-surface-container-low"
                 >
                   {item.label}
                 </Link>
@@ -113,7 +113,7 @@ export function Header() {
               <Link
                 href="/about"
                 onClick={() => setMenuOpen(false)}
-                className="px-3 py-2.5 rounded-lg text-[15px] font-medium text-on-surface-variant hover:bg-surface-container-low"
+                className="px-3 py-3 rounded-lg text-[16px] font-medium text-on-surface-variant hover:bg-surface-container-low"
               >
                 About &amp; How it Works
               </Link>

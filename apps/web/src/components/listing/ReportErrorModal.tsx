@@ -68,7 +68,7 @@ export function ReportErrorButton({ listingId }: { listingId: number }) {
       <button
         onClick={() => setOpen(true)}
         type="button"
-        className="text-[12px] font-semibold text-tertiary hover:underline inline-flex items-center gap-1 cursor-pointer"
+        className="text-[14px] font-semibold text-tertiary hover:underline inline-flex items-center gap-1 cursor-pointer"
       >
         <Flag className="w-3.5 h-3.5" />
         <span>Ghalti batayein</span>
@@ -77,12 +77,12 @@ export function ReportErrorButton({ listingId }: { listingId: number }) {
       {open && (
         <div
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-inverse-surface/40 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-inverse-surface/40 p-4"
           role="dialog"
         >
           <form
             onSubmit={submit}
-            className="w-full max-w-sm bg-surface-container-lowest rounded-xl p-4 shadow-xl flex flex-col gap-3"
+            className="w-full max-w-sm bg-surface-container-lowest rounded-lg p-4 shadow-xl flex flex-col gap-3"
           >
             <div className="flex items-center justify-between">
               <span className="text-[16px] font-semibold text-primary">Ghalti Batayein</span>
@@ -90,21 +90,21 @@ export function ReportErrorButton({ listingId }: { listingId: number }) {
                 aria-label="Close"
                 onClick={() => setOpen(false)}
                 type="button"
-                className="w-8 h-8 flex items-center justify-center text-outline hover:text-on-surface"
+                className="w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-[12px] font-semibold text-on-surface-variant" htmlFor="rep-reason">
+              <label className="text-[14px] font-semibold text-on-surface-variant" htmlFor="rep-reason">
                 Kya ghalat hai?
               </label>
               <select
                 id="rep-reason"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                className="h-11 px-2.5 bg-surface-container-low text-on-surface text-[14px] rounded-lg outline-none"
+                className="h-11 px-3 bg-surface-container-low text-on-surface text-[14px] rounded-lg outline-none"
               >
                 {REASONS.map((r) => (
                   <option key={r.value} value={r.value}>
@@ -115,7 +115,7 @@ export function ReportErrorButton({ listingId }: { listingId: number }) {
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-[12px] font-semibold text-on-surface-variant" htmlFor="rep-details">
+              <label className="text-[14px] font-semibold text-on-surface-variant" htmlFor="rep-details">
                 Mazeed tafseel (optional)
               </label>
               <textarea
@@ -124,12 +124,12 @@ export function ReportErrorButton({ listingId }: { listingId: number }) {
                 value={details}
                 onChange={(e) => setDetails(e.target.value)}
                 placeholder="Sahi tareekh ya post ki detail likhein..."
-                className="p-2.5 bg-surface-container-low text-on-surface text-[14px] rounded-lg outline-none"
+                className="placeholder:text-on-surface-variant p-3 bg-surface-container-low text-on-surface text-[14px] rounded-lg outline-none"
               />
             </div>
 
             <div className="flex flex-col gap-1">
-              <label className="text-[12px] font-semibold text-on-surface-variant" htmlFor="rep-email">
+              <label className="text-[14px] font-semibold text-on-surface-variant" htmlFor="rep-email">
                 Email (optional)
               </label>
               <input
@@ -138,9 +138,9 @@ export function ReportErrorButton({ listingId }: { listingId: number }) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="aapka-email@example.com"
-                className="h-11 px-2.5 bg-surface-container-low text-on-surface text-[14px] rounded-lg outline-none"
+                className="placeholder:text-on-surface-variant h-11 px-3 bg-surface-container-low text-on-surface text-[14px] rounded-lg outline-none"
               />
-              {error && <span className="text-[12px] text-error">{error}</span>}
+              {error && <span className="text-[14px] text-error">{error}</span>}
             </div>
 
             <button

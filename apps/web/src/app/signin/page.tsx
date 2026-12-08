@@ -24,7 +24,7 @@ export default async function SignInPage({
   }
 
   return (
-    <div className="w-full min-h-[calc(100vh-8rem)] flex items-end sm:items-center justify-center sm:px-4 sm:py-10 bg-inverse-surface/20 sm:bg-surface">
+    <div className="w-full min-h-[calc(100vh-8rem)] flex items-center justify-center sm:px-4 sm:py-10 bg-background">
       <SignInCard redirectTo={nextPath} />
     </div>
   );
