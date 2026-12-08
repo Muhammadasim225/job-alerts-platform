@@ -11,8 +11,6 @@ import {
   Headset,
   HelpCircle,
   LockOpen,
-  Mail,
-  Phone,
   Send,
   Share2,
   ShieldCheck,
@@ -75,7 +73,7 @@ const DOWNLOAD_STEPS = [
 const FAQS = [
   {
     q: "Agar CNIC enter karne par 'Record Not Found' aaye to kya karein?",
-    a: "Pehle check karein ke aapne CNIC baghair dash (-) ke theek type kiya hai. Agar phir bhi record na aaye, to check karein ke application fee bank mein bar-waqt jama hua tha ya rejected list mein naam to nahi. Mazeed rehnumai ke liye NTS helpline 051-844-4441 par call karein.",
+    a: "Pehle check karein ke aapne CNIC baghair dash (-) ke theek type kiya hai. Agar phir bhi record na aaye, to check karein ke application fee bank mein bar-waqt jama hua tha ya rejected list mein naam to nahi. Mazeed rehnumai ke liye official NTS portal par latest helpline se rabta karein.",
   },
   {
     q: "Kya NTS Roll Number slip daak (postal mail) ke zarye ghar aati hai?",
@@ -468,33 +466,20 @@ export default async function NtsRollNumberSlipPage() {
           <div className="p-5 rounded-lg bg-surface-container flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <Headset className="w-5 h-5 text-primary" />
-              <h3 className="text-[16px] font-bold text-primary">NTS Official Helpdesk Contacts</h3>
+              <h3 className="text-[16px] font-bold text-primary">Official NTS Helpdesk</h3>
             </div>
             <p className="text-[14px] text-on-surface-variant">
-              Roll number slip na milne ya ghalat data darj hone par official helpline par rabta karein:
+              Roll number slip na milne ya ghalat data darj hone par official portal par latest helpline aur email dekhein.
             </p>
-            <div className="flex flex-col gap-2 text-[14px]">
-              <a
-                href="tel:0518444441"
-                className="p-3 rounded-lg bg-surface-container-lowest flex items-center justify-between hover:bg-surface-container-low transition-colors"
-              >
-                <span className="flex items-center gap-2 tabular-nums font-bold text-primary">
-                  <Phone className="w-4 h-4 text-secondary" />
-                  051-844-4441
-                </span>
-                <span className="text-[14px] font-semibold text-secondary">Official UAN</span>
-              </a>
-              <a
-                href="mailto:query@nts.org.pk"
-                className="p-3 rounded-lg bg-surface-container-lowest flex items-center justify-between hover:bg-surface-container-low transition-colors"
-              >
-                <span className="flex items-center gap-2 tabular-nums text-primary">
-                  <Mail className="w-4 h-4 text-secondary" />
-                  query@nts.org.pk
-                </span>
-                <span className="text-[14px] font-semibold text-secondary">Email Support</span>
-              </a>
-            </div>
+            <a
+              href="https://www.nts.org.pk"
+              rel="noopener noreferrer"
+              target="_blank"
+              className="text-primary hover:underline inline-flex items-center gap-1 text-[14px]"
+            >
+              <span>nts.org.pk</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
           </div>
 
           {/* WhatsApp Share */}
