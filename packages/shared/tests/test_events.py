@@ -77,7 +77,7 @@ def test_deadline_change_writes_history_and_event_together(session):
     assert upsert_listing(session, record(last_date=later.isoformat())).events == ["deadline_changed"]
     change = session.scalar(select(DeadlineChange).where(DeadlineChange.listing_id == lid))
     assert (change.old_date, change.new_date) == (SOON, later)
-    assert events(session, lid)[-1].payload == {"old": SOON.isoformat(), "new": later.isoformat()}
+    assert events(session, lid)[-1].payload == {"old": SOON.isoformat(), "new": later.isoformat(), "change_type": "extended"}
 
 
 def test_status_and_content_changes(session):

@@ -153,7 +153,18 @@ def summarize(listing: Listing, agg: dict, today: date) -> dict:
         )
     }
     data["slug"] = listing_path_slug(listing.slug, listing.id) if listing.slug else None
-    data["org"] = listing.org
+    org = listing.org
+    data["org"] = (
+        {
+            "slug": org.slug,
+            "name": org.name,
+            "short_name": org.short_name,
+            "kind": org.kind,
+            "official_url": org.official_url,
+        }
+        if org is not None
+        else None
+    )
     data["is_expired"] = bool(listing.last_date and listing.last_date < today)
     data["indexable"] = not listing.needs_review
     data["days_left"] = (listing.last_date - today).days if listing.last_date and not data["is_expired"] else None
@@ -206,10 +217,7 @@ def stats(session: Session, today: date) -> dict:
         select(func.count()).select_from(Listing).where(live, Listing.last_date <= today + timedelta(days=7))
     )
     day_start = datetime.combine(today, time.min, tzinfo=PKT)
-    checked_today = (
-        session.scalar(select(func.count()).select_from(Listing).where(Listing.scraped_at >= day_start, Listing.kind == "job"))
-        or 0
-    )
+    checked_today = session.scalar(select(func.count()).select_from(Listing).where(Listing.scraped_at >= day_start)) or 0
     return {
         "open_listings": by_kind,
         "open_posts": posts,

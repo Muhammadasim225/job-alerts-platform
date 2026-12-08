@@ -113,7 +113,7 @@ def list_listings(
     # Cache common first-page queries without free-text search; arbitrary queries hit DB directly
     can_cache = offset == 0 and not (f.q and f.q.strip()) and limit <= 50
     if can_cache:
-        key_raw = f"{sort}:{limit}:{f.kind}:{f.status}:{f.source}:{f.province}:{f.city}:{f.field}:{f.bps_min}:{f.bps_max}:{f.program_level}:{f.education_level}:{f.gender}:{f.include_expired}"
+        key_raw = f"{sort}:{limit}:{f.kind}:{f.status}:{f.source}:{f.province}:{f.city}:{f.field}:{f.bps_min}:{f.bps_max}:{f.program_level}:{f.education_level}:{f.gender}:{f.include_expired}:{f.indexable}:{f.closing_after}:{f.closing_before}"
         key_hash = hashlib.sha1(key_raw.encode("utf-8")).hexdigest()[:16]
         payload = cache.cached_json(
             r,
