@@ -7,8 +7,12 @@ import type { ListingSummary } from "@/lib/api/types";
 import { SettingsWorkspace } from "@/components/settings/SettingsWorkspace";
 import type { PreferenceOut } from "@/components/settings/SettingsWorkspace";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const metadata: Metadata = {
   title: "Settings & Alert Preferences",
+  description: "Manage your LastBell alert preferences, cities, education and notification settings.",
+  alternates: { canonical: `${SITE_URL}/settings` },
   robots: { index: false, follow: false },
 };
 

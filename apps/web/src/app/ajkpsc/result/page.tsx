@@ -19,25 +19,25 @@ import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 import { RegionalResultFeed } from "@/components/commission/RegionalResultFeed";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "AJKPSC & GBPSC Results 2026 – Check by Roll No & CNIC",
+  title: "AJKPSC & GBPSC Results 2026 – Roll No & CNIC",
   description:
-    "Azad Jammu & Kashmir (AJKPSC) aur Gilgit-Baltistan Public Service Commission (GBPSC) CCE, Assistant Commissioner, Section Officer, Tehsildar, SST aur Medical Officer written test results, DMC aur merit lists.",
-  alternates: { canonical: "/ajkpsc/result" },
+    "AJKPSC and GBPSC CCE, Assistant Commissioner, Section Officer, Tehsildar, SST and Medical Officer written test results, DMC and merit lists.",
+  alternates: { canonical: `${SITE_URL}/ajkpsc/result` },
   openGraph: {
-    title: "AJKPSC & GBPSC Results 2026 – Check by Roll No & CNIC",
-    description:
-      "AJKPSC & GBPSC CCE 2026 written test results, DMC lookup aur District/Refugee quota merit lists LastBell par.",
-    url: "/ajkpsc/result",
+    title: "AJKPSC & GBPSC Results 2026 – Roll No & CNIC",
+    description: "AJKPSC & GBPSC CCE 2026 written test results, DMC lookup and District/Refugee quota merit lists on LastBell.",
+    url: `${SITE_URL}/ajkpsc/result`,
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: "AJKPSC & GBPSC Results 2026 – Check by Roll No & CNIC",
-    description:
-      "Official AJKPSC results aur free WhatsApp callup alerts.",
+    title: "AJKPSC & GBPSC Results 2026 – Roll No & CNIC",
+    description: "Official AJKPSC results and free WhatsApp callup alerts.",
   },
 };
 

@@ -2,11 +2,25 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FileText, Home } from "lucide-react";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const metadata: Metadata = {
   title: "Terms of Use",
   description:
-    "LastBell istemal karne ki sharaait: muft service, official advert se tasdeeq, aur zimmedari ki hudood.",
+    "Terms of using LastBell: free service, verification against the official advert, and limits of responsibility.",
+  alternates: { canonical: `${SITE_URL}/terms` },
   robots: { index: true, follow: true },
+  openGraph: {
+    title: "Terms of Use",
+    description: "Terms of using LastBell: free service, verification against the official advert, and limits of responsibility.",
+    url: `${SITE_URL}/terms`,
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Terms of Use",
+    description: "Terms of using LastBell: free service, verification against the official advert, and limits of responsibility.",
+  },
 };
 
 export default function TermsPage() {

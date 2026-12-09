@@ -19,25 +19,25 @@ import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 import { CommissionResultFeed } from "@/components/commission/CommissionResultFeed";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "SPSC Results 2026 – Check by Roll No & CNIC",
   description:
-    "Sindh Public Service Commission (SPSC) CCE, Municipal Officer, Town Officer, Medical Officer, SST aur General Recruitment written test results, marks sheets aur interview schedules.",
-  alternates: { canonical: "/spsc/result" },
+    "Sindh Public Service Commission (SPSC) CCE, Municipal Officer, Town Officer, Medical Officer, SST and General Recruitment written test results, marks sheets and interview schedules.",
+  alternates: { canonical: `${SITE_URL}/spsc/result` },
   openGraph: {
     title: "SPSC Results 2026 – Check by Roll No & CNIC",
-    description:
-      "SPSC CCE 2026 & General Recruitment written test results, marksheet lookup aur interview schedules LastBell par.",
-    url: "/spsc/result",
+    description: "SPSC CCE 2026 & General Recruitment written test results, marksheet lookup and interview schedules on LastBell.",
+    url: `${SITE_URL}/spsc/result`,
     type: "website",
   },
   twitter: {
     card: "summary",
     title: "SPSC Results 2026 – Check by Roll No & CNIC",
-    description:
-      "Official SPSC CCE & General Recruitment results, marksheet lookup guide aur free callup alerts.",
+    description: "Official SPSC CCE & General Recruitment results, marksheet lookup guide and free callup alerts.",
   },
 };
 

@@ -15,8 +15,12 @@ import type { ListingSummary } from "@/lib/api/types";
 import { AlertInboxFeed } from "@/components/alerts/AlertInboxFeed";
 import { LogoutButton } from "@/components/alerts/LogoutButton";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const metadata: Metadata = {
-  title: "Aap ke Alerts & Saved Jobs",
+  title: "Your Alerts & Saved Jobs",
+  description: "Your LastBell alerts and saved jobs in one place.",
+  alternates: { canonical: `${SITE_URL}/alerts` },
   robots: { index: false, follow: false },
 };
 

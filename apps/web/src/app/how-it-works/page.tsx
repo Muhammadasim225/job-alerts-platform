@@ -19,11 +19,24 @@ import {
   Sparkles,
 } from "lucide-react";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const metadata: Metadata = {
   title: "How LastBell Works — Transparent Alert Engine",
   description:
-    "Samjhein LastBell ka 3-step alert process: deadline reminder, passwordless email OTP, aur official portal links.",
-  alternates: { canonical: "/how-it-works" },
+    "Learn LastBell's 3-step alert process: deadline reminders, passwordless email OTP, and official portal links.",
+  alternates: { canonical: `${SITE_URL}/how-it-works` },
+  openGraph: {
+    title: "How LastBell Works — Transparent Alert Engine",
+    description: "Learn LastBell's 3-step alert process: deadline reminders, passwordless email OTP, and official portal links.",
+    url: `${SITE_URL}/how-it-works`,
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "How LastBell Works — Transparent Alert Engine",
+    description: "Learn LastBell's 3-step alert process: deadline reminders, passwordless email OTP, and official portal links.",
+  },
 };
 
 const FAQS = [
@@ -52,8 +65,8 @@ export default function HowItWorksPage() {
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: "/" },
-          { "@type": "ListItem", position: 2, name: "How LastBell Works", item: "/how-it-works" },
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "How LastBell Works", item: `${SITE_URL}/how-it-works` },
         ],
       },
       {

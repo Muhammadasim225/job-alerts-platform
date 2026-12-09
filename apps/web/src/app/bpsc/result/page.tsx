@@ -18,25 +18,25 @@ import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 import { CommissionResultFeed } from "@/components/commission/CommissionResultFeed";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "BPSC Results 2026 – Check by Roll No & CNIC",
   description:
-    "Balochistan Public Service Commission (BPSC) BCS, Assistant Commissioner, Section Officer, Tehsildar, SST, Medical Officer aur General Recruitment written test results, DMC marks aur viva-voce schedules.",
-  alternates: { canonical: "/bpsc/result" },
+    "BPSC BCS, Assistant Commissioner, Section Officer, Tehsildar, SST, Medical Officer and General Recruitment written test results, DMC marks and viva-voce schedules.",
+  alternates: { canonical: `${SITE_URL}/bpsc/result` },
   openGraph: {
     title: "BPSC Results 2026 – Check by Roll No & CNIC",
-    description:
-      "BPSC BCS 2026 & General Recruitment written test results, DMC lookup aur Zonal merit schedules LastBell par.",
-    url: "/bpsc/result",
+    description: "BPSC BCS 2026 & General Recruitment written test results, DMC lookup and Zonal merit schedules on LastBell.",
+    url: `${SITE_URL}/bpsc/result`,
     type: "website",
   },
   twitter: {
     card: "summary",
     title: "BPSC Results 2026 – Check by Roll No & CNIC",
-    description:
-      "Official BPSC Balochistan results aur free callup alerts.",
+    description: "Official BPSC Balochistan results and free callup alerts.",
   },
 };
 

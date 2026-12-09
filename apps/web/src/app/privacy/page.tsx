@@ -2,11 +2,25 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Home, ShieldCheck } from "lucide-react";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "LastBell aap ka email aur alert preferences kis liye mehfooz karta hai, aur aap unhein kaise band ya delete kar sakte hain.",
+    "How LastBell stores your email and alert preferences, why they are needed, and how you can stop or delete them.",
+  alternates: { canonical: `${SITE_URL}/privacy` },
   robots: { index: true, follow: true },
+  openGraph: {
+    title: "Privacy Policy",
+    description: "How LastBell stores your email and alert preferences, why they are needed, and how you can stop or delete them.",
+    url: `${SITE_URL}/privacy`,
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Privacy Policy",
+    description: "How LastBell stores your email and alert preferences, why they are needed, and how you can stop or delete them.",
+  },
 };
 
 export default function PrivacyPage() {

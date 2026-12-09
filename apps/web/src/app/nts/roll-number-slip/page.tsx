@@ -20,25 +20,25 @@ import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 import { NtsRollSlipFeed } from "@/components/nts/NtsRollSlipFeed";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "NTS Roll Number Slip 2026 – Download Link & Test Date",
+  title: "NTS Roll Number Slip 2026 – Download & Test Date",
   description:
-    "National Testing Service (NTS) ki active roll number slips, test dates, centers list aur official nts.org.pk download links LastBell par.",
-  alternates: { canonical: "/nts/roll-number-slip" },
+    "National Testing Service (NTS) active roll number slips, test dates, centre lists and official nts.org.pk download links on LastBell.",
+  alternates: { canonical: `${SITE_URL}/nts/roll-number-slip` },
   openGraph: {
-    title: "NTS Roll Number Slip 2026 – Download Link & Test Date",
-    description:
-      "NTS ke tamam active projects ki roll number slips, test centers aur official nts.org.pk download guide.",
-    url: "/nts/roll-number-slip",
+    title: "NTS Roll Number Slip 2026 – Download & Test Date",
+    description: "NTS active projects roll number slips, test centres and official nts.org.pk download guide.",
+    url: `${SITE_URL}/nts/roll-number-slip`,
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: "NTS Roll Number Slip 2026 – Download Link & Test Date",
-    description:
-      "Official NTS roll number slip download links, CNIC search guide aur test date alerts.",
+    title: "NTS Roll Number Slip 2026 – Download & Test Date",
+    description: "Official NTS roll number slip download links, CNIC search guide and test date alerts.",
   },
 };
 

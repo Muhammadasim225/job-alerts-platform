@@ -22,11 +22,24 @@ import {
 } from "lucide-react";
 import { AboutReportForm } from "@/components/about/AboutReportForm";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const metadata: Metadata = {
-  title: "About LastBell — Trust, Verification & Privacy Policy",
+  title: "About LastBell — Trust, Verification & Privacy",
   description:
-    "LastBell Pakistan ek azaad, ghair-sarkari civic platform hai jo verified public sector jobs, commissions aur deadlines muft faraham karta hai.",
-  alternates: { canonical: "/about" },
+    "LastBell Pakistan is an independent, non-government civic platform sharing verified public sector jobs, commissions and deadlines free of charge.",
+  alternates: { canonical: `${SITE_URL}/about` },
+  openGraph: {
+    title: "About LastBell — Trust, Verification & Privacy",
+    description: "LastBell Pakistan is an independent, non-government civic platform sharing verified public sector jobs, commissions and deadlines free of charge.",
+    url: `${SITE_URL}/about`,
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "About LastBell — Trust, Verification & Privacy",
+    description: "LastBell Pakistan is an independent, non-government civic platform sharing verified public sector jobs, commissions and deadlines free of charge.",
+  },
 };
 
 export default function AboutPage() {
@@ -34,8 +47,8 @@ export default function AboutPage() {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "/" },
-      { "@type": "ListItem", position: 2, name: "About LastBell", item: "/about" },
+      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+      { "@type": "ListItem", position: 2, name: "About LastBell", item: `${SITE_URL}/about` },
     ],
   };
 

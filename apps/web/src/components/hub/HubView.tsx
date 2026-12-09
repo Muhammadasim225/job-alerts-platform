@@ -14,6 +14,8 @@ import { ListingCard } from "@/components/listing/ListingCard";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 import { HubFilterBar } from "./HubFilterBar";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export function HubView({
   data,
   femaleListings,
@@ -51,9 +53,9 @@ export function HubView({
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: "/" },
-          { "@type": "ListItem", position: 2, name: "Jobs", item: "/jobs" },
-          { "@type": "ListItem", position: 3, name: hub.label, item: `/jobs/${hub.slug}` },
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "Jobs", item: `${SITE_URL}/jobs` },
+          { "@type": "ListItem", position: 3, name: hub.label, item: `${SITE_URL}/jobs/${hub.slug}` },
         ],
       },
       {

@@ -11,11 +11,11 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "LastBell Pakistan – Verified Government Jobs & Deadline Alerts",
+    default: "LastBell Pakistan – Government Jobs & Deadline Alerts",
     template: "%s | LastBell",
   },
   description:
-    "Apna shehar aur taleem chunein. PPSC, FPSC, NTS, NADRA aur AIOU ki verified government jobs aate hi free alert, aur last date se 2 din pehle reminder.",
+    "Verified Pakistan government jobs with official apply links and 2-day deadline reminders.",
   keywords: [
     "LastBell Pakistan",
     "Pakistan government jobs",
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     "AIOU jobs",
     "job deadline alerts Pakistan",
   ],
-  alternates: { canonical: "/" },
+  alternates: { canonical: SITE_URL },
   robots: {
     index: true,
     follow: true,
@@ -43,13 +43,13 @@ export const metadata: Metadata = {
     locale: "en_PK",
     url: SITE_URL,
     siteName: "LastBell",
-    title: "LastBell Pakistan – Verified Government Jobs & Deadline Alerts",
+    title: "LastBell Pakistan – Government Jobs & Deadline Alerts",
     description:
       "Verified Pakistan government jobs with official apply links and 2-day deadline reminders.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "LastBell Pakistan – Verified Government Jobs & Deadline Alerts",
+    title: "LastBell Pakistan – Government Jobs & Deadline Alerts",
     description:
       "Verified Pakistan government jobs with official apply links and 2-day deadline reminders.",
   },

@@ -3,11 +3,25 @@ import Link from "next/link";
 import { Home } from "lucide-react";
 import { AboutReportForm } from "@/components/about/AboutReportForm";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const metadata: Metadata = {
   title: "Report an Error",
   description:
-    "Ghalat tareekh, band link ya ghalat tafseel ki nishandahi karein. LastBell team listing ko dobara check karegi.",
+    "Report a wrong date, broken link or incorrect detail. The LastBell team will check the listing again.",
+  alternates: { canonical: `${SITE_URL}/report-error` },
   robots: { index: true, follow: true },
+  openGraph: {
+    title: "Report an Error",
+    description: "Report a wrong date, broken link or incorrect detail. The LastBell team will check the listing again.",
+    url: `${SITE_URL}/report-error`,
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Report an Error",
+    description: "Report a wrong date, broken link or incorrect detail. The LastBell team will check the listing again.",
+  },
 };
 
 export default function ReportErrorPage() {

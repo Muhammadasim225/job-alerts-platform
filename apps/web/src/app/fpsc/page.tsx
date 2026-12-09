@@ -2,13 +2,26 @@ import type { Metadata } from "next";
 import { getListings } from "@/lib/api/client";
 import { CommissionHubView } from "@/components/commission/CommissionHubView";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "FPSC Jobs 2026 – Online Apply & Results",
   description:
-    "Federal Public Service Commission (FPSC) jobs, CSS/General Recruitment updates aur official apply guide.",
-  alternates: { canonical: "/fpsc" },
+    "Federal Public Service Commission (FPSC) jobs, CSS and General Recruitment updates and official apply guide.",
+  alternates: { canonical: `${SITE_URL}/fpsc` },
+  openGraph: {
+    title: "FPSC Jobs 2026 – Online Apply & Results",
+    description: "Federal Public Service Commission (FPSC) jobs, CSS and General Recruitment updates and official apply guide.",
+    url: `${SITE_URL}/fpsc`,
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "FPSC Jobs 2026 – Online Apply & Results",
+    description: "Federal Public Service Commission (FPSC) jobs, CSS and General Recruitment updates and official apply guide.",
+  },
 };
 
 export default async function FpscHubPage() {

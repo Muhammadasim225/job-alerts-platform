@@ -2,13 +2,26 @@ import type { Metadata } from "next";
 import { getListings, getStats } from "@/lib/api/client";
 import { ClosingSoonView } from "@/components/closing/ClosingSoonView";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Closing Soon – Govt Jobs & Admissions Deadlines (Agly 7 Din)",
+  title: "Closing Soon – Govt Jobs & Admissions Deadlines",
   description:
-    "Pakistan mein agly 7 din mein band hone wali government jobs, commissions, bank challan aur university admissions ki aakhri tareekhein aur free deadline reminders.",
-  alternates: { canonical: "/closing-soon" },
+    "Government jobs, commissions and university admissions closing in the next 7 days in Pakistan — last dates and free deadline reminders.",
+  alternates: { canonical: `${SITE_URL}/closing-soon` },
+  openGraph: {
+    title: "Closing Soon – Govt Jobs & Admissions Deadlines",
+    description: "Government jobs, commissions and university admissions closing in the next 7 days in Pakistan — last dates and free deadline reminders.",
+    url: `${SITE_URL}/closing-soon`,
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Closing Soon – Govt Jobs & Admissions Deadlines",
+    description: "Government jobs, commissions and university admissions closing in the next 7 days in Pakistan — last dates and free deadline reminders.",
+  },
 };
 
 export default async function ClosingSoonPage() {

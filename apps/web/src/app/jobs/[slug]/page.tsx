@@ -39,6 +39,8 @@ import { ReminderButton } from "@/components/listing/ReminderButton";
 import { ReportErrorButton } from "@/components/listing/ReportErrorModal";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const revalidate = 300;
 
 const LISTING_SLUG_RE = /^(.+)-(\d+)$/;
@@ -72,7 +74,8 @@ export async function generateMetadata({
   const { slug } = await params;
   if (isListingSlug(slug)) {
     const listing = await getListingBySlug(slug);
-    if (!listing) return { title: "Listing Not Found" };
+    if (!listing)
+      return { title: "Listing Not Found", robots: { index: false, follow: false } };
     const lastDate = formatShortDate(listing.last_date);
     const orgLabel = listing.org?.name || listing.organization || listing.source.toUpperCase();
     const isAdmission =
@@ -80,9 +83,9 @@ export async function generateMetadata({
       (listing.programs.length > 0 && listing.vacancies.length === 0);
     const title = lastDate ? `${listing.title} – Last Date ${lastDate}` : listing.title;
     const description = isAdmission
-      ? `${orgLabel}. ${listing.programs.length > 0 ? `${listing.programs.length} programs announced.` : "Admissions open."} Official portal link, fee challan guide aur deadline reminder LastBell par.`
-      : `${orgLabel}. ${listing.posts_count} posts. Official apply link aur deadline reminder LastBell par.`;
-    const canonical = `/jobs/${listing.slug || slug}`;
+      ? `${orgLabel}. ${listing.programs.length > 0 ? `${listing.programs.length} programs announced.` : "Admissions open."} Official portal link, fee challan guide and deadline reminder on LastBell.`
+      : `${orgLabel}. ${listing.posts_count} posts. Official apply link and deadline reminder on LastBell.`;
+    const canonical = `${SITE_URL}/jobs/${listing.slug || slug}`;
     return {
       title,
       description,
@@ -103,11 +106,26 @@ export async function generateMetadata({
   }
 
   const hubData = await resolveHub(slug);
-  if (!hubData) return { title: "Hub Not Found" };
+  if (!hubData)
+    return { title: "Hub Not Found", robots: { index: false, follow: false } };
+  const hubTitle = `Latest Govt Jobs in ${hubData.hub.label} 2026 – ${hubData.hub.open_count} Open`;
+  const hubDescription = `${hubData.hub.label} government jobs, last dates and official apply links.`;
+  const hubCanonical = `${SITE_URL}/jobs/${hubData.hub.slug}`;
   return {
-    title: `Latest Govt Jobs in ${hubData.hub.label} 2026 – ${hubData.hub.open_count} Open`,
-    description: `${hubData.hub.label} ki government jobs, last dates aur official apply links.`,
-    alternates: { canonical: `/jobs/${hubData.hub.slug}` },
+    title: hubTitle,
+    description: hubDescription,
+    alternates: { canonical: hubCanonical },
+    openGraph: {
+      title: hubTitle,
+      description: hubDescription,
+      url: hubCanonical,
+      type: "website",
+    },
+    twitter: {
+      card: "summary",
+      title: hubTitle,
+      description: hubDescription,
+    },
     robots: { index: hubData.hub.indexable, follow: true },
   };
 }
@@ -210,13 +228,13 @@ export default async function JobsSlugPage({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: "/" },
-      { "@type": "ListItem", position: 2, name: "Jobs", item: "/jobs" },
+      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+      { "@type": "ListItem", position: 2, name: "Jobs", item: `${SITE_URL}/jobs` },
       {
         "@type": "ListItem",
         position: 3,
         name: listing.title,
-        item: `/jobs/${listing.slug || slug}`,
+        item: `${SITE_URL}/jobs/${listing.slug || slug}`,
       },
     ],
   };

@@ -2,13 +2,26 @@ import type { Metadata } from "next";
 import { getListings } from "@/lib/api/client";
 import { CommissionHubView } from "@/components/commission/CommissionHubView";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "NTS Jobs 2026 – Online Apply & Results",
   description:
-    "National Testing Service (NTS) ki tamaam open sarkari jobs, test dates, roll number slip aur result updates LastBell par.",
-  alternates: { canonical: "/nts" },
+    "National Testing Service (NTS) open government jobs, test dates, roll number slips and result updates on LastBell.",
+  alternates: { canonical: `${SITE_URL}/nts` },
+  openGraph: {
+    title: "NTS Jobs 2026 – Online Apply & Results",
+    description: "National Testing Service (NTS) open government jobs, test dates, roll number slips and result updates on LastBell.",
+    url: `${SITE_URL}/nts`,
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "NTS Jobs 2026 – Online Apply & Results",
+    description: "National Testing Service (NTS) open government jobs, test dates, roll number slips and result updates on LastBell.",
+  },
 };
 
 export default async function NtsHubPage() {

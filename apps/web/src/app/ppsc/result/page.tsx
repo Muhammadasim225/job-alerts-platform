@@ -17,25 +17,25 @@ import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 import { PpscResultFeed } from "@/components/ppsc/PpscResultFeed";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "PPSC Results 2026 – Check by Roll No & CNIC",
   description:
-    "Punjab Public Service Commission (PPSC) ke written test results, qualified candidate shortlists, Detailed Marks Certificates (DMC) aur interview schedules check karein.",
-  alternates: { canonical: "/ppsc/result" },
+    "Punjab Public Service Commission (PPSC) written test results, qualified candidate shortlists, Detailed Marks Certificates (DMC) and interview schedules — check by roll number and CNIC.",
+  alternates: { canonical: `${SITE_URL}/ppsc/result` },
   openGraph: {
     title: "PPSC Results 2026 – Check by Roll No & CNIC",
-    description:
-      "PPSC ke written test results, Single DMC by CNIC aur interview schedules LastBell par.",
-    url: "/ppsc/result",
+    description: "PPSC written test results, Single DMC by CNIC and interview schedules on LastBell.",
+    url: `${SITE_URL}/ppsc/result`,
     type: "website",
   },
   twitter: {
     card: "summary",
     title: "PPSC Results 2026 – Check by Roll No & CNIC",
-    description:
-      "Official PPSC written test results, Single DMC lookup guide aur free interview alerts.",
+    description: "Official PPSC written test results, Single DMC lookup guide and free interview alerts.",
   },
 };
 

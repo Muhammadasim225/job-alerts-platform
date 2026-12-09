@@ -4,13 +4,26 @@ import { Home, Search } from "lucide-react";
 import { getListings } from "@/lib/api/client";
 import { ListingCard } from "@/components/listing/ListingCard";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "All Government Jobs & Admissions 2026",
   description:
     "Browse Pakistan government jobs, NTS/PPSC/FPSC vacancies and university admissions with official apply links.",
-  alternates: { canonical: "/jobs" },
+  alternates: { canonical: `${SITE_URL}/jobs` },
+  openGraph: {
+    title: "All Government Jobs & Admissions 2026",
+    description: "Browse Pakistan government jobs, NTS/PPSC/FPSC vacancies and university admissions with official apply links.",
+    url: `${SITE_URL}/jobs`,
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "All Government Jobs & Admissions 2026",
+    description: "Browse Pakistan government jobs, NTS/PPSC/FPSC vacancies and university admissions with official apply links.",
+  },
 };
 
 export default async function JobsIndexPage({
@@ -27,8 +40,21 @@ export default async function JobsIndexPage({
 
   const page = await getListings({ q: q || undefined, kind, sort, limit: 30 });
 
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+      { "@type": "ListItem", position: 2, name: "Jobs", item: `${SITE_URL}/jobs` },
+    ],
+  };
+
   return (
     <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 py-5 flex flex-col gap-4">
+      <script
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        type="application/ld+json"
+      />
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[14px] font-semibold text-on-surface-variant">
         <Link className="hover:text-primary flex items-center gap-1" href="/">
           <Home className="w-3.5 h-3.5" />

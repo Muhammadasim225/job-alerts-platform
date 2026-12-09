@@ -14,6 +14,8 @@ import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 import { CommissionLifecycleTabs } from "./CommissionLifecycleTabs";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export interface CommissionConfig {
   slug: string;
   shortName: string;
@@ -65,11 +67,32 @@ export function CommissionHubView({
     "@graph": [
       {
         "@type": "BreadcrumbList",
-        itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: "/" },
-          { "@type": "ListItem", position: 2, name: "Commissions", item: "/commissions" },
-          { "@type": "ListItem", position: 3, name: config.shortName, item: `/${config.slug}` },
-        ],
+        itemListElement:
+          config.slug === "commissions"
+            ? [
+                { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: "Commissions",
+                  item: `${SITE_URL}/commissions`,
+                },
+              ]
+            : [
+                { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+                {
+                  "@type": "ListItem",
+                  position: 2,
+                  name: "Commissions",
+                  item: `${SITE_URL}/commissions`,
+                },
+                {
+                  "@type": "ListItem",
+                  position: 3,
+                  name: config.shortName,
+                  item: `${SITE_URL}/${config.slug}`,
+                },
+              ],
       },
       {
         "@type": "FAQPage",
@@ -104,8 +127,12 @@ export function CommissionHubView({
             <Link className="hover:text-primary" href="/commissions">
               Commissions
             </Link>
-            <span className="text-on-surface-variant">›</span>
-            <span className="text-primary font-bold">{config.shortName}</span>
+            {config.slug !== "commissions" && (
+              <>
+                <span className="text-on-surface-variant">›</span>
+                <span className="text-primary font-bold">{config.shortName}</span>
+              </>
+            )}
           </nav>
         </div>
 

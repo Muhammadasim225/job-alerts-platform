@@ -19,25 +19,25 @@ import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 import { CommissionResultFeed } from "@/components/commission/CommissionResultFeed";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "FPSC Results 2026 – Check by Roll No & CNIC",
   description:
-    "Federal Public Service Commission (FPSC) written examination results, CSS MPT & written qualifiers, General Recruitment shortlists, Detailed Marks Certificates (DMC) aur viva-voce recommendations.",
-  alternates: { canonical: "/fpsc/result" },
+    "Federal Public Service Commission (FPSC) written examination results, CSS MPT & written qualifiers, General Recruitment shortlists, Detailed Marks Certificates (DMC) and viva-voce recommendations.",
+  alternates: { canonical: `${SITE_URL}/fpsc/result` },
   openGraph: {
     title: "FPSC Results 2026 – Check by Roll No & CNIC",
-    description:
-      "FPSC written examination results, CSS MPT & written qualifiers, Single DMC by CNIC aur viva-voce schedules LastBell par.",
-    url: "/fpsc/result",
+    description: "FPSC written examination results, CSS MPT & written qualifiers, Single DMC by CNIC and viva-voce schedules on LastBell.",
+    url: `${SITE_URL}/fpsc/result`,
     type: "website",
   },
   twitter: {
     card: "summary",
     title: "FPSC Results 2026 – Check by Roll No & CNIC",
-    description:
-      "Official FPSC CSS & General Recruitment results, Single DMC lookup guide aur free interview alerts.",
+    description: "Official FPSC CSS & General Recruitment results, Single DMC lookup guide and free interview alerts.",
   },
 };
 

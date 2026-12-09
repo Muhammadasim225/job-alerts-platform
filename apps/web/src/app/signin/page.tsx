@@ -4,8 +4,12 @@ import { redirect } from "next/navigation";
 import { SESSION_COOKIE } from "@/app/api/auth/verify/route";
 import { SignInCard } from "@/components/auth/SignInCard";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const metadata: Metadata = {
   title: "Candidate Sign-in (Passwordless Email OTP)",
+  description: "Sign in to LastBell with a passwordless email code to manage your job alerts.",
+  alternates: { canonical: `${SITE_URL}/signin` },
   robots: { index: false, follow: false },
 };
 

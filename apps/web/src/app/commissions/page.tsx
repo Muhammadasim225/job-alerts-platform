@@ -2,13 +2,26 @@ import type { Metadata } from "next";
 import { getListings } from "@/lib/api/client";
 import { CommissionHubView } from "@/components/commission/CommissionHubView";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "PPSC, NTS & FPSC Commissions Hub 2026",
   description:
-    "Pakistan ke tamaam public service commissions aur testing services (NTS, PPSC, FPSC, SPSC, KPPSC) ek jagah.",
-  alternates: { canonical: "/commissions" },
+    "All Pakistan public service commissions and testing services (NTS, PPSC, FPSC, SPSC, KPPSC) in one place.",
+  alternates: { canonical: `${SITE_URL}/commissions` },
+  openGraph: {
+    title: "PPSC, NTS & FPSC Commissions Hub 2026",
+    description: "All Pakistan public service commissions and testing services (NTS, PPSC, FPSC, SPSC, KPPSC) in one place.",
+    url: `${SITE_URL}/commissions`,
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "PPSC, NTS & FPSC Commissions Hub 2026",
+    description: "All Pakistan public service commissions and testing services (NTS, PPSC, FPSC, SPSC, KPPSC) in one place.",
+  },
 };
 
 export default async function CommissionsHubPage() {

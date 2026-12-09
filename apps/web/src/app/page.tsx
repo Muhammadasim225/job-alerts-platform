@@ -45,24 +45,24 @@ const POPULAR_AGENCIES = [
 
 const FAQS = [
   {
-    q: "LastBell par jobs authentic kaise hoti hain?",
-    a: "LastBell par har ek listing official national daily newspapers aur direct commission/testing agency portals (PPSC, FPSC, NTS, STS) ke circulars se tasdeeq shuda hoti hai. Hum kisi social media rumour ya unverified post ko shamil nahi karte.",
+    q: "How are jobs on LastBell verified as authentic?",
+    a: "Every listing on LastBell is verified against circulars from official national daily newspapers and the direct portals of commissions and testing agencies (PPSC, FPSC, NTS, STS). We never include social media rumours or unverified posts.",
   },
   {
-    q: "Kya alert lagane ke koi charges ya fees hain?",
-    a: "Bilkul nahi! LastBell ek public civic utility service hai. Email aur notification alerts muft hain aur hum kisi candidate se koi membership ya subscription fee charge nahi karte.",
+    q: "Are there any charges or fees for setting an alert?",
+    a: "No. LastBell is a free public civic service. Email and notification alerts are free, and we never charge candidates any membership or subscription fee.",
   },
   {
-    q: "Mujhe reminder kab receive hoga?",
-    a: "Jaise hi aap kisi category ya job ko subscribe karte hain, nayi vacancy ka email fori pohanchta hai. Iske ilawa application jama karwane ki aakhri tareekh (Last Date) se 2 din pehle aapko LastBell reminder bheja jata hai taake aapka challan ya form miss na ho.",
+    q: "When will I receive my reminder?",
+    a: "As soon as you subscribe to a category or job, an email about the new vacancy reaches you immediately. You also get a LastBell reminder 2 days before the last date for submitting your application, so your challan or form is not missed.",
   },
   {
-    q: "Kya mujhe CNIC number ya personal documents dene pareinge?",
-    a: "Hargiz nahi! LastBell par koi bhi personal identity documents ya CNIC number darkar nahi hota. Hum sirf aapka email alerts bhejne ke liye istemal karte hain. Form aur documents hamesha direct mutaliqa idare ki website par hi jama hote hain.",
+    q: "Will I have to give my CNIC number or personal documents?",
+    a: "No. LastBell never asks for personal identity documents or a CNIC number. We only use your email to send alerts. Forms and documents are always submitted directly on the concerned department's own website.",
   },
   {
-    q: "Agar kisi job ki last date barh jaye to kya pata chalega?",
-    a: 'Jee haan! Jab bhi koi idara corrigendum ya extension circular jari karta hai, LastBell us listing ko "Date Extended" badge ke sath update karta hai aur subscribed candidates ko fori email notification dispatch karta hai.',
+    q: "What happens if a job's last date is extended?",
+    a: "Yes, you will know. Whenever a department issues a corrigendum or extension circular, LastBell updates the listing with a \"Date Extended\" badge and sends an email notification to subscribed candidates immediately.",
   },
 ];
 
@@ -109,11 +109,11 @@ export default async function HomePage() {
           </p>
 
           <h1 className="text-[24px] md:text-[30px] leading-tight font-bold text-ink tracking-tight">
-            Job ki last date ab waqt par milegi.
+            Latest Government Jobs in Pakistan 2026 — Verified, with Last Dates
           </h1>
 
           <p className="text-[16px] text-on-surface-variant leading-relaxed max-w-xl">
-            Apna shehar aur taleem chunein. Nayi job aate hi free alert, aur last date se 2 din pehle prompt reminder.
+            Job ki last date ab waqt par milegi.
           </p>
 
           <HeroAlertForm />
@@ -582,10 +582,10 @@ export default async function HomePage() {
       <section className="max-w-[65ch] w-full space-y-4">
         <div className="space-y-1">
           <h2 className="text-[20px] font-bold text-on-surface">
-            Umeedwaron Ke Ahem Sawalaat
+            Frequently Asked Questions
           </h2>
           <p className="text-[14px] text-on-surface-variant">
-            Shaffafiyat aur tasdeeq ke hawale se aksar pooche jane wale sawalat.
+            Common questions about verification and transparency.
           </p>
         </div>
 

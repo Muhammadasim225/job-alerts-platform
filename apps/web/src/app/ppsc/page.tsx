@@ -2,13 +2,26 @@ import type { Metadata } from "next";
 import { getListings } from "@/lib/api/client";
 import { CommissionHubView } from "@/components/commission/CommissionHubView";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "PPSC Jobs 2026 – Online Apply & Results",
   description:
-    "Punjab Public Service Commission (PPSC) jobs, online apply guide, challan PSID aur test updates LastBell par.",
-  alternates: { canonical: "/ppsc" },
+    "Punjab Public Service Commission (PPSC) jobs, online apply guide, challan PSID and test updates on LastBell.",
+  alternates: { canonical: `${SITE_URL}/ppsc` },
+  openGraph: {
+    title: "PPSC Jobs 2026 – Online Apply & Results",
+    description: "Punjab Public Service Commission (PPSC) jobs, online apply guide, challan PSID and test updates on LastBell.",
+    url: `${SITE_URL}/ppsc`,
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "PPSC Jobs 2026 – Online Apply & Results",
+    description: "Punjab Public Service Commission (PPSC) jobs, online apply guide, challan PSID and test updates on LastBell.",
+  },
 };
 
 export default async function PpscHubPage() {

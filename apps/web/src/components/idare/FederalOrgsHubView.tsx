@@ -161,12 +161,6 @@ export function FederalOrgsHubView({
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: "https://lastbell.pk/" },
           { "@type": "ListItem", position: 2, name: "Idare", item: "https://lastbell.pk/idare" },
-          {
-            "@type": "ListItem",
-            position: 3,
-            name: "Federal Organizations Jobs 2026",
-            item: "https://lastbell.pk/idare",
-          },
         ],
       },
       {

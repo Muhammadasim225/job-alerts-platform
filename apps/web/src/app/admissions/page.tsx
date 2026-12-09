@@ -19,13 +19,26 @@ import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 import { AdmissionFilterBar } from "@/components/admissions/AdmissionFilterBar";
 import { AdmissionEligibilityWidget } from "@/components/admissions/AdmissionEligibilityWidget";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Admissions 2026 – Last Dates & Online Apply",
   description:
-    "AIOU, Generic BSN Nursing, aur Medical & Allied Health admissions 2026 ki last dates, entry tests aur official apply links.",
-  alternates: { canonical: "/admissions" },
+    "AIOU, Generic BSN Nursing, and Medical & Allied Health admissions 2026 — last dates, entry tests and official apply links.",
+  alternates: { canonical: `${SITE_URL}/admissions` },
+  openGraph: {
+    title: "Admissions 2026 – Last Dates & Online Apply",
+    description: "AIOU, Generic BSN Nursing, and Medical & Allied Health admissions 2026 — last dates, entry tests and official apply links.",
+    url: `${SITE_URL}/admissions`,
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Admissions 2026 – Last Dates & Online Apply",
+    description: "AIOU, Generic BSN Nursing, and Medical & Allied Health admissions 2026 — last dates, entry tests and official apply links.",
+  },
 };
 
 const FAQS = [
@@ -91,8 +104,8 @@ export default async function AdmissionsPage({
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Home", item: "/" },
-          { "@type": "ListItem", position: 2, name: "Admissions", item: "/admissions" },
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "Admissions", item: `${SITE_URL}/admissions` },
         ],
       },
       {

@@ -6,6 +6,8 @@ import { getOrgDetail } from "@/lib/api/client";
 import { ListingCard } from "@/components/listing/ListingCard";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const revalidate = 60;
 
 export async function generateMetadata({
@@ -15,12 +17,27 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const data = await getOrgDetail(slug);
-  if (!data) return { title: "Organization Not Found" };
+  if (!data)
+    return { title: "Organization Not Found", robots: { index: false, follow: false } };
   const label = data.org.short_name || data.org.name;
+  const title = `${label} Jobs 2026 – Last Date & Online Apply`;
+  const description = `Latest government jobs at ${data.org.name}, ${data.open_count} open posts and official apply links.`;
+  const canonical = `${SITE_URL}/org/${data.org.slug}`;
   return {
-    title: `${label} Jobs 2026 – Latest Advertisement, Last Date & Online Apply`,
-    description: `${data.org.name} ki latest government jobs, open posts (${data.open_count}) aur official apply links.`,
-    alternates: { canonical: `/org/${data.org.slug}` },
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      title,
+      description,
+      url: canonical,
+      type: "website",
+    },
+    twitter: {
+      card: "summary",
+      title,
+      description,
+    },
     robots: { index: data.indexable, follow: true },
   };
 }
@@ -37,8 +54,21 @@ export default async function OrgHubPage({
   const { org, open_count, closed_count, listings } = data;
   const label = org.short_name || org.name;
 
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+      { "@type": "ListItem", position: 2, name: label, item: `${SITE_URL}/org/${org.slug}` },
+    ],
+  };
+
   return (
     <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 py-5 flex flex-col gap-5">
+      <script
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        type="application/ld+json"
+      />
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[14px] font-semibold text-on-surface-variant">
         <Link className="hover:text-primary flex items-center gap-1" href="/">
           <Home className="w-3.5 h-3.5" />

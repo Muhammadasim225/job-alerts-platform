@@ -17,27 +17,25 @@ import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 import { CommissionResultFeed } from "@/components/commission/CommissionResultFeed";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "KPPSC Results 2026 – Check by Roll No & CNIC",
   description:
-    "Khyber Pakhtunkhwa Public Service Commission (KPPSC) PMS, Lecturer, Tehsildar, Medical Officer aur General Recruitment written test results, DMC marks aur interview schedules.",
-  alternates: { canonical: "/kppsc/result" },
+    "Khyber Pakhtunkhwa Public Service Commission (KPPSC) PMS, Lecturer, Tehsildar, Medical Officer and General Recruitment written test results, DMC marks and interview schedules.",
+  alternates: { canonical: `${SITE_URL}/kppsc/result` },
   openGraph: {
-    title:
-      "KPPSC Results 2026 – Check by Roll No & CNIC",
-    description:
-      "KPPSC PMS 2026 & General Recruitment written test results, DMC lookup aur Zone 1-5 merit schedules LastBell par.",
-    url: "/kppsc/result",
+    title: "KPPSC Results 2026 – Check by Roll No & CNIC",
+    description: "KPPSC PMS 2026 & General Recruitment written test results, DMC lookup and Zone 1-5 merit schedules on LastBell.",
+    url: `${SITE_URL}/kppsc/result`,
     type: "website",
   },
   twitter: {
     card: "summary",
-    title:
-      "KPPSC Results 2026 – Check by Roll No & CNIC",
-    description:
-      "Official KPPSC PMS & General Recruitment results, DMC lookup guide aur free callup alerts.",
+    title: "KPPSC Results 2026 – Check by Roll No & CNIC",
+    description: "Official KPPSC PMS & General Recruitment results, DMC lookup guide and free callup alerts.",
   },
 };
 

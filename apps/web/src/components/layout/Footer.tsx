@@ -129,6 +129,14 @@ export function Footer() {
             Terms
           </Link>
           <span>•</span>
+          <Link className="hover:text-white min-h-6 inline-flex items-center" href="/closing-soon">
+            Jobs Closing Soon
+          </Link>
+          <span>•</span>
+          <Link className="hover:text-white min-h-6 inline-flex items-center" href="/police">
+            Police Jobs 2026
+          </Link>
+          <span>•</span>
           <Link className="hover:text-white text-on-primary-container min-h-6 inline-flex items-center" href="/report-error">
             Report Error (Ghalti batayein)
           </Link>

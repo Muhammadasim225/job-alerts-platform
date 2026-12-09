@@ -3,13 +3,26 @@ import { getListings, getStats } from "@/lib/api/client";
 import type { ListingSummary } from "@/lib/api/types";
 import { FederalOrgsHubView } from "@/components/idare/FederalOrgsHubView";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Federal Organizations Jobs 2026 – NADRA, FIA & Pak Army Online Registration",
+  title: "Federal Jobs 2026 – NADRA, FIA, Pak Army, WAPDA",
   description:
-    "NADRA, Pak Army, FIA aur WAPDA ki latest job listings aur official portal links LastBell par.",
-  alternates: { canonical: "/idare" },
+    "NADRA, Pak Army, FIA and WAPDA latest job listings and official portal links on LastBell.",
+  alternates: { canonical: `${SITE_URL}/idare` },
+  openGraph: {
+    title: "Federal Jobs 2026 – NADRA, FIA, Pak Army, WAPDA",
+    description: "NADRA, Pak Army, FIA and WAPDA latest job listings and official portal links on LastBell.",
+    url: `${SITE_URL}/idare`,
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Federal Jobs 2026 – NADRA, FIA, Pak Army, WAPDA",
+    description: "NADRA, Pak Army, FIA and WAPDA latest job listings and official portal links on LastBell.",
+  },
 };
 
 async function getFederalOrgListings(): Promise<{ items: ListingSummary[]; total: number }> {

@@ -17,25 +17,25 @@ import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 import { NtsResultFeed } from "@/components/nts/NtsResultFeed";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
+
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "NTS Result 2026 – Check Online by CNIC & Merit List",
+  title: "NTS Result 2026 – Check by CNIC & Merit List",
   description:
-    "National Testing Service (NTS) ke official results, scorecards, answer keys aur interview merit lists 13-digit CNIC ke zariye check karein.",
-  alternates: { canonical: "/nts/result" },
+    "National Testing Service (NTS) official results, scorecards, answer keys and interview merit lists — check by 13-digit CNIC.",
+  alternates: { canonical: `${SITE_URL}/nts/result` },
   openGraph: {
-    title: "NTS Result 2026 – Check Online by CNIC & Merit List",
-    description:
-      "NTS ke tamam active projects ke results, answer keys aur merit lists check karne ka official tareeqa.",
-    url: "/nts/result",
+    title: "NTS Result 2026 – Check by CNIC & Merit List",
+    description: "NTS active projects results, answer keys and merit lists — the official way to check them.",
+    url: `${SITE_URL}/nts/result`,
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: "NTS Result 2026 – Check Online by CNIC & Merit List",
-    description:
-      "Official NTS results, answer keys, CNIC scorecard lookup aur merit alerts.",
+    title: "NTS Result 2026 – Check by CNIC & Merit List",
+    description: "Official NTS results, answer keys, CNIC scorecard lookup and merit alerts.",
   },
 };
 
