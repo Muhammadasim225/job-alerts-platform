@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Bell, Menu, Search, User, X } from "lucide-react";
-import { DeadlineBellLogo } from "./LastBellLogo";
+import { DeadlineBellLogo } from "./DeadlineBellLogo";
 import { useUIStore } from "@/lib/store/ui";
 
 const NAV_LINKS = [

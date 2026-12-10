@@ -28,7 +28,7 @@ import {
 import { getHubDetail, getListingBySlug, getListings } from "@/lib/api/client";
 import type { ListingDetail } from "@/lib/api/types";
 import { daysLeftPkt, formatBpsRange, formatFullDate, formatShortDate } from "@/lib/domain/dates";
-import { DeadlineBellLogo } from "@/components/layout/LastBellLogo";
+import { DeadlineBellLogo } from "@/components/layout/DeadlineBellLogo";
 import { AdmissionDetailView } from "@/components/admissions/AdmissionDetailView";
 import { HubView } from "@/components/hub/HubView";
 import { PoliceHubView } from "@/components/police/PoliceHubView";

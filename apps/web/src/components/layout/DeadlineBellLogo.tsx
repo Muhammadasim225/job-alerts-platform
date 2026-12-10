@@ -1,7 +1,3 @@
-// NOTE: file name stays LastBellLogo.tsx because the snapshot-push path
-// cannot delete files. Rename with `git mv` to DeadlineBellLogo.tsx during
-// the direct git push that uploads the PNG assets, and update the two
-// import paths (Header.tsx, jobs/[slug]/page.tsx) at the same time.
 export function DeadlineBellLogo({ className = "h-8 w-auto" }: { className?: string }) {
   return (
     <svg
@@ -20,8 +16,8 @@ export function DeadlineBellLogo({ className = "h-8 w-auto" }: { className?: str
       <path
         d="M24 20V15.6M24 20l3.4 2.6"
         stroke="#0B3F5C"
-        stroke-width="1.5"
-        stroke-linecap="round"
+        strokeWidth="1.5"
+        strokeLinecap="round"
         fill="none"
       />
       <circle cx="24" cy="20" r="1.1" fill="#0B3F5C" />
