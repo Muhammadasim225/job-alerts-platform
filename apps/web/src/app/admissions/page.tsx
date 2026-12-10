@@ -44,7 +44,7 @@ export const metadata: Metadata = {
 const FAQS = [
   {
     q: "AIOU admission form ki aakhri tareekh kya hoti hai?",
-    a: "Allama Iqbal Open University (AIOU) har semester (Spring/Autumn) ke dakhlay phased schedule ke mutabiq open karta hai. Har program ki exact last date official AIOU CMS portal aur LastBell par update hoti hai.",
+    a: "Allama Iqbal Open University (AIOU) har semester (Spring/Autumn) ke dakhlay phased schedule ke mutabiq open karta hai. Har program ki exact last date official AIOU CMS portal aur DeadlineBell par update hoti hai.",
   },
   {
     q: "BSN nursing admission ke liye minimum marks aur entry test ki shart kya hoti hai?",
@@ -396,7 +396,7 @@ export default async function AdmissionsPage({
         <div className="bg-surface-container-low p-4 rounded-lg flex items-start gap-2">
           <Info className="w-4 h-4 text-on-surface-variant shrink-0 mt-1" />
           <p className="text-[14px] text-on-surface-variant leading-relaxed">
-            LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+            DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
           </p>
         </div>
       </div>

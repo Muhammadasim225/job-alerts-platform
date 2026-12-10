@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE_URL}/fpsc/result` },
   openGraph: {
     title: "FPSC Results 2026 – Check by Roll No & CNIC",
-    description: "FPSC written examination results, CSS MPT & written qualifiers, Single DMC by CNIC and viva-voce schedules on LastBell.",
+    description: "FPSC written examination results, CSS MPT & written qualifiers, Single DMC by CNIC and viva-voce schedules on DeadlineBell.",
     url: `${SITE_URL}/fpsc/result`,
     type: "website",
   },
@@ -427,7 +427,7 @@ export default async function FpscResultPage() {
           <div className="bg-surface-container-low rounded-lg p-4 text-on-surface-variant text-[14px] flex items-start gap-2">
             <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-1" />
             <span>
-              LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+              DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
             </span>
           </div>
         </aside>
@@ -435,7 +435,7 @@ export default async function FpscResultPage() {
 
       {/* Disclaimer */}
       <p className="max-w-[1140px] w-full mx-auto px-4 md:px-8 text-[14px] text-on-surface-variant leading-relaxed">
-        LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+        DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
       </p>
 
       {/* Mobile Sticky Bottom Alert Bar */}

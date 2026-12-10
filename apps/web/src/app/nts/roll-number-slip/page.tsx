@@ -25,19 +25,19 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
 export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: "NTS Roll Number Slip 2026 – Download & Test Date",
+  title: "NTS Roll Number Slip 2026 – Download",
   description:
-    "National Testing Service (NTS) active roll number slips, test dates, centre lists and official nts.org.pk download links on LastBell.",
+    "National Testing Service (NTS) active roll number slips, test dates, centre lists and official nts.org.pk download links on DeadlineBell.",
   alternates: { canonical: `${SITE_URL}/nts/roll-number-slip` },
   openGraph: {
-    title: "NTS Roll Number Slip 2026 – Download & Test Date",
+    title: "NTS Roll Number Slip 2026 – Download",
     description: "NTS active projects roll number slips, test centres and official nts.org.pk download guide.",
     url: `${SITE_URL}/nts/roll-number-slip`,
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: "NTS Roll Number Slip 2026 – Download & Test Date",
+    title: "NTS Roll Number Slip 2026 – Download",
     description: "Official NTS roll number slip download links, CNIC search guide and test date alerts.",
   },
 };
@@ -552,7 +552,7 @@ export default async function NtsRollNumberSlipPage() {
                 Civic Integrity &amp; Zero-Data Retention Standard
               </h3>
               <p className="text-[14px] text-on-surface-variant max-w-3xl mt-1">
-                LastBell Pakistan is an independent civic utility. Hum candidates ke CNIC ya
+                DeadlineBell Pakistan is an independent civic utility. Hum candidates ke CNIC ya
                 password apne server par store nahi karte. Tamam download links direct official
                 National Testing Service (nts.org.pk) server par redirect karte hain.
               </p>

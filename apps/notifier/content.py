@@ -161,7 +161,7 @@ def login_email(email: str, code: str, ttl_minutes: int = 10) -> Email:
     ctx = {"code": code, "ttl_minutes": ttl_minutes, "web_url": config.WEB_BASE_URL}
     return Email(
         to=email,
-        subject=f"{code} — aap ka LastBell sign-in code",
+        subject=f"{code} — aap ka DeadlineBell sign-in code",
         text=_env.get_template("login_code.txt").render(ctx),
         html=_env.get_template("login_code.html").render(ctx),
     )

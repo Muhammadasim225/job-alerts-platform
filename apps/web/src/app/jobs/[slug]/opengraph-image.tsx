@@ -8,7 +8,7 @@ export const contentType = "image/png";
 export default async function Image({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const listing = await getListingBySlug(slug);
-  const title = listing?.title ?? "LastBell Government Jobs Pakistan";
+  const title = listing?.title ?? "DeadlineBell Government Jobs Pakistan";
   const org = listing?.org?.name || listing?.organization || "Official Verified Listing";
   const lastDate = listing?.last_date ? formatFullDate(listing.last_date) : null;
 
@@ -37,7 +37,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
               fontWeight: 700,
             }}
           >
-            LastBell
+            DeadlineBell
           </div>
           <span style={{ fontSize: "24px", color: "#376381", fontWeight: 600 }}>{org}</span>
         </div>

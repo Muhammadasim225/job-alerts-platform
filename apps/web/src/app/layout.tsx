@@ -11,13 +11,13 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "LastBell Pakistan – Government Jobs & Deadline Alerts",
-    template: "%s | LastBell",
+    default: "DeadlineBell Pakistan – Government Jobs & Deadline Alerts",
+    template: "%s | DeadlineBell",
   },
   description:
     "Verified Pakistan government jobs with official apply links and 2-day deadline reminders.",
   keywords: [
-    "LastBell Pakistan",
+    "DeadlineBell Pakistan",
     "Pakistan government jobs",
     "PPSC jobs",
     "FPSC jobs",
@@ -27,6 +27,14 @@ export const metadata: Metadata = {
     "job deadline alerts Pakistan",
   ],
   alternates: { canonical: SITE_URL },
+  icons: {
+    icon: [
+      { url: "/favicon.svg", type: "image/svg+xml" },
+      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
   robots: {
     index: true,
     follow: true,
@@ -42,16 +50,25 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_PK",
     url: SITE_URL,
-    siteName: "LastBell",
-    title: "LastBell Pakistan – Government Jobs & Deadline Alerts",
+    siteName: "DeadlineBell",
+    title: "DeadlineBell Pakistan – Government Jobs & Deadline Alerts",
     description:
       "Verified Pakistan government jobs with official apply links and 2-day deadline reminders.",
+    images: [
+      {
+        url: `${SITE_URL}/og.png`,
+        width: 1200,
+        height: 630,
+        alt: "DeadlineBell – Job ki last date ab waqt par milegi.",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "LastBell Pakistan – Government Jobs & Deadline Alerts",
+    title: "DeadlineBell Pakistan – Government Jobs & Deadline Alerts",
     description:
       "Verified Pakistan government jobs with official apply links and 2-day deadline reminders.",
+    images: [`${SITE_URL}/og.png`],
   },
 };
 
@@ -67,12 +84,12 @@ const jsonLd = {
   "@graph": [
     {
       "@type": "Organization",
-      name: "LastBell",
+      name: "DeadlineBell",
       url: SITE_URL,
     },
     {
       "@type": "WebSite",
-      name: "LastBell Pakistan",
+      name: "DeadlineBell Pakistan",
       url: SITE_URL,
       potentialAction: {
         "@type": "SearchAction",

@@ -9,18 +9,18 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "NTS Jobs 2026 – Online Apply & Results",
   description:
-    "National Testing Service (NTS) open government jobs, test dates, roll number slips and result updates on LastBell.",
+    "National Testing Service (NTS) open government jobs, test dates, roll number slips and result updates on DeadlineBell.",
   alternates: { canonical: `${SITE_URL}/nts` },
   openGraph: {
     title: "NTS Jobs 2026 – Online Apply & Results",
-    description: "National Testing Service (NTS) open government jobs, test dates, roll number slips and result updates on LastBell.",
+    description: "National Testing Service (NTS) open government jobs, test dates, roll number slips and result updates on DeadlineBell.",
     url: `${SITE_URL}/nts`,
     type: "website",
   },
   twitter: {
     card: "summary",
     title: "NTS Jobs 2026 – Online Apply & Results",
-    description: "National Testing Service (NTS) open government jobs, test dates, roll number slips and result updates on LastBell.",
+    description: "National Testing Service (NTS) open government jobs, test dates, roll number slips and result updates on DeadlineBell.",
   },
 };
 

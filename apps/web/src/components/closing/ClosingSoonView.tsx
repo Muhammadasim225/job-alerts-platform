@@ -138,7 +138,7 @@ export function ClosingSoonView({
   const whatsappUrl =
     "https://api.whatsapp.com/send?text=" +
     encodeURIComponent(
-      "Aakhri tareekhein (Closing Soon) – Govt Jobs & Admissions Deadlines next 7 days on LastBell Pakistan: https://lastbell.pk/closing-soon"
+      "Aakhri tareekhein (Closing Soon) – Govt Jobs & Admissions Deadlines next 7 days on DeadlineBell Pakistan: https://lastbell.pk/closing-soon"
     );
 
   const lastCheckedDate = lastChecked ? formatFullDate(lastChecked) : null;
@@ -375,7 +375,7 @@ export function ClosingSoonView({
       <p className="pt-3 mt-1 border-t border-[#E2E8F0] text-[14px] text-on-surface-variant leading-relaxed flex items-start gap-2">
         <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-1" />
         <span>
-          LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
+          DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
           official advert se confirm karein.
         </span>
       </p>

@@ -9,18 +9,18 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: "PPSC Jobs 2026 – Online Apply & Results",
   description:
-    "Punjab Public Service Commission (PPSC) jobs, online apply guide, challan PSID and test updates on LastBell.",
+    "Punjab Public Service Commission (PPSC) jobs, online apply guide, challan PSID and test updates on DeadlineBell.",
   alternates: { canonical: `${SITE_URL}/ppsc` },
   openGraph: {
     title: "PPSC Jobs 2026 – Online Apply & Results",
-    description: "Punjab Public Service Commission (PPSC) jobs, online apply guide, challan PSID and test updates on LastBell.",
+    description: "Punjab Public Service Commission (PPSC) jobs, online apply guide, challan PSID and test updates on DeadlineBell.",
     url: `${SITE_URL}/ppsc`,
     type: "website",
   },
   twitter: {
     card: "summary",
     title: "PPSC Jobs 2026 – Online Apply & Results",
-    description: "Punjab Public Service Commission (PPSC) jobs, online apply guide, challan PSID and test updates on LastBell.",
+    description: "Punjab Public Service Commission (PPSC) jobs, online apply guide, challan PSID and test updates on DeadlineBell.",
   },
 };
 

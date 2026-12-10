@@ -889,7 +889,7 @@ export function AlertModal() {
               {/* 5-Point Promise Box */}
               <div className="bg-surface-container-low rounded-lg p-3 space-y-2">
                 <div className="text-[14px] font-bold uppercase tracking-wider text-on-surface">
-                  LastBell Alert Mein Kya Milta Hai
+                  DeadlineBell Alert Mein Kya Milta Hai
                 </div>
                 <ul className="space-y-1 text-[14px] text-on-surface-variant leading-snug">
                   <li className="flex items-start gap-2">

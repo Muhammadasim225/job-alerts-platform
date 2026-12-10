@@ -1,4 +1,4 @@
-# LastBell Pakistan — Design System (`DESIGN.md`)
+# DeadlineBell Pakistan — Design System (`DESIGN.md`)
 
 **Status:** Locked · **Stack:** Next.js 16 (App Router) + Tailwind CSS v4 + TypeScript
 **References consulted:** `aljazeera` (flat paper density, Roboto/system stack, hairline rules), `nerdwallet` (comparison tables, near-square corners, minimal shadows, trust washes), `mydealz` (high-density white-card feed, compact status vocabulary). No external brand palette, font, or identity is copied.
@@ -22,7 +22,7 @@ is applied CONSISTENTLY through one token system (see the mapping table below).
 
 ## 1. Visual Theme & Product Promise
 
-LastBell is a Pakistan govt-jobs, admissions, and testing-agency alerts platform built for job seekers (18–30, Matric to Masters) on mid-range Android phones and slow prepaid data.
+DeadlineBell is a Pakistan govt-jobs, admissions, and testing-agency alerts platform built for job seekers (18–30, Matric to Masters) on mid-range Android phones and slow prepaid data.
 - **Core promise:** Find the deadline in 5 seconds, verify the official source link, set a free alert.
 - **Anti-slop rule:** No gradients, no glassmorphism, no purple-tinted surfaces, no stock photos, no AI illustrations, no cards-in-cards, no invented numbers.
 - **Photos:** real, credited, compressed, lazy-loaded ONLY, where they earn their place. No stock filler, no AI imagery. (0 photos ship in the 7 Dec 2026 pass — no real asset exists in the repo; a real photo earns its place only when Muhammad supplies one.)
@@ -110,7 +110,7 @@ and usages. Known traps:
 - **LCP target:** ~1s on 3G/4G mid-range Android. Zero WebGL, zero scroll-scrubbed video, zero JS animation libraries on the feed.
 - **Crawlability:** Semantic HTML (`<header>`, `<main>`, `<article>`, `<aside>`, `<footer>`), one `<h1>` per page, server-rendered App Router + ISR (`revalidate = 60`), JSON-LD (`Organization`, `WebSite`, `FAQPage`, `JobPosting` / `BreadcrumbList`), canonical URLs, `robots.ts`, `sitemap.ts`.
 - **Meta:** every public page has a unique intent-aligned title + description, Open Graph + Twitter cards, and a canonical where applicable. No invented schema — `JobPosting` only where the API fields exist; never invent `numberOfCredits`, salaries, or seat counts.
-- **Trust:** Every listing shows official source link + "Last checked" timestamp + PID number where known. Footer disclaimer on every page: *"LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein."*
+- **Trust:** Every listing shows official source link + "Last checked" timestamp + PID number where known. Footer disclaimer on every page: *"DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein."*
 - **"Last checked" — what the timestamps actually are (do not invent one):**
   - Hub/homepage headers: `Stats.last_scraped_at` / `HubSummary.last_scraped_at` — the last scrape time for that hub. Render as "Last checked {date}".
   - Detail page: `ListingDetail.updated_at` is the last row UPDATE (content change), not a check — render as "Last updated {date}" plus a "Verified" badge only when `verified` is true (a human checked the record against the source). The true per-listing check time is `last_verified_at`, which the API does not expose yet — that is a backend gap, not something the UI may fake.

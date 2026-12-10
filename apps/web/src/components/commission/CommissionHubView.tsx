@@ -374,7 +374,7 @@ export function CommissionHubView({
                   Ahem Note
                 </h4>
                 <p className="text-[14px] text-on-surface-variant leading-relaxed">
-                  LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+                  DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
                 </p>
               </div>
             </div>

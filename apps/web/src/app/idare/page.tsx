@@ -8,20 +8,20 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Federal Jobs 2026 – NADRA, FIA, Pak Army, WAPDA",
+  title: "Jobs 2026 – NADRA, FIA, Pak Army, WAPDA",
   description:
-    "NADRA, Pak Army, FIA and WAPDA latest job listings and official portal links on LastBell.",
+    "NADRA, Pak Army, FIA and WAPDA latest job listings and official portal links on DeadlineBell.",
   alternates: { canonical: `${SITE_URL}/idare` },
   openGraph: {
-    title: "Federal Jobs 2026 – NADRA, FIA, Pak Army, WAPDA",
-    description: "NADRA, Pak Army, FIA and WAPDA latest job listings and official portal links on LastBell.",
+    title: "Jobs 2026 – NADRA, FIA, Pak Army, WAPDA",
+    description: "NADRA, Pak Army, FIA and WAPDA latest job listings and official portal links on DeadlineBell.",
     url: `${SITE_URL}/idare`,
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: "Federal Jobs 2026 – NADRA, FIA, Pak Army, WAPDA",
-    description: "NADRA, Pak Army, FIA and WAPDA latest job listings and official portal links on LastBell.",
+    title: "Jobs 2026 – NADRA, FIA, Pak Army, WAPDA",
+    description: "NADRA, Pak Army, FIA and WAPDA latest job listings and official portal links on DeadlineBell.",
   },
 };
 

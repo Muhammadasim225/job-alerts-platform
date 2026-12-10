@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE_URL}/spsc/result` },
   openGraph: {
     title: "SPSC Results 2026 – Check by Roll No & CNIC",
-    description: "SPSC CCE 2026 & General Recruitment written test results, marksheet lookup and interview schedules on LastBell.",
+    description: "SPSC CCE 2026 & General Recruitment written test results, marksheet lookup and interview schedules on DeadlineBell.",
     url: `${SITE_URL}/spsc/result`,
     type: "website",
   },
@@ -428,7 +428,7 @@ export default async function SpscResultPage() {
           <div className="bg-surface-container-low rounded-lg p-4 flex items-start gap-2 text-[14px] text-on-surface-variant">
             <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-1" />
             <p className="leading-relaxed">
-              LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+              DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
             </p>
           </div>
         </aside>
@@ -436,7 +436,7 @@ export default async function SpscResultPage() {
 
       {/* Disclaimer */}
       <p className="max-w-[1140px] w-full mx-auto px-4 md:px-8 text-[14px] text-on-surface-variant leading-relaxed">
-        LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+        DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
       </p>
 
       {/* Mobile Sticky Bottom Alert Bar */}

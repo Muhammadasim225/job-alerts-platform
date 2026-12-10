@@ -25,20 +25,20 @@ import { AboutReportForm } from "@/components/about/AboutReportForm";
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
 
 export const metadata: Metadata = {
-  title: "About LastBell — Trust, Verification & Privacy",
+  title: "About DeadlineBell — Trust & Verification",
   description:
-    "LastBell Pakistan is an independent, non-government civic platform sharing verified public sector jobs, commissions and deadlines free of charge.",
+    "DeadlineBell Pakistan is an independent, non-government civic platform sharing verified public sector jobs, commissions and deadlines free of charge.",
   alternates: { canonical: `${SITE_URL}/about` },
   openGraph: {
-    title: "About LastBell — Trust, Verification & Privacy",
-    description: "LastBell Pakistan is an independent, non-government civic platform sharing verified public sector jobs, commissions and deadlines free of charge.",
+    title: "About DeadlineBell — Trust & Verification",
+    description: "DeadlineBell Pakistan is an independent, non-government civic platform sharing verified public sector jobs, commissions and deadlines free of charge.",
     url: `${SITE_URL}/about`,
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: "About LastBell — Trust, Verification & Privacy",
-    description: "LastBell Pakistan is an independent, non-government civic platform sharing verified public sector jobs, commissions and deadlines free of charge.",
+    title: "About DeadlineBell — Trust & Verification",
+    description: "DeadlineBell Pakistan is an independent, non-government civic platform sharing verified public sector jobs, commissions and deadlines free of charge.",
   },
 };
 
@@ -48,7 +48,7 @@ export default function AboutPage() {
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-      { "@type": "ListItem", position: 2, name: "About LastBell", item: `${SITE_URL}/about` },
+      { "@type": "ListItem", position: 2, name: "About DeadlineBell", item: `${SITE_URL}/about` },
     ],
   };
 
@@ -70,7 +70,7 @@ export default function AboutPage() {
             <span>Home</span>
           </Link>
           <span className="text-on-surface-variant">/</span>
-          <span className="text-on-surface">About LastBell</span>
+          <span className="text-on-surface">About DeadlineBell</span>
         </nav>
       </div>
 
@@ -85,7 +85,7 @@ export default function AboutPage() {
           </div>
 
           <h1 className="text-[24px] md:text-[30px] leading-tight text-on-surface tracking-tight font-bold">
-            LastBell Kaun Hai aur Hum Kya Karte Hain?
+            DeadlineBell Kaun Hai aur Hum Kya Karte Hain?
           </h1>
 
           <p className="text-[16px] md:text-[16px] text-on-surface-variant leading-relaxed max-w-[65ch]">
@@ -176,7 +176,7 @@ export default function AboutPage() {
                 &quot;Woh ghanti jo aakhri tareekh se pehle bajti hai&quot;
               </span>
               <p className="text-[14px] text-on-surface-variant mt-1">
-                LastBell ka maqsad kisi ko job dilwana nahi, balki har mustahiq Pakistani ko deadline nikalne se pehle sachhi aur verifiable ittila faraham karna hai.
+                DeadlineBell ka maqsad kisi ko job dilwana nahi, balki har mustahiq Pakistani ko deadline nikalne se pehle sachhi aur verifiable ittila faraham karna hai.
               </p>
             </div>
           </div>
@@ -189,7 +189,7 @@ export default function AboutPage() {
               Farq Saaf Hai
             </span>
             <h3 className="text-[18px] font-bold text-on-surface mt-1 mb-4">
-              Deceptive Portals vs LastBell
+              Deceptive Portals vs DeadlineBell
             </h3>
             <div className="space-y-3 text-[14px]">
               <div className="p-3 rounded-lg bg-surface-container-lowest flex items-start gap-3">
@@ -204,7 +204,7 @@ export default function AboutPage() {
               <div className="p-3 rounded-lg bg-surface-container-lowest flex items-start gap-3">
                 <CheckCircle2 className="w-5 h-5 text-primary shrink-0 mt-1" />
                 <div>
-                  <span className="font-bold text-on-surface block">LastBell Pakistan</span>
+                  <span className="font-bold text-on-surface block">DeadlineBell Pakistan</span>
                   <span className="text-on-surface-variant">
                     Direct official links, zero banner ads.
                   </span>
@@ -234,7 +234,7 @@ export default function AboutPage() {
             Data Kahan Se Aata Hai? Our 3-Step Verification Gate
           </h2>
           <p className="text-[14px] text-on-surface-variant">
-            LastBell par koi bhi notice baghair tasdeeq ke publish nahi hota.
+            DeadlineBell par koi bhi notice baghair tasdeeq ke publish nahi hota.
           </p>
         </div>
 
@@ -302,7 +302,7 @@ export default function AboutPage() {
             {
               icon: Ban,
               title: "1. Koi Fee Ya Payment Nahi",
-              desc: "LastBell par tamam listings aur alerts muft hain. Testing agency challan sirf official bank/1Link par jama hota hai.",
+              desc: "DeadlineBell par tamam listings aur alerts muft hain. Testing agency challan sirf official bank/1Link par jama hota hai.",
             },
             {
               icon: Lock,
@@ -358,7 +358,7 @@ export default function AboutPage() {
             <span>Honesty &amp; Limitations</span>
           </div>
           <p className="text-[14px] text-on-surface-variant leading-relaxed">
-            Hum official idara nahi hain. LastBell sirf ek honest notice-board hai jo har vacancy ka asal official portal link dikhata hai.
+            Hum official idara nahi hain. DeadlineBell sirf ek honest notice-board hai jo har vacancy ka asal official portal link dikhata hai.
           </p>
         </div>
       </section>
@@ -428,7 +428,7 @@ export default function AboutPage() {
       <section className="p-5 rounded-lg bg-surface-container-low/60 flex items-start gap-3">
         <Gavel className="w-5 h-5 text-primary shrink-0 mt-1" />
         <p className="text-[14px] text-on-surface-variant leading-relaxed max-w-[75ch]">
-          LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+          DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
         </p>
       </section>
     </div>

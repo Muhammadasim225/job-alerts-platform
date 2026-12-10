@@ -327,7 +327,7 @@ export function HubView({
       <p className="mt-6 px-4 md:px-8 pt-3 border-t border-[#E2E8F0] text-[14px] text-on-surface-variant leading-relaxed flex items-start gap-2">
         <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-1" />
         <span>
-          LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
+          DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
           official advert se confirm karein.
         </span>
       </p>

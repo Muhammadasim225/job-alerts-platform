@@ -28,7 +28,7 @@ import {
 import { getHubDetail, getListingBySlug, getListings } from "@/lib/api/client";
 import type { ListingDetail } from "@/lib/api/types";
 import { daysLeftPkt, formatBpsRange, formatFullDate, formatShortDate } from "@/lib/domain/dates";
-import { LastBellLogo } from "@/components/layout/LastBellLogo";
+import { DeadlineBellLogo } from "@/components/layout/LastBellLogo";
 import { AdmissionDetailView } from "@/components/admissions/AdmissionDetailView";
 import { HubView } from "@/components/hub/HubView";
 import { PoliceHubView } from "@/components/police/PoliceHubView";
@@ -83,8 +83,8 @@ export async function generateMetadata({
       (listing.programs.length > 0 && listing.vacancies.length === 0);
     const title = lastDate ? `${listing.title} – Last Date ${lastDate}` : listing.title;
     const description = isAdmission
-      ? `${orgLabel}. ${listing.programs.length > 0 ? `${listing.programs.length} programs announced.` : "Admissions open."} Official portal link, fee challan guide and deadline reminder on LastBell.`
-      : `${orgLabel}. ${listing.posts_count} posts. Official apply link and deadline reminder on LastBell.`;
+      ? `${orgLabel}. ${listing.programs.length > 0 ? `${listing.programs.length} programs announced.` : "Admissions open."} Official portal link, fee challan guide and deadline reminder on DeadlineBell.`
+      : `${orgLabel}. ${listing.posts_count} posts. Official apply link and deadline reminder on DeadlineBell.`;
     const canonical = `${SITE_URL}/jobs/${listing.slug || slug}`;
     return {
       title,
@@ -281,7 +281,7 @@ export default async function JobsSlugPage({
       {/* Top Branded Micro-Header (Mobile) */}
       <div className="md:hidden bg-surface-container-low px-4 py-2 flex items-center justify-between">
         <div className="flex items-center gap-2 min-w-0">
-          <LastBellLogo className="h-6 w-6 flex-shrink-0" />
+          <DeadlineBellLogo className="h-6 w-6 flex-shrink-0" />
           <span className="text-[14px] font-semibold text-on-surface-variant truncate">
             Jobs &amp; admissions alerts
           </span>
@@ -903,7 +903,7 @@ export default async function JobsSlugPage({
             <div className="flex items-start gap-2">
               <ShieldCheck className="w-[18px] h-[18px] text-on-surface-variant flex-shrink-0 mt-1" />
               <p>
-                LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
+                DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
                 official advert se confirm karein.
               </p>
             </div>
@@ -999,7 +999,7 @@ export default async function JobsSlugPage({
             <div className="flex items-start gap-2">
               <ShieldCheck className="w-[18px] h-[18px] text-on-surface-variant flex-shrink-0 mt-1" />
               <p>
-                LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
+                DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
                 official advert se confirm karein.
               </p>
             </div>

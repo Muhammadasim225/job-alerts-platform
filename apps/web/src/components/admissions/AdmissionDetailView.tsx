@@ -59,8 +59,8 @@ function buildAdmissionFaqs(
           : "Eligibility aur entry test ki shart har program ke mutabiq mukhtalif ho sakti hai; upar Programs Table mein apna matlooba program check karein.",
     },
     {
-      question: "LastBell par di gayi maloomat ki tasdeeq kaise hoti hai?",
-      answer: `LastBell par di gayi maloomat ${orgName} ke official portal aur notice se li jati hai. Apply karne se pehle hamesha official advert aur prospectus se tasdeeq karein.`,
+      question: "DeadlineBell par di gayi maloomat ki tasdeeq kaise hoti hai?",
+      answer: `DeadlineBell par di gayi maloomat ${orgName} ke official portal aur notice se li jati hai. Apply karne se pehle hamesha official advert aur prospectus se tasdeeq karein.`,
     },
   ];
 }
@@ -618,7 +618,7 @@ export function AdmissionDetailView({
           <div className="rounded-lg bg-surface-container p-4 text-[14px] text-on-surface-variant flex items-start gap-2">
             <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-1" />
             <p>
-              LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+              DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
             </p>
           </div>
         </aside>

@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE_URL}/ppsc/result` },
   openGraph: {
     title: "PPSC Results 2026 – Check by Roll No & CNIC",
-    description: "PPSC written test results, Single DMC by CNIC and interview schedules on LastBell.",
+    description: "PPSC written test results, Single DMC by CNIC and interview schedules on DeadlineBell.",
     url: `${SITE_URL}/ppsc/result`,
     type: "website",
   },
@@ -442,7 +442,7 @@ export default async function PpscResultPage() {
           {/* Civic Charter */}
           <div className="bg-surface-container-low/60 rounded-lg p-4 border border-surface-container text-on-surface-variant flex flex-col gap-1">
             <p className="text-[14px] leading-relaxed">
-              LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+              DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
             </p>
           </div>
         </aside>
@@ -450,7 +450,7 @@ export default async function PpscResultPage() {
 
       {/* Disclaimer */}
       <p className="max-w-[1140px] w-full mx-auto px-4 md:px-8 text-[14px] text-on-surface-variant leading-relaxed">
-        LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+        DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
       </p>
 
       {/* Mobile Sticky Bottom Quick Alert Bar */}

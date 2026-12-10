@@ -1,4 +1,4 @@
-# Cloudflare Free Plan Configuration for LastBell Pakistan
+# Cloudflare Free Plan Configuration for DeadlineBell Pakistan
 
 Use Cloudflare in front of the Contabo VPS Nginx reverse proxy:
 

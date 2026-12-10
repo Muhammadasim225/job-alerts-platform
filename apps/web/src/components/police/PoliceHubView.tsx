@@ -73,7 +73,7 @@ export function PoliceHubView({
   const whatsappUrl =
     "https://api.whatsapp.com/send?text=" +
     encodeURIComponent(
-      "Police Jobs 2026 Pakistan – Recruitment Forms, Physical Standards & Deadlines on LastBell: https://lastbell.pk/police"
+      "Police Jobs 2026 Pakistan – Recruitment Forms, Physical Standards & Deadlines on DeadlineBell: https://lastbell.pk/police"
     );
 
   const jsonLd = {
@@ -359,7 +359,7 @@ export function PoliceHubView({
 
       {/* Disclaimer */}
       <p className="text-[14px] text-on-surface-variant leading-relaxed">
-        LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+        DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
       </p>
 
       {/* Mobile Sticky Bottom Alert Bar */}

@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE_URL}/ajkpsc/result` },
   openGraph: {
     title: "AJKPSC & GBPSC Results 2026 – Roll No & CNIC",
-    description: "AJKPSC & GBPSC CCE 2026 written test results, DMC lookup and District/Refugee quota merit lists on LastBell.",
+    description: "AJKPSC & GBPSC CCE 2026 written test results, DMC lookup and District/Refugee quota merit lists on DeadlineBell.",
     url: `${SITE_URL}/ajkpsc/result`,
     type: "website",
   },
@@ -97,7 +97,7 @@ export default async function AjkpscGbpscResultPage() {
   const whatsappUrl =
     "https://api.whatsapp.com/send?text=" +
     encodeURIComponent(
-      "Check AJKPSC & GBPSC Regional Public Service Commissions Results 2026 on LastBell Pakistan: https://lastbell.pk/ajkpsc/result"
+      "Check AJKPSC & GBPSC Regional Public Service Commissions Results 2026 on DeadlineBell Pakistan: https://lastbell.pk/ajkpsc/result"
     );
 
   const jsonLd = {
@@ -394,7 +394,7 @@ export default async function AjkpscGbpscResultPage() {
             <ShieldCheck className="w-5 h-5 text-primary shrink-0 mt-1" />
             <div>
               <strong className="text-on-surface block mb-1">
-                LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+                DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
               </strong>
             </div>
           </div>
@@ -403,7 +403,7 @@ export default async function AjkpscGbpscResultPage() {
 
       {/* Disclaimer */}
       <p className="max-w-[1140px] w-full mx-auto px-4 md:px-8 text-[14px] text-on-surface-variant leading-relaxed">
-        LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+        DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
       </p>
 
       {/* Mobile Sticky Bottom Alert Bar */}

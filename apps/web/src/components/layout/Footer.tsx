@@ -144,10 +144,10 @@ export function Footer() {
 
         <div className="pt-4 border-t border-outline-variant flex flex-col gap-1">
           <p className="text-[14px] leading-relaxed text-on-primary">
-            LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+            DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
           </p>
           <p className="text-[14px] text-on-primary-container">
-            Copyright © 2026 LastBell Pakistan. All rights reserved.
+            Copyright © 2026 DeadlineBell Pakistan. All rights reserved.
           </p>
         </div>
       </div>

@@ -22,26 +22,26 @@ import {
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
 
 export const metadata: Metadata = {
-  title: "How LastBell Works — Transparent Alert Engine",
+  title: "How DeadlineBell Works — 3-Step Alerts",
   description:
-    "Learn LastBell's 3-step alert process: deadline reminders, passwordless email OTP, and official portal links.",
+    "Learn DeadlineBell's 3-step alert process: deadline reminders, passwordless email OTP, and official portal links.",
   alternates: { canonical: `${SITE_URL}/how-it-works` },
   openGraph: {
-    title: "How LastBell Works — Transparent Alert Engine",
-    description: "Learn LastBell's 3-step alert process: deadline reminders, passwordless email OTP, and official portal links.",
+    title: "How DeadlineBell Works — 3-Step Alerts",
+    description: "Learn DeadlineBell's 3-step alert process: deadline reminders, passwordless email OTP, and official portal links.",
     url: `${SITE_URL}/how-it-works`,
     type: "website",
   },
   twitter: {
     card: "summary",
-    title: "How LastBell Works — Transparent Alert Engine",
-    description: "Learn LastBell's 3-step alert process: deadline reminders, passwordless email OTP, and official portal links.",
+    title: "How DeadlineBell Works — 3-Step Alerts",
+    description: "Learn DeadlineBell's 3-step alert process: deadline reminders, passwordless email OTP, and official portal links.",
   },
 };
 
 const FAQS = [
   {
-    q: "Kya LastBell par account banana bilkul free hai?",
+    q: "Kya DeadlineBell par account banana bilkul free hai?",
     a: "Ji haan, muft hai. Hum kisi candidate se koi subscription charge nahi karte aur na hi koi hidden tier rakha gaya hai.",
   },
   {
@@ -54,7 +54,7 @@ const FAQS = [
   },
   {
     q: "Khabar fake ya fabricated to nahi hoti?",
-    a: "LastBell social media afwahon ya unverified screenshots ko publish nahi karta, har listing official gazette ya testing agency (PPSC, FPSC, NTS) link ke sath hoti hai.",
+    a: "DeadlineBell social media afwahon ya unverified screenshots ko publish nahi karta, har listing official gazette ya testing agency (PPSC, FPSC, NTS) link ke sath hoti hai.",
   },
 ];
 
@@ -66,7 +66,7 @@ export default function HowItWorksPage() {
         "@type": "BreadcrumbList",
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-          { "@type": "ListItem", position: 2, name: "How LastBell Works", item: `${SITE_URL}/how-it-works` },
+          { "@type": "ListItem", position: 2, name: "How DeadlineBell Works", item: `${SITE_URL}/how-it-works` },
         ],
       },
       {
@@ -98,7 +98,7 @@ export default function HowItWorksPage() {
               Home
             </Link>
             <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-            <span className="text-primary">How LastBell Works</span>
+            <span className="text-primary">How DeadlineBell Works</span>
           </nav>
 
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-low text-primary text-[14px] font-semibold">
@@ -110,10 +110,10 @@ export default function HowItWorksPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end mb-8">
           <div className="lg:col-span-8 flex flex-col gap-3">
             <h1 className="text-[24px] md:text-[30px] leading-tight text-ink tracking-tight font-bold">
-              LastBell Kaise Kaam Karta Hai?
+              DeadlineBell Kaise Kaam Karta Hai?
             </h1>
             <p className="text-[16px] md:text-[16px] text-on-surface-variant max-w-3xl leading-relaxed">
-              Official gazette se le kar aap ke phone par aakhri ghanti bajne tak, samjhein LastBell ka 3-step alert process. Har listing ke sath official source link.
+              Official gazette se le kar aap ke phone par aakhri ghanti bajne tak, samjhein DeadlineBell ka 3-step alert process. Har listing ke sath official source link.
             </p>
           </div>
 
@@ -140,7 +140,7 @@ export default function HowItWorksPage() {
               Kaam Karne Ka Asal Tareeqa
             </h2>
             <p className="text-[14px] text-on-surface-variant mt-1">
-              Pehli click se le kar exam hall tak, LastBell ghair-zaroori shor khatam karta hai.
+              Pehli click se le kar exam hall tak, DeadlineBell ghair-zaroori shor khatam karta hai.
             </p>
           </div>
 
@@ -230,7 +230,7 @@ export default function HowItWorksPage() {
               02 / Guarantees
             </span>
             <h2 className="text-[20px] text-ink font-bold mt-1">
-              Har Candidate Ka 5-Nuqati LastBell Bundle
+              Har Candidate Ka 5-Nuqati DeadlineBell Bundle
             </h2>
           </div>
           <div className="p-3 rounded-lg bg-surface-container flex items-center gap-3 text-on-surface">
@@ -490,7 +490,7 @@ export default function HowItWorksPage() {
         <div className="p-5 rounded-lg bg-surface-container-low/60 flex items-start gap-3">
           <Gavel className="w-5 h-5 text-primary shrink-0 mt-1" />
           <p className="text-[14px] text-on-surface-variant leading-relaxed">
-            LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+            DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
           </p>
         </div>
       </section>

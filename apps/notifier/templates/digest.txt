@@ -7,13 +7,13 @@ Aap ki alert ke mutabiq.
 {# trim_blocks eats the newline after the include: put back the line end and a blank line #}
 {{ "\n" }}
 {% endfor %}
-Open LastBell: {{ web_url }}
+Open DeadlineBell: {{ web_url }}
 Aap ki saari alerts: {{ inbox_url }}
 Last date se pehle apply karein. Hamesha official advert se confirm karein.
 
-LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
 
 --
-Ye email is liye mila kyun ke aap ne LastBell job alerts ke liye sign up kiya tha.
+Ye email is liye mila kyun ke aap ne DeadlineBell job alerts ke liye sign up kiya tha.
 Apni alerts tabdeel karein: {{ settings_url }}
 Ye emails band karein: {{ unsubscribe_url }}

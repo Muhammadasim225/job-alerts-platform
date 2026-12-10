@@ -126,7 +126,7 @@ export default async function JobsIndexPage({
       )}
 
       <p className="pt-3 mt-1 border-t border-[#E2E8F0] text-[14px] text-on-surface-variant leading-relaxed">
-        LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
+        DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
         official advert se confirm karein.
       </p>
     </div>

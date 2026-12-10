@@ -7,19 +7,19 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How LastBell stores your email and alert preferences, why they are needed, and how you can stop or delete them.",
+    "How DeadlineBell stores your email and alert preferences, why they are needed, and how you can stop or delete them.",
   alternates: { canonical: `${SITE_URL}/privacy` },
   robots: { index: true, follow: true },
   openGraph: {
     title: "Privacy Policy",
-    description: "How LastBell stores your email and alert preferences, why they are needed, and how you can stop or delete them.",
+    description: "How DeadlineBell stores your email and alert preferences, why they are needed, and how you can stop or delete them.",
     url: `${SITE_URL}/privacy`,
     type: "website",
   },
   twitter: {
     card: "summary",
     title: "Privacy Policy",
-    description: "How LastBell stores your email and alert preferences, why they are needed, and how you can stop or delete them.",
+    description: "How DeadlineBell stores your email and alert preferences, why they are needed, and how you can stop or delete them.",
   },
 };
 
@@ -46,7 +46,7 @@ export default function PrivacyPage() {
           </h1>
         </div>
         <p className="text-[14px] text-on-surface-variant">
-          Aakhri update: 7 December 2026. LastBell aap ki maloomat sirf wahi mehfooz karta hai jo
+          Aakhri update: 7 December 2026. DeadlineBell aap ki maloomat sirf wahi mehfooz karta hai jo
           free job alerts bhejne ke liye zaroori hai.
         </p>
       </header>
@@ -78,8 +78,8 @@ export default function PrivacyPage() {
         <section className="flex flex-col gap-2">
           <h2 className="text-[20px] font-bold text-on-surface">Hum kya NAHI mangte</h2>
           <p>
-            LastBell kabhi password, CNIC number, payment details ya documents nahi mangta. Agar
-            koi aap se LastBell ke naam par ye maloomat mange, to wo fraud hai. Kabhi na dein aur
+            DeadlineBell kabhi password, CNIC number, payment details ya documents nahi mangta. Agar
+            koi aap se DeadlineBell ke naam par ye maloomat mange, to wo fraud hai. Kabhi na dein aur
             official advert se tasdeeq karein.
           </p>
         </section>
@@ -106,7 +106,7 @@ export default function PrivacyPage() {
       </div>
 
       <p className="text-[14px] leading-relaxed text-on-surface-variant max-w-[65ch]">
-        LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official
+        DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official
         advert se confirm karein.
       </p>
     </div>

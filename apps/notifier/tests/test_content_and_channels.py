@@ -68,7 +68,7 @@ def test_push_payload_is_small_and_points_to_the_right_page():
 
 
 def test_message_headers(monkeypatch):
-    monkeypatch.setattr(channels.config, "EMAIL_FROM", "LastBell <alerts@lastbell.pk>")
+    monkeypatch.setattr(channels.config, "EMAIL_FROM", "DeadlineBell <alerts@lastbell.pk>")
     mail = content.digest_email(User(id=7, email="a@example.com"), [item()])
     raw = channels.build_message(mail).as_bytes().decode()
     # Long one-click unsubscribe URL stays a plain <url> on one line (no RFC 2047 encoding)

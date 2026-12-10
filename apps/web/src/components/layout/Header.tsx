@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { Bell, Menu, Search, User, X } from "lucide-react";
-import { LastBellLogo } from "./LastBellLogo";
+import { DeadlineBellLogo } from "./LastBellLogo";
 import { useUIStore } from "@/lib/store/ui";
 
 const NAV_LINKS = [
@@ -32,10 +33,15 @@ export function Header() {
             </button>
 
             <Link className="flex items-center gap-2 min-w-0" href="/">
-              <LastBellLogo className="h-8 w-8 flex-shrink-0" />
-              <span className="hidden min-[400px]:inline text-[18px] leading-6 font-semibold text-primary tracking-tight">
-                LastBell
-              </span>
+              <DeadlineBellLogo className="h-8 w-8 flex-shrink-0 sm:hidden" />
+              <Image
+                src="/logo.svg"
+                alt="DeadlineBell"
+                width={252}
+                height={48}
+                priority
+                className="hidden sm:block h-8 w-auto flex-shrink-0"
+              />
             </Link>
 
             <nav className="hidden md:flex items-center gap-4 ml-8" aria-label="Primary">
@@ -87,8 +93,8 @@ export function Header() {
           <aside className="relative w-72 max-w-[82vw] bg-surface-container-lowest h-full p-4 flex flex-col gap-4 shadow-2xl">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <LastBellLogo className="h-7 w-7" />
-                <span className="text-[18px] font-semibold text-primary">LastBell</span>
+                <DeadlineBellLogo className="h-7 w-7" />
+                <span className="text-[18px] font-semibold text-primary">DeadlineBell</span>
               </div>
               <button
                 aria-label="Menu Band Karein"

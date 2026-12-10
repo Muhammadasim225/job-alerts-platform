@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE_URL}/kppsc/result` },
   openGraph: {
     title: "KPPSC Results 2026 – Check by Roll No & CNIC",
-    description: "KPPSC PMS 2026 & General Recruitment written test results, DMC lookup and Zone 1-5 merit schedules on LastBell.",
+    description: "KPPSC PMS 2026 & General Recruitment written test results, DMC lookup and Zone 1-5 merit schedules on DeadlineBell.",
     url: `${SITE_URL}/kppsc/result`,
     type: "website",
   },
@@ -419,7 +419,7 @@ export default async function KppscResultPage() {
                 <span>Civic Integrity Notice</span>
               </div>
               <p>
-                LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+                DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
               </p>
             </div>
           </aside>
@@ -428,7 +428,7 @@ export default async function KppscResultPage() {
 
       {/* Disclaimer */}
       <p className="max-w-[1140px] w-full mx-auto px-4 md:px-8 text-[14px] text-on-surface-variant leading-relaxed">
-        LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+        DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
       </p>
 
       {/* Mobile Sticky Bottom Alert Bar */}

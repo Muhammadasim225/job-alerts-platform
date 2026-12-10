@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  /* LastBell Locked Brand Tokens (no purple-tinted surfaces, no gradients) */
+  /* DeadlineBell Locked Brand Tokens (no purple-tinted surfaces, no gradients) */
   --color-primary: #0f5c85;
   --color-primary-container: #0f5c85;
   --color-ink: #0b3f5c;

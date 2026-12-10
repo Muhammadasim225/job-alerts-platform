@@ -11,7 +11,7 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
 
 export const metadata: Metadata = {
   title: "Settings & Alert Preferences",
-  description: "Manage your LastBell alert preferences, cities, education and notification settings.",
+  description: "Manage your DeadlineBell alert preferences, cities, education and notification settings.",
   alternates: { canonical: `${SITE_URL}/settings` },
   robots: { index: false, follow: false },
 };

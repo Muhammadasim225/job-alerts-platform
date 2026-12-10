@@ -45,24 +45,24 @@ const POPULAR_AGENCIES = [
 
 const FAQS = [
   {
-    q: "How are jobs on LastBell verified as authentic?",
-    a: "Every listing on LastBell is verified against circulars from official national daily newspapers and the direct portals of commissions and testing agencies (PPSC, FPSC, NTS, STS). We never include social media rumours or unverified posts.",
+    q: "How are jobs on DeadlineBell verified as authentic?",
+    a: "Every listing on DeadlineBell is verified against circulars from official national daily newspapers and the direct portals of commissions and testing agencies (PPSC, FPSC, NTS, STS). We never include social media rumours or unverified posts.",
   },
   {
     q: "Are there any charges or fees for setting an alert?",
-    a: "No. LastBell is a free public civic service. Email and notification alerts are free, and we never charge candidates any membership or subscription fee.",
+    a: "No. DeadlineBell is a free public civic service. Email and notification alerts are free, and we never charge candidates any membership or subscription fee.",
   },
   {
     q: "When will I receive my reminder?",
-    a: "As soon as you subscribe to a category or job, an email about the new vacancy reaches you immediately. You also get a LastBell reminder 2 days before the last date for submitting your application, so your challan or form is not missed.",
+    a: "As soon as you subscribe to a category or job, an email about the new vacancy reaches you immediately. You also get a DeadlineBell reminder 2 days before the last date for submitting your application, so your challan or form is not missed.",
   },
   {
     q: "Will I have to give my CNIC number or personal documents?",
-    a: "No. LastBell never asks for personal identity documents or a CNIC number. We only use your email to send alerts. Forms and documents are always submitted directly on the concerned department's own website.",
+    a: "No. DeadlineBell never asks for personal identity documents or a CNIC number. We only use your email to send alerts. Forms and documents are always submitted directly on the concerned department's own website.",
   },
   {
     q: "What happens if a job's last date is extended?",
-    a: "Yes, you will know. Whenever a department issues a corrigendum or extension circular, LastBell updates the listing with a \"Date Extended\" badge and sends an email notification to subscribed candidates immediately.",
+    a: "Yes, you will know. Whenever a department issues a corrigendum or extension circular, DeadlineBell updates the listing with a \"Date Extended\" badge and sends an email notification to subscribed candidates immediately.",
   },
 ];
 
@@ -616,7 +616,7 @@ export default async function HomePage() {
             Rasmi Hidayat Baraye Umeedwaran
           </h3>
           <p className="text-[14px] text-on-surface-variant leading-relaxed max-w-[75ch]">
-            LastBell sirf public welfare ke tehat ishtiharat aur tareekhein record karta hai. Challan form fee payment se qabal hamesha mutaliqa Commission (FPSC/PPSC), Testing Agency (NTS/PTS/STS) ya Department ki official web portal se sharaait ki tasdeeq farma lein.
+            DeadlineBell sirf public welfare ke tehat ishtiharat aur tareekhein record karta hai. Challan form fee payment se qabal hamesha mutaliqa Commission (FPSC/PPSC), Testing Agency (NTS/PTS/STS) ya Department ki official web portal se sharaait ki tasdeeq farma lein.
           </p>
         </div>
       </section>

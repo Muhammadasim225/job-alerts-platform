@@ -92,7 +92,7 @@ export default async function NtsResultPage() {
   const whatsappUrl =
     "https://api.whatsapp.com/send?text=" +
     encodeURIComponent(
-      "Check verified NTS Results 2026 directly by CNIC via LastBell: https://lastbell.pk/nts/result"
+      "Check verified NTS Results 2026 directly by CNIC via DeadlineBell: https://lastbell.pk/nts/result"
     );
 
   const jsonLd = {
@@ -396,7 +396,7 @@ export default async function NtsResultPage() {
 
       {/* Disclaimer */}
       <p className="max-w-[1140px] w-full mx-auto px-4 md:px-8 text-[14px] text-on-surface-variant leading-relaxed">
-        LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+        DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
       </p>
 
       {/* Mobile Sticky Bottom Alert Bar */}

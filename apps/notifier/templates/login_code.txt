@@ -1,11 +1,11 @@
-LastBell
+DeadlineBell
 
-Aap ka LastBell sign-in code hai: {{ code }}
+Aap ka DeadlineBell sign-in code hai: {{ code }}
 
 Ye code {{ ttl_minutes }} minutes ke liye valid hai aur sirf ek dafa use ho sakta hai.
 
 Agar aap ne sign in ki koshish nahi ki to is email ko ignore karein: code ke baghair koi sign in nahi kar sakta.
 
-Open LastBell: {{ web_url }}
+Open DeadlineBell: {{ web_url }}
 
-LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
+DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.

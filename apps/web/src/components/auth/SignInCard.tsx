@@ -308,7 +308,7 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
           <div className="flex items-center gap-2">
             <Check className="w-4 h-4 text-primary-container shrink-0" />
             <span>
-              <strong className="text-on-surface">Koi Fee Nahi:</strong> LastBell ke tamam alerts bilkul muft hain.
+              <strong className="text-on-surface">Koi Fee Nahi:</strong> DeadlineBell ke tamam alerts bilkul muft hain.
             </span>
           </div>
           <div className="flex items-center gap-2">

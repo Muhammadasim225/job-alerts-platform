@@ -7,19 +7,19 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
 export const metadata: Metadata = {
   title: "Terms of Use",
   description:
-    "Terms of using LastBell: free service, verification against the official advert, and limits of responsibility.",
+    "Terms of using DeadlineBell: free service, verification against the official advert, and limits of responsibility.",
   alternates: { canonical: `${SITE_URL}/terms` },
   robots: { index: true, follow: true },
   openGraph: {
     title: "Terms of Use",
-    description: "Terms of using LastBell: free service, verification against the official advert, and limits of responsibility.",
+    description: "Terms of using DeadlineBell: free service, verification against the official advert, and limits of responsibility.",
     url: `${SITE_URL}/terms`,
     type: "website",
   },
   twitter: {
     card: "summary",
     title: "Terms of Use",
-    description: "Terms of using LastBell: free service, verification against the official advert, and limits of responsibility.",
+    description: "Terms of using DeadlineBell: free service, verification against the official advert, and limits of responsibility.",
   },
 };
 
@@ -46,7 +46,7 @@ export default function TermsPage() {
           </h1>
         </div>
         <p className="text-[14px] text-on-surface-variant">
-          Aakhri update: 7 December 2026. LastBell istemal kar ke aap in sharaait se ittefaq
+          Aakhri update: 7 December 2026. DeadlineBell istemal kar ke aap in sharaait se ittefaq
           karte hain.
         </p>
       </header>
@@ -55,8 +55,8 @@ export default function TermsPage() {
         <section className="flex flex-col gap-2">
           <h2 className="text-[20px] font-bold text-on-surface">Muft service</h2>
           <p>
-            LastBell ki listings aur alerts muft hain. Kisi listing ya alert ke liye koi fee nahi
-            hai, aur LastBell aap se kabhi payment, CNIC ya password nahi mangta.
+            DeadlineBell ki listings aur alerts muft hain. Kisi listing ya alert ke liye koi fee nahi
+            hai, aur DeadlineBell aap se kabhi payment, CNIC ya password nahi mangta.
           </p>
         </section>
 
@@ -64,7 +64,7 @@ export default function TermsPage() {
           <h2 className="text-[20px] font-bold text-on-surface">Official advert se tasdeeq karein</h2>
           <p>
             Har listing ke sath official source ka link diya jata hai. Apply karne ya koi fee
-            dene se pehle hamesha official advert se confirm karein. LastBell ek independent
+            dene se pehle hamesha official advert se confirm karein. DeadlineBell ek independent
             website hai, kisi sarkari idare se taaluq nahi.
           </p>
         </section>
@@ -72,7 +72,7 @@ export default function TermsPage() {
         <section className="flex flex-col gap-2">
           <h2 className="text-[20px] font-bold text-on-surface">Koi guarantee nahi</h2>
           <p>
-            LastBell selection, employment ya result ki koi guarantee nahi deta. Tareekhein aur
+            DeadlineBell selection, employment ya result ki koi guarantee nahi deta. Tareekhein aur
             tafseel official sources se li jati hain aur badal sakti hain. Teesri party ki
             websites (official portals) ki maloomat ki zimmedari un ki apni hai.
           </p>
@@ -88,7 +88,7 @@ export default function TermsPage() {
       </div>
 
       <p className="text-[14px] leading-relaxed text-on-surface-variant max-w-[65ch]">
-        LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official
+        DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official
         advert se confirm karein.
       </p>
     </div>

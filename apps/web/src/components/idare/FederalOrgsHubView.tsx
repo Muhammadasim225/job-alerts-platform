@@ -148,7 +148,7 @@ export function FederalOrgsHubView({
   const whatsappUrl =
     "https://api.whatsapp.com/send?text=" +
     encodeURIComponent(
-      "NADRA, FIA aur Pak Army 2026 recruitment advert aur direct online registration LastBell par check karein: https://lastbell.pk/idare"
+      "NADRA, FIA aur Pak Army 2026 recruitment advert aur direct online registration DeadlineBell par check karein: https://lastbell.pk/idare"
     );
 
   const lastCheckedDate = lastChecked ? formatFullDate(lastChecked) : null;
@@ -432,7 +432,7 @@ export function FederalOrgsHubView({
       <p className="pt-3 mt-1 border-t border-[#E2E8F0] text-[14px] text-on-surface-variant leading-relaxed flex items-start gap-2">
         <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-1" />
         <span>
-          LastBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
+          DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
           official advert se confirm karein.
         </span>
       </p>
