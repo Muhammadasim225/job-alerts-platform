@@ -1,18 +1,8 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  BadgeCheck,
-  BellRing,
-  ChevronDown,
-  ChevronRight,
-  Gavel,
-  Home,
-  Share2,
-  ShieldCheck,
-  Users,
-} from "lucide-react";
+import { ArrowRight, BadgeCheck, BellRing, ChevronDown, Gavel, Share2, ShieldCheck, Users } from "lucide-react";
 import type { ListingSummary } from "@/lib/api/types";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 import { PoliceJobsFeed } from "@/components/police/PoliceJobsFeed";
 
@@ -121,30 +111,7 @@ export function PoliceHubView({
       />
 
       {/* Breadcrumbs */}
-      <nav aria-label="Breadcrumb" className="pt-4">
-        <ol className="flex items-center gap-2 text-[14px] font-semibold text-on-surface-variant flex-wrap">
-          <li>
-            <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
-              <Home className="w-3.5 h-3.5" />
-              <span>Home</span>
-            </Link>
-          </li>
-          <li>
-            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-          </li>
-          <li>
-            <Link href="/jobs" className="hover:text-primary transition-colors">
-              Jobs
-            </Link>
-          </li>
-          <li>
-            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-          </li>
-          <li aria-current="page" className="text-primary font-bold truncate">
-            Police &amp; Law Enforcement Jobs 2026
-          </li>
-        </ol>
-      </nav>
+      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Jobs", href: "/jobs" }, { label: "Police & Law Enforcement Jobs 2026" }]} />
 
       {/* Official Portals Note */}
       <div className="w-full bg-surface-container-low rounded-lg p-3 flex items-center gap-2">
@@ -357,12 +324,7 @@ export function PoliceHubView({
         </aside>
       </div>
 
-      {/* Disclaimer */}
-      <p className="text-[14px] text-on-surface-variant leading-relaxed">
-        DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
-      </p>
-
-      {/* Mobile Sticky Bottom Alert Bar */}
+            {/* Mobile Sticky Bottom Alert Bar */}
       <div className="md:hidden bg-surface border border-outline-variant rounded-lg px-4 py-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <BellRing className="w-5 h-5 text-tertiary-fixed-dim shrink-0" />

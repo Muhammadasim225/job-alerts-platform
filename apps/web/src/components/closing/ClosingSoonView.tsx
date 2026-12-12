@@ -1,22 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import {
-  BellRing,
-  ChevronDown,
-  ChevronRight,
-  Filter,
-  HelpCircle,
-  Home,
-  Share2,
-  ShieldCheck,
-} from "lucide-react";
+import { BellRing, ChevronDown, HelpCircle, Search, Share2 } from "lucide-react";
 import type { ListingSummary } from "@/lib/api/types";
 import { daysLeftPkt, formatFullDate } from "@/lib/domain/dates";
 import { ListingCard } from "@/components/listing/ListingCard";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
+import { FilterGroup, FilterPill } from "@/components/common/FilterGroup";
+import { EmptyState } from "@/components/common/EmptyState";
 
 type TimeWindow = "all" | "today" | "48h" | "week";
 type Discipline = "all" | "federal_police" | "health" | "commissions" | "admissions";
@@ -127,13 +120,24 @@ export function ClosingSoonView({
     { id: "week", label: `Is Hafte (${weekCount})` },
   ];
 
-  const disciplineTabs: { id: Discipline; label: string }[] = [
-    { id: "all", label: "All Categories" },
-    { id: "federal_police", label: "Federal & Police" },
-    { id: "health", label: "Health & Nursing" },
-    { id: "commissions", label: "Commissions & Tests" },
-    { id: "admissions", label: "University Admissions" },
-  ];
+  const disciplineTabs: { id: Discipline; label: string }[] = (
+    [
+      { id: "all", label: "All Categories" },
+      { id: "federal_police", label: "Federal & Police" },
+      { id: "health", label: "Health & Nursing" },
+      { id: "commissions", label: "Commissions & Tests" },
+      { id: "admissions", label: "University Admissions" },
+    ] as { id: Discipline; label: string }[]
+  ).map((d) => ({
+    ...d,
+    label: `${d.label} (${listings.filter((item) => matchesDiscipline(item, d.id)).length})`,
+  }));
+  const filtersActive = timeWindow !== "all" || discipline !== "all" || query.trim() !== "";
+  const clearFilters = () => {
+    setTimeWindow("all");
+    setDiscipline("all");
+    setQuery("");
+  };
 
   const whatsappUrl =
     "https://api.whatsapp.com/send?text=" +
@@ -170,51 +174,33 @@ export function ClosingSoonView({
   };
 
   return (
-    <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 pb-8 md:pb-14 flex flex-col gap-6">
+    <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 py-5 pb-8 md:pb-14 flex flex-col gap-4">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
       />
 
-      {/* Breadcrumbs */}
-      <nav aria-label="Breadcrumb" className="pt-4">
-        <ol className="flex items-center gap-2 text-[14px] font-semibold text-on-surface-variant flex-wrap">
-          <li>
-            <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
-              <Home className="w-3.5 h-3.5" />
-              <span>Home</span>
-            </Link>
-          </li>
-          <li>
-            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-          </li>
-          <li>
-            <Link href="/jobs" className="hover:text-primary transition-colors">
-              Jobs
-            </Link>
-          </li>
-          <li>
-            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-          </li>
-          <li aria-current="page" className="text-primary font-bold">
-            Closing Soon (Aakhri Tareekhein)
-          </li>
-        </ol>
-      </nav>
+      <Breadcrumb
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Jobs", href: "/jobs" },
+          { label: "Closing Soon (Aakhri Tareekhein)" },
+        ]}
+      />
 
       {/* Header */}
-      <header className="flex flex-col gap-2">
+      <header className="flex flex-col">
         <h1 className="text-[24px] md:text-[30px] font-bold text-ink tracking-tight leading-tight">
           Closing Soon – Govt Jobs &amp; Admissions Deadlines
         </h1>
-        <p className="text-[18px] md:text-[20px] font-semibold text-on-surface leading-snug">
+        <p className="mt-1 text-[16px] font-semibold text-on-surface leading-snug">
           Agly 7 Din Ki Aakhri Tareekhein
         </p>
-        <p className="text-[16px] text-on-surface-variant leading-relaxed">
+        <p className="mt-2 text-[16px] text-on-surface-variant leading-relaxed max-w-[75ch]">
           Government vacancies, public service tests aur university admissions jo is hafte
           band ho rahe hain. Reminder lagayein aur time par apply karein.
         </p>
-        <p className="tabular-nums text-[14px] text-on-surface-variant">
+        <p className="mt-2 tabular-nums text-[14px] text-on-surface-variant">
           {todayCount} aaj aakhri din · {criticalCount} 2–3 din baqi · {weekCount} is hafte
           closing
           {lastCheckedDate ? ` · Last checked ${lastCheckedDate}` : ""}
@@ -225,91 +211,71 @@ export function ClosingSoonView({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Main Column */}
         <div className="lg:col-span-8 flex flex-col gap-6 min-w-0">
-          {/* Filter & Search Toolbar */}
-          <div className="bg-surface-container-lowest p-4 md:p-5 rounded-lg border border-surface-container flex flex-col gap-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <span className="text-[14px] font-semibold text-on-surface-variant">
-                Time Window:
-              </span>
-              <div className="flex flex-wrap gap-2 items-center">
-                {timeTabs.map((t) => {
-                  const active = timeWindow === t.id;
-                  return (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setTimeWindow(t.id)}
-                      className={`px-4 h-11 min-h-[44px] rounded-full text-[14px] font-semibold transition-colors flex items-center gap-2 ${
-                        active
-                          ? "bg-primary text-on-primary"
-                          : "bg-surface-container-low text-on-surface hover:bg-surface-container"
-                      }`}
-                    >
-                      <span>{t.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+          {/* Filter & Search Toolbar: one filter-group pattern (C1) */}
+          <div className="bg-surface p-4 md:p-5 rounded-lg border border-outline-variant flex flex-col gap-4">
+            <FilterGroup label="Time Window">
+              {timeTabs.map((t) => (
+                <FilterPill key={t.id} active={timeWindow === t.id} onClick={() => setTimeWindow(t.id)}>
+                  {t.label}
+                </FilterPill>
+              ))}
+            </FilterGroup>
 
-            <div className="flex flex-wrap gap-2 items-center">
-              <span className="text-[14px] font-semibold text-on-surface-variant mr-1">
-                Shoba (Discipline):
-              </span>
-              {disciplineTabs.map((d) => {
-                const active = discipline === d.id;
-                return (
-                  <button
-                    key={d.id}
-                    type="button"
-                    onClick={() => setDiscipline(d.id)}
-                    className={`px-4 h-11 min-h-[44px] rounded-lg text-[14px] font-semibold transition-colors ${
-                      active
-                        ? "bg-primary text-on-primary"
-                        : "bg-surface-container-low text-on-surface hover:bg-surface-container"
-                    }`}
-                  >
-                    {d.label}
-                  </button>
-                );
-              })}
-            </div>
+            <FilterGroup label="Shoba (Discipline)">
+              {disciplineTabs.map((d) => (
+                <FilterPill key={d.id} active={discipline === d.id} disabled={discipline !== d.id && listings.filter((item) => matchesDiscipline(item, d.id)).length === 0} onClick={() => setDiscipline(d.id)}>
+                  {d.label}
+                </FilterPill>
+              ))}
+            </FilterGroup>
 
             <div className="relative w-full">
-              <Filter className="w-4 h-4 text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search aria-hidden="true" className="w-4 h-4 text-on-surface-variant absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 aria-label="Closing posts filter karein"
-                placeholder="Filter closing posts by organization, city or BPS (e.g. NICVD, Sindh Police, BPS-16)..."
-                className="w-full h-11 pl-10 pr-4 bg-surface-container-low rounded-lg text-on-surface placeholder:text-on-surface-variant text-[16px] focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all"
+                placeholder="Idara, shehar ya BPS likhein (maslan NICVD, Police)"
+                className="w-full h-11 pl-10 pr-4 bg-surface border border-outline-variant rounded-lg text-on-surface placeholder:text-on-surface-variant text-[16px] focus:border-primary focus:outline-none transition-colors"
               />
+            </div>
+
+            <div className="flex items-center justify-between gap-4">
+              <p aria-live="polite" className="text-[14px] text-on-surface-variant tabular-nums">
+                {filtered.length} {filtered.length === 1 ? "listing" : "listings"} dikh rahi hain
+              </p>
+              {filtersActive && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="text-[14px] font-semibold text-primary hover:underline min-h-[44px] inline-flex items-center cursor-pointer"
+                >
+                  Sab filter saaf karein
+                </button>
+              )}
             </div>
           </div>
 
           {/* Feed List */}
           {filtered.length === 0 ? (
-            <div className="bg-surface-container-lowest p-6 rounded-lg border border-surface-container text-center flex flex-col items-center gap-3">
-              <p className="text-[14px] text-on-surface-variant">
-                Is filter mein koi closing-soon listing nahi mili. Filter reset karein ya free
-                alert set karein.
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTimeWindow("all");
-                    setDiscipline("all");
-                    setQuery("");
-                  }}
-                  className="px-4 h-11 min-h-[44px] rounded-lg bg-surface-container text-primary text-[14px] font-semibold hover:bg-surface-container-low transition-colors"
-                >
-                  Reset Filters
-                </button>
-                <AlertTriggerButton label="Deadline Alert Lagayein" variant="hero" />
-              </div>
-            </div>
+            <EmptyState
+              actions={
+                <>
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="px-4 h-11 min-h-[44px] rounded-lg border border-outline-variant bg-surface text-primary text-[14px] font-semibold hover:border-primary transition-colors cursor-pointer"
+                  >
+                    Reset Filters
+                  </button>
+                  <AlertTriggerButton label="Deadline Alert Lagayein" variant="hero" />
+                </>
+              }
+            >
+              Is filter mein koi closing-soon listing nahi mili. Filter reset karein ya free
+              alert set karein.
+            </EmptyState>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 border-t border-outline-variant">
               {filtered.map((item) => (
@@ -320,66 +286,53 @@ export function ClosingSoonView({
         </div>
 
         {/* Sticky Right Sidebar */}
-        <aside aria-label="Alert aur sawalat" className="lg:col-span-4 flex flex-col gap-5 lg:sticky lg:top-20">
+        <aside aria-label="Alert aur sawalat" className="lg:col-span-4 flex flex-col gap-6 lg:sticky lg:top-20">
           <SidebarAlertBox orgLabel="Closing Soon Deadlines" cityLabel="All Pakistan" />
 
-          {/* 1-Tap WhatsApp Study Circle Share */}
-          <div className="bg-surface-container-lowest p-5 rounded-lg border border-surface-container flex flex-col gap-3">
-            <div className="flex items-center gap-2">
-              <Share2 className="w-5 h-5 text-primary" />
-              <h2 className="text-[20px] text-on-surface font-bold">
-                Dostoun Ko Aakhri Tareekh Yaad Karwayein
+          {/* One quiet panel: share + FAQ, hairline between groups (C3) */}
+          <div className="bg-surface p-5 rounded-lg border border-outline-variant flex flex-col gap-6">
+            <section className="flex flex-col gap-3">
+              <h2 className="text-[18px] font-semibold text-on-surface leading-snug flex items-start gap-2">
+                <Share2 aria-hidden="true" className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                <span>Dostoun Ko Aakhri Tareekh Yaad Karwayein</span>
               </h2>
-            </div>
-            <p className="text-[14px] text-on-surface-variant">
-              Apnay study groups aur WhatsApp circles ko alert karein taake kisi ki application
-              miss na ho.
-            </p>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full h-11 px-4 rounded-lg bg-primary text-on-primary text-[14px] font-bold hover:bg-ink transition-colors flex items-center justify-center gap-2"
-            >
-              <Share2 className="w-4 h-4" />
-              <span>Share on WhatsApp Study Circle</span>
-            </a>
-          </div>
+              <p className="text-[14px] text-on-surface-variant leading-relaxed">
+                Apnay study groups aur WhatsApp circles ko alert karein taake kisi ki application
+                miss na ho.
+              </p>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full min-h-[44px] px-4 rounded-lg border border-primary bg-surface text-primary text-[14px] font-semibold hover:bg-surface-container-low transition-colors flex items-center justify-center gap-2"
+              >
+                <Share2 aria-hidden="true" className="w-4 h-4" />
+                <span>Share on WhatsApp Study Circle</span>
+              </a>
+            </section>
 
-          {/* Deadlines FAQ Accordion */}
-          <div className="bg-surface-container-lowest p-5 rounded-lg border border-surface-container flex flex-col gap-3">
-            <h2 className="text-[20px] text-on-surface font-bold flex items-center gap-2">
-              <HelpCircle className="w-4 h-4 text-primary" />
-              <span>Ahem Sawalat (Deadlines FAQ)</span>
-            </h2>
-            <div className="flex flex-col gap-2">
-              {DEADLINE_FAQS.map((item) => (
-                <details
-                  key={item.q}
-                  className="group bg-surface-container-low rounded-lg p-3 open:bg-surface-container transition-colors"
-                >
-                  <summary className="text-[14px] font-bold text-on-surface cursor-pointer list-none flex items-center justify-between gap-2">
-                    <span>{item.q}</span>
-                    <ChevronDown className="w-4 h-4 text-on-surface-variant shrink-0 transition-transform group-open:rotate-180" />
-                  </summary>
-                  <p className="mt-2 pt-2 border-t border-surface-container-high text-[14px] text-on-surface-variant leading-relaxed">
-                    {item.a}
-                  </p>
-                </details>
-              ))}
-            </div>
+            <section className="border-t border-outline-variant pt-6 flex flex-col gap-2">
+              <h2 className="text-[18px] font-semibold text-on-surface leading-snug flex items-start gap-2">
+                <HelpCircle aria-hidden="true" className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+                <span>Ahem Sawalat (Deadlines FAQ)</span>
+              </h2>
+              <div className="divide-y divide-outline-variant">
+                {DEADLINE_FAQS.map((item) => (
+                  <details key={item.q} className="group py-1">
+                    <summary className="text-[14px] font-semibold text-on-surface cursor-pointer list-none flex items-center justify-between gap-2 min-h-[44px] py-2">
+                      <span>{item.q}</span>
+                      <ChevronDown aria-hidden="true" className="w-4 h-4 text-on-surface-variant shrink-0 transition-transform group-open:rotate-180" />
+                    </summary>
+                    <p className="pb-3 text-[14px] text-on-surface-variant leading-relaxed">
+                      {item.a}
+                    </p>
+                  </details>
+                ))}
+              </div>
+            </section>
           </div>
         </aside>
       </div>
-
-      {/* Disclaimer */}
-      <p className="pt-3 mt-1 border-t border-outline-variant text-[14px] text-on-surface-variant leading-relaxed flex items-start gap-2">
-        <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-1" />
-        <span>
-          DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
-          official advert se confirm karein.
-        </span>
-      </p>
 
       {/* End-of-page alert CTA (in flow) */}
       <div className="md:hidden bg-surface border border-outline-variant rounded-lg px-4 py-3 flex items-center justify-between gap-2">

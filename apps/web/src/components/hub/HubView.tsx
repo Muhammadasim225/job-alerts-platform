@@ -11,6 +11,7 @@ import {
 import type { HubDetail, ListingSummary } from "@/lib/api/types";
 import { daysLeftPkt, formatFullDate, formatShortDate, listingHref } from "@/lib/domain/dates";
 import { ListingCard } from "@/components/listing/ListingCard";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 import { HubFilterBar } from "./HubFilterBar";
 
@@ -78,20 +79,7 @@ export function HubView({
 
       {/* Breadcrumbs */}
       <div className="px-4 md:px-8 pt-4 pb-1">
-        <nav
-          aria-label="Breadcrumb"
-          className="flex items-center gap-2 text-on-surface-variant text-[14px] font-semibold"
-        >
-          <Link className="hover:text-primary transition-colors" href="/">
-            Home
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-          <Link className="hover:text-primary transition-colors" href="/jobs">
-            Jobs
-          </Link>
-          <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-          <span className="text-primary font-semibold">{hub.label}</span>
-        </nav>
+        <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Jobs", href: "/jobs" }, { label: hub.label }]} />
       </div>
 
       {/* Hub Hero Context */}
@@ -117,7 +105,7 @@ export function HubView({
               <span className="font-bold text-primary">{hub.open_count} open vacancies</span>
               {closingSoonCount > 0 && (
                 <>
-                  <span className="text-on-surface-variant">•</span>
+                  <span aria-hidden="true" className="text-on-surface-variant self-center leading-none select-none">•</span>
                   <span className="text-urgent-text font-semibold">
                     {closingSoonCount} closing this week
                   </span>
@@ -323,16 +311,7 @@ export function HubView({
         </div>
       </section>
 
-      {/* Disclaimer */}
-      <p className="mt-6 px-4 md:px-8 pt-3 border-t border-outline-variant text-[14px] text-on-surface-variant leading-relaxed flex items-start gap-2">
-        <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-1" />
-        <span>
-          DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
-          official advert se confirm karein.
-        </span>
-      </p>
-
-      {/* End-of-page alert CTA (in flow; bottom nav is the only fixed layer) */}
+            {/* End-of-page alert CTA (in flow; bottom nav is the only fixed layer) */}
       <div className="md:hidden px-4 mt-6">
         <div className="bg-primary text-on-primary rounded-lg p-3 px-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">

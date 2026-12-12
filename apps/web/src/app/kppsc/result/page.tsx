@@ -1,20 +1,10 @@
 import type { Metadata } from "next";
 import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
-import {
-  BellRing,
-  Building2,
-  ChevronDown,
-  ChevronRight,
-  CreditCard,
-  ExternalLink,
-  FileText,
-  Share2,
-  ShieldCheck,
-  Zap,
-} from "lucide-react";
+import { BellRing, Building2, ChevronDown, ChevronRight, CreditCard, ExternalLink, FileText, Share2, Zap } from "lucide-react";
 import { getListings } from "@/lib/api/client";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { CommissionResultFeed } from "@/components/commission/CommissionResultFeed";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 
@@ -141,24 +131,7 @@ export default async function KppscResultPage() {
         {/* Top Context & Verification Header */}
         <section className="bg-surface-container-lowest rounded-lg p-5 md:p-7 border border-surface-container flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <nav
-              aria-label="Breadcrumb"
-              className="flex items-center gap-2 text-[14px] font-semibold text-on-surface-variant overflow-x-auto whitespace-nowrap"
-            >
-              <Link href="/" className="hover:text-primary transition-colors">
-                Home
-              </Link>
-              <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-              <Link href="/commissions" className="hover:text-primary transition-colors">
-                Commissions
-              </Link>
-              <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-              <Link href="/org/kppsc" className="hover:text-primary transition-colors">
-                KPPSC (Khyber Pakhtunkhwa)
-              </Link>
-              <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-              <span className="text-primary font-bold">Results 2026</span>
-            </nav>
+            <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Commissions", href: "/commissions" }, { label: "KPPSC (Khyber Pakhtunkhwa)", href: "/org/kppsc" }, { label: "Results 2026" }]} />
 
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-fixed text-on-secondary-fixed text-[14px] font-semibold">
               <span className="w-2 h-2 rounded-full bg-primary" />
@@ -415,26 +388,11 @@ export default async function KppscResultPage() {
               </div>
             </div>
 
-            {/* Civic Integrity Notice */}
-            <div className="bg-surface-container-low rounded-lg p-4 flex flex-col gap-1 text-[14px] text-on-surface-variant">
-              <div className="flex items-center gap-2 text-primary font-bold">
-                <ShieldCheck className="w-4 h-4" />
-                <span>Civic Integrity Notice</span>
-              </div>
-              <p>
-                DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
-              </p>
-            </div>
-          </aside>
+                      </aside>
         </div>
       </div>
 
-      {/* Disclaimer */}
-      <p className="max-w-[1140px] w-full mx-auto px-4 md:px-8 text-[14px] text-on-surface-variant leading-relaxed">
-        DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
-      </p>
-
-      {/* Mobile Sticky Bottom Alert Bar */}
+            {/* Mobile Sticky Bottom Alert Bar */}
       <div className="md:hidden mx-4 mt-6 px-4 py-3 bg-surface border border-outline-variant rounded-lg flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <BellRing className="w-5 h-5 text-tertiary-fixed-dim shrink-0" />

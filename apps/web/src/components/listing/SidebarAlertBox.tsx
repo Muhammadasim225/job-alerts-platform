@@ -54,11 +54,11 @@ export function SidebarAlertBox({
   return (
     <div className="rounded-lg border border-outline-variant bg-primary p-5 text-on-primary">
       <div className="flex items-start gap-3">
-        <Mail className="mt-1 w-5 h-5 text-tertiary-fixed-dim shrink-0" aria-hidden="true" />
+        <Mail className="mt-0.5 w-5 h-5 text-tertiary-fixed-dim shrink-0" aria-hidden="true" />
         <div>
-          <p className="text-[16px] font-bold leading-snug text-on-primary">
+          <h2 className="text-[18px] font-semibold leading-snug text-on-primary">
             {orgLabel} &amp; {cityLabel} Email Alerts
-          </p>
+          </h2>
           <p className="mt-1 text-[14px] leading-relaxed text-on-primary">
             Roll number slip, interview date aur naye jobs ki email alert muft haasil karein.
           </p>

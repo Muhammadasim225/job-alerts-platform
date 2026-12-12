@@ -10,13 +10,13 @@ import {
   FileText,
   Fingerprint,
   HelpCircle,
-  Home,
   Map,
   Share2,
   ShieldCheck,
 } from "lucide-react";
 import { getListings } from "@/lib/api/client";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { RegionalResultFeed } from "@/components/commission/RegionalResultFeed";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 
@@ -155,21 +155,7 @@ export default async function AjkpscGbpscResultPage() {
       {/* Top Breadcrumb & Verification Strip */}
       <div className="w-full bg-surface-container-low/60 border-b border-outline-variant py-3">
         <div className="max-w-[1140px] mx-auto px-4 md:px-8 flex flex-wrap items-center justify-between gap-2 text-[14px] font-semibold">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex items-center gap-2 text-on-surface-variant overflow-x-auto whitespace-nowrap"
-          >
-            <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
-              <Home className="w-3.5 h-3.5" />
-              <span>Home</span>
-            </Link>
-            <span>›</span>
-            <Link href="/commissions" className="hover:text-primary transition-colors">
-              Commissions
-            </Link>
-            <span>›</span>
-            <span className="text-primary font-bold">AJKPSC &amp; GBPSC Results 2026</span>
-          </nav>
+          <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Commissions", href: "/commissions" }, { label: "AJKPSC & GBPSC Results 2026" }]} />
 
           <div className="inline-flex items-center gap-2 bg-surface-container-lowest px-3 py-1 rounded-full text-secondary border border-outline-variant tabular-nums text-[14px]">
             <span>Official portal: ajkpsc.gov.pk. Result official website se confirm karein</span>
@@ -392,24 +378,10 @@ export default async function AjkpscGbpscResultPage() {
             </div>
           </div>
 
-          {/* Civic Integrity */}
-          <div className="bg-surface-container rounded-lg p-4 border border-outline-variant flex items-start gap-3 text-on-surface-variant text-[14px]">
-            <ShieldCheck className="w-5 h-5 text-primary shrink-0 mt-1" />
-            <div>
-              <strong className="text-on-surface block mb-1">
-                DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
-              </strong>
-            </div>
-          </div>
-        </aside>
+                  </aside>
       </div>
 
-      {/* Disclaimer */}
-      <p className="max-w-[1140px] w-full mx-auto px-4 md:px-8 text-[14px] text-on-surface-variant leading-relaxed">
-        DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
-      </p>
-
-      {/* Mobile Sticky Bottom Alert Bar */}
+            {/* Mobile Sticky Bottom Alert Bar */}
       <div className="md:hidden mx-4 mt-6 px-4 py-3 bg-surface border border-outline-variant rounded-lg flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <BellRing className="w-5 h-5 text-tertiary-fixed-dim shrink-0" />

@@ -1,16 +1,8 @@
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  ChevronDown,
-  ChevronRight,
-  ExternalLink,
-  HelpCircle,
-  Home,
-  Info,
-  Megaphone,
-} from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronRight, ExternalLink, HelpCircle, Megaphone } from "lucide-react";
 import type { ListingSummary } from "@/lib/api/types";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 import { CommissionLifecycleTabs } from "./CommissionLifecycleTabs";
 
@@ -115,25 +107,13 @@ export function CommissionHubView({
       {/* 1. TOP HEADER & BREADCRUMBS */}
       <section className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-y-2">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex items-center gap-2 text-[14px] font-semibold text-on-surface-variant"
-          >
-            <Link className="hover:text-primary flex items-center gap-1" href="/">
-              <Home className="w-3.5 h-3.5" />
-              <span>Home</span>
-            </Link>
-            <span className="text-on-surface-variant">›</span>
-            <Link className="hover:text-primary" href="/commissions">
-              Commissions
-            </Link>
-            {config.slug !== "commissions" && (
-              <>
-                <span className="text-on-surface-variant">›</span>
-                <span className="text-primary font-bold">{config.shortName}</span>
-              </>
-            )}
-          </nav>
+          <Breadcrumb
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Commissions", href: config.slug !== "commissions" ? "/commissions" : undefined },
+              ...(config.slug !== "commissions" ? [{ label: config.shortName }] : []),
+            ]}
+          />
         </div>
 
         <header className="flex flex-col gap-2">
@@ -145,7 +125,7 @@ export function CommissionHubView({
             <span className="tabular-nums font-semibold text-on-surface">{total} open jobs</span>
             {config.officialUrl && (
               <>
-                <span className="text-on-surface-variant">·</span>
+                <span aria-hidden="true" className="text-on-surface-variant self-center leading-none select-none">·</span>
                 <a
                   href={config.officialUrl}
                   rel="noopener"
@@ -365,21 +345,7 @@ export function CommissionHubView({
             </ul>
           </div>
 
-          {/* Disclaimer Box */}
-          <div className="bg-surface-container-low rounded-lg p-4 border border-outline-variant">
-            <div className="flex items-start gap-3">
-              <Info className="w-5 h-5 text-primary-container shrink-0 mt-1" />
-              <div>
-                <h4 className="text-[14px] font-bold text-on-surface mb-1">
-                  Ahem Note
-                </h4>
-                <p className="text-[14px] text-on-surface-variant leading-relaxed">
-                  DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
-                </p>
-              </div>
-            </div>
-          </div>
-        </aside>
+                  </aside>
       </div>
     </div>
   );

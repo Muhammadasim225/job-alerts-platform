@@ -1,23 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
-import {
-  BellRing,
-  Building2,
-  ChevronDown,
-  ChevronRight,
-  ClipboardCheck,
-  ExternalLink,
-  HelpCircle,
-  Home,
-  Search,
-  Share2,
-  ShieldCheck,
-} from "lucide-react";
+import { BellRing, Building2, ChevronDown, ClipboardCheck, ExternalLink, HelpCircle, Search, Share2 } from "lucide-react";
 import type { ListingSummary } from "@/lib/api/types";
 import { formatFullDate } from "@/lib/domain/dates";
 import { ListingCard } from "@/components/listing/ListingCard";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 
@@ -192,30 +180,7 @@ export function FederalOrgsHubView({
       />
 
       {/* Breadcrumbs */}
-      <nav aria-label="Breadcrumb" className="pt-4">
-        <ol className="flex items-center gap-2 text-[14px] font-semibold text-on-surface-variant flex-wrap">
-          <li>
-            <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
-              <Home className="w-3.5 h-3.5" />
-              <span>Home</span>
-            </Link>
-          </li>
-          <li>
-            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-          </li>
-          <li>
-            <Link href="/idare" className="hover:text-primary transition-colors">
-              Idare (Organizations)
-            </Link>
-          </li>
-          <li>
-            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-          </li>
-          <li aria-current="page" className="text-primary font-bold truncate">
-            NADRA, FIA &amp; Armed Forces Hub 2026
-          </li>
-        </ol>
-      </nav>
+      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Idare (Organizations)", href: "/idare" }, { label: "NADRA, FIA & Armed Forces Hub 2026" }]} />
 
       {/* Header */}
       <header className="flex flex-col gap-2">
@@ -429,16 +394,7 @@ export function FederalOrgsHubView({
         </aside>
       </div>
 
-      {/* Disclaimer */}
-      <p className="pt-3 mt-1 border-t border-outline-variant text-[14px] text-on-surface-variant leading-relaxed flex items-start gap-2">
-        <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-1" />
-        <span>
-          DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
-          official advert se confirm karein.
-        </span>
-      </p>
-
-      {/* Mobile Sticky Bottom Alert Hook Bar */}
+            {/* Mobile Sticky Bottom Alert Hook Bar */}
       <aside className="md:hidden bg-surface border border-outline-variant rounded-lg px-4 py-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <BellRing className="w-4 h-4 text-tertiary-fixed-dim shrink-0" />

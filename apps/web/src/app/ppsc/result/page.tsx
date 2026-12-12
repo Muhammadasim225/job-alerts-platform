@@ -1,20 +1,10 @@
 import type { Metadata } from "next";
 import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
-import {
-  ArrowRight,
-  BellRing,
-  Building2,
-  CheckCircle2,
-  ChevronDown,
-  ChevronRight,
-  CreditCard,
-  ExternalLink,
-  FileCheck2,
-  Share2,
-} from "lucide-react";
+import { ArrowRight, BellRing, Building2, CheckCircle2, ChevronDown, CreditCard, ExternalLink, FileCheck2, Share2 } from "lucide-react";
 import { getListings } from "@/lib/api/client";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 import { PpscResultFeed } from "@/components/ppsc/PpscResultFeed";
 
@@ -151,24 +141,7 @@ export default async function PpscResultPage() {
       {/* Top Operational Alert Banner & Breadcrumb Segment */}
       <section className="w-full bg-surface-container-low border-b border-surface-container">
         <div className="max-w-[1140px] mx-auto px-4 md:px-8 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-2 text-[14px] font-semibold text-on-surface-variant"
-          >
-            <Link href="/" className="hover:text-primary transition-colors">
-              Home
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-            <Link href="/commissions" className="hover:text-primary transition-colors">
-              Commissions
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-            <Link href="/ppsc" className="hover:text-primary transition-colors">
-              PPSC (Punjab Public Service Commission)
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-            <span className="text-primary font-bold">Written Test Results 2026</span>
-          </nav>
+          <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Commissions", href: "/commissions" }, { label: "PPSC (Punjab Public Service Commission)", href: "/ppsc" }, { label: "Written Test Results 2026" }]} />
 
           <div className="inline-flex items-center gap-2 bg-surface-container-lowest px-3 py-1 rounded-full border border-outline-variant self-start lg:self-auto">
             <span className="tabular-nums text-[14px] text-on-surface">
@@ -442,21 +415,10 @@ export default async function PpscResultPage() {
             </div>
           </div>
 
-          {/* Civic Charter */}
-          <div className="bg-surface-container-low/60 rounded-lg p-4 border border-surface-container text-on-surface-variant flex flex-col gap-1">
-            <p className="text-[14px] leading-relaxed">
-              DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
-            </p>
-          </div>
-        </aside>
+                  </aside>
       </div>
 
-      {/* Disclaimer */}
-      <p className="max-w-[1140px] w-full mx-auto px-4 md:px-8 text-[14px] text-on-surface-variant leading-relaxed">
-        DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
-      </p>
-
-      {/* End-of-page alert CTA (in flow; bottom nav is the only fixed layer) */}
+            {/* End-of-page alert CTA (in flow; bottom nav is the only fixed layer) */}
       <div className="md:hidden mx-4 mt-6 px-4 py-3 bg-surface border border-outline-variant rounded-lg flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <BellRing className="w-5 h-5 text-tertiary-fixed-dim shrink-0" />

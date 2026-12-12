@@ -72,7 +72,7 @@ export function ListingCard({
   const metaRest = [bps, location].filter(Boolean).join(" · ");
 
   return (
-    <article className="relative py-4 border-b border-outline-variant flex flex-col gap-1">
+    <article className="relative h-full py-4 border-b border-outline-variant flex flex-col gap-1">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[14px] text-on-surface-variant font-medium truncate">
           {orgLabel}
@@ -98,7 +98,7 @@ export function ListingCard({
         </Link>
       </TitleTag>
 
-      <p className="text-[14px] text-on-surface-variant tabular-nums">
+      <p className="mt-auto pt-1 text-[14px] text-on-surface-variant tabular-nums">
         <span className={isUrgent ? "font-bold text-urgent-text" : "font-semibold text-on-surface"}>
           {fullDate ? `Last date ${fullDate}` : "Last date advert par hai"}
         </span>

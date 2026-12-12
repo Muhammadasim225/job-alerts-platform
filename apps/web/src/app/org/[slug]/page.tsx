@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Building2, ExternalLink, Home } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { getOrgDetail } from "@/lib/api/client";
 import { ListingCard } from "@/components/listing/ListingCard";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
 
@@ -67,25 +68,14 @@ export default async function OrgHubPage({
   };
 
   return (
-    <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 py-5 flex flex-col gap-5">
+    <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 py-5 flex flex-col gap-4">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
         type="application/ld+json"
       />
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[14px] font-semibold text-on-surface-variant">
-        <Link className="hover:text-primary flex items-center gap-1" href="/">
-          <Home className="w-3.5 h-3.5" />
-          <span>Home</span>
-        </Link>
-        <span>›</span>
-        <span className="text-primary">{label}</span>
-      </nav>
+      <Breadcrumb items={[{ label: "Home", href: "/" }, { label }]} />
 
-      <header className="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant flex flex-col gap-3">
-        <div className="flex items-center gap-2 text-primary text-[14px] font-semibold ">
-          <Building2 className="w-4 h-4" />
-          <span>{org.kind}</span>
-        </div>
+      <header className="bg-surface p-5 rounded-lg border border-outline-variant flex flex-col gap-3">
         <h1 className="text-[24px] md:text-[30px] font-bold text-ink leading-tight">
           {org.name}{" "}
           {org.short_name && org.short_name.toLowerCase() !== org.name.toLowerCase()
@@ -93,34 +83,30 @@ export default async function OrgHubPage({
             : ""}{" "}
           Jobs 2026
         </h1>
-        <div className="flex flex-wrap items-center gap-3 text-[14px] text-on-surface-variant">
-          <span>
-            <strong className="text-primary">{open_count}</strong> open
-          </span>
-          <span>•</span>
-          <span>{closed_count} archived</span>
+        <p className="text-[14px] text-on-surface-variant tabular-nums">
+          <strong className="text-primary">{open_count}</strong> open · {closed_count} archived
           {org.official_url && (
             <>
-              <span>•</span>
+              {" · "}
               <a
                 href={org.official_url}
                 rel="noopener"
                 target="_blank"
-                className="text-primary font-semibold inline-flex items-center gap-1 hover:underline"
+                className="text-primary font-semibold hover:underline"
               >
-                <span>Official Website</span>
-                <ExternalLink className="w-3.5 h-3.5" />
+                Official Website
+                <ExternalLink aria-hidden="true" className="w-3.5 h-3.5 inline-block ml-1 -mt-0.5" />
               </a>
             </>
           )}
-        </div>
+        </p>
         <div>
           <AlertTriggerButton label={`${label} Jobs Alert Lagayein`} variant="secondary" />
         </div>
       </header>
 
       <section className="flex flex-col gap-3">
-        <h2 className="text-[20px] font-semibold text-on-surface">
+        <h2 className="text-[20px] font-bold text-on-surface">
           All Listings ({listings.total})
         </h2>
         {listings.items.length > 0 ? (
@@ -130,16 +116,12 @@ export default async function OrgHubPage({
             ))}
           </div>
         ) : (
-          <div className="p-4 bg-surface-container-lowest rounded-lg border border-outline-variant text-[14px] text-on-surface-variant">
+          <EmptyState>
             Is waqt {label} ki koi listing database mein mojood nahi. Nayi asami aate hi yahan update hogi.
-          </div>
+          </EmptyState>
         )}
       </section>
 
-      <p className="pt-3 mt-1 border-t border-outline-variant text-[14px] text-on-surface-variant leading-relaxed">
-        DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
-        official advert se confirm karein.
-      </p>
     </div>
   );
 }

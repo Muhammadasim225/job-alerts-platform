@@ -1,24 +1,8 @@
 import type { Metadata } from "next";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
-import {
-  AlarmClock,
-  BadgeCheck,
-  BellRing,
-  CheckCircle2,
-  ChevronDown,
-  ChevronRight,
-  Crosshair,
-  FileCheck2,
-  Gavel,
-  Link2,
-  MailCheck,
-  MapPin,
-  Receipt,
-  ShieldCheck,
-  SlidersHorizontal,
-  Sparkles,
-} from "lucide-react";
+import { AlarmClock, BadgeCheck, BellRing, CheckCircle2, ChevronDown, Crosshair, FileCheck2, Gavel, Link2, MailCheck, MapPin, Receipt, ShieldCheck, SlidersHorizontal, Sparkles } from "lucide-react";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
 
@@ -93,16 +77,7 @@ export default function HowItWorksPage() {
       {/* Section 1: Hero */}
       <section className="w-full max-w-[1140px] mx-auto px-4 md:px-8 pt-6 pb-12">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex items-center gap-2 text-[14px] font-semibold text-on-surface-variant"
-          >
-            <Link href="/" className="hover:text-primary transition-colors">
-              Home
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-            <span className="text-primary">How DeadlineBell Works</span>
-          </nav>
+          <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "How DeadlineBell Works" }]} />
 
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-low text-primary text-[14px] font-semibold">
             <BadgeCheck className="w-4 h-4 text-primary" />

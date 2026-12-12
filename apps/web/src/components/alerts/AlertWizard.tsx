@@ -3,22 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  AlarmClock,
-  ArrowLeft,
-  Bell,
-  BellRing,
-  Check,
-  CheckCircle2,
-  ChevronRight,
-  Info,
-  Loader2,
-  Mail,
-  RefreshCw,
-  Shield,
-  ShieldCheck,
-  SlidersHorizontal,
-} from "lucide-react";
+import { AlarmClock, ArrowLeft, Bell, BellRing, Check, CheckCircle2, ChevronRight, Loader2, Mail, RefreshCw, Shield, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { z } from "zod";
 import type { ListingSummary } from "@/lib/api/types";
 import { formatFullDate, listingHref } from "@/lib/domain/dates";
@@ -237,66 +222,69 @@ export function AlertWizard({
         </span>
       </div>
 
-      {/* Trust Ribbon */}
-      <div className="flex items-center justify-between bg-surface-container-low px-4 py-2 rounded-full">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="w-[18px] h-[18px] text-primary" />
-          <span className="text-[14px] font-semibold text-primary">
-            Muft alert · No spam
-          </span>
-        </div>
-        <span className="tabular-nums text-[14px] font-bold text-secondary">
-          {liveCount} open matches
-        </span>
-      </div>
-
-      {/* Stepper & Progress Context */}
-      <div className="bg-surface-container-lowest p-4 rounded-lg flex flex-col gap-3">
-        <div className="grid grid-cols-3 gap-2">
+      {/* One panel: progress + step summaries + trust line (S5).
+          Three equal columns so summaries never wrap under each other;
+          Delivery is step 3 with a numbered circle, not a bare dot. */}
+      <div className="bg-surface border border-outline-variant p-4 rounded-lg flex flex-col gap-4">
+        <div className="grid grid-cols-3 gap-2" aria-hidden="true">
           {[1, 2, 3].map((s) => (
             <div
               key={s}
-              className={`h-1.5 rounded-full ${
-                s <= step ? "bg-primary" : "bg-surface-container-low"
-              }`}
+              className={`h-1.5 rounded-full ${s <= step ? "bg-primary" : "bg-surface-container-low"}`}
             />
           ))}
         </div>
 
-        <div className="flex items-center justify-between text-[14px]">
+        <div className="grid grid-cols-3 gap-2 text-[14px]">
           <button
             onClick={() => setStep(1)}
             type="button"
-            className="flex items-center gap-1 text-on-surface-variant hover:text-primary cursor-pointer"
+            aria-current={step === 1 ? "step" : undefined}
+            className="flex flex-col items-start gap-1 min-h-[44px] text-left cursor-pointer rounded-lg"
           >
-            <span className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
-              {step > 1 ? (
-                <Check className="w-3.5 h-3.5 text-primary" />
-              ) : (
-                <span className="text-[14px] font-bold text-primary">1</span>
-              )}
+            <span className="flex items-center gap-1.5 font-semibold text-on-surface">
+              <span className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                {step > 1 ? (
+                  <Check className="w-3.5 h-3.5 text-primary" />
+                ) : (
+                  <span className="text-[14px] font-bold text-primary">1</span>
+                )}
+              </span>
+              Ilaqa
             </span>
-            <span className="truncate max-w-[110px]">{step1Summary}</span>
+            <span className="text-on-surface-variant truncate max-w-full">{step1Summary}</span>
           </button>
 
           <button
             onClick={() => setStep(2)}
             type="button"
-            className="flex items-center gap-1 text-on-surface-variant hover:text-primary cursor-pointer"
+            aria-current={step === 2 ? "step" : undefined}
+            className="flex flex-col items-start gap-1 min-h-[44px] text-left cursor-pointer rounded-lg"
           >
-            <span className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center">
-              {step > 2 ? (
-                <Check className="w-3.5 h-3.5 text-primary" />
-              ) : (
-                <span className="text-[14px] font-bold text-primary">2</span>
-              )}
+            <span className="flex items-center gap-1.5 font-semibold text-on-surface">
+              <span className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                {step > 2 ? (
+                  <Check className="w-3.5 h-3.5 text-primary" />
+                ) : (
+                  <span className="text-[14px] font-bold text-primary">2</span>
+                )}
+              </span>
+              Umar
             </span>
-            <span>{step2Summary}</span>
+            <span className="text-on-surface-variant truncate max-w-full">{step2Summary}</span>
           </button>
 
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-primary" />
-            <span className="text-primary font-semibold">Delivery</span>
+          <div
+            aria-current={step === 3 ? "step" : undefined}
+            className="flex flex-col items-start gap-1 min-h-[44px]"
+          >
+            <span className="flex items-center gap-1.5 font-semibold text-on-surface">
+              <span className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                <span className="text-[14px] font-bold text-primary">3</span>
+              </span>
+              Delivery
+            </span>
+            <span className="text-on-surface-variant">Email alert</span>
           </div>
         </div>
 
@@ -314,6 +302,16 @@ export function AlertWizard({
           >
             {step === 1 ? "Done" : "Edit"}
           </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-4 border-t border-outline-variant pt-3">
+          <span className="flex items-center gap-2 text-[14px] font-semibold text-primary">
+            <ShieldCheck aria-hidden="true" className="w-5 h-5" />
+            Muft alert · No spam
+          </span>
+          <span className="tabular-nums text-[14px] font-bold text-on-surface-variant">
+            {liveCount} open matches
+          </span>
         </div>
       </div>
 
@@ -337,10 +335,10 @@ export function AlertWizard({
                     aria-pressed={active}
                     onClick={() => toggleItem(selectedProvinces, p, setSelectedProvinces)}
                     type="button"
-                    className={`px-3 min-h-[44px] rounded-full text-[14px] font-semibold cursor-pointer transition-colors ${
+                    className={`px-3 min-h-[44px] rounded-full border text-[14px] font-semibold cursor-pointer transition-colors ${
                       active
-                        ? "bg-primary text-on-primary"
-                        : "bg-surface-container text-on-surface hover:bg-surface-container-low"
+                        ? "bg-primary border-primary text-on-primary"
+                        : "bg-surface border-outline-variant text-on-surface hover:border-primary hover:text-primary"
                     }`}
                   >
                     {p}
@@ -363,10 +361,10 @@ export function AlertWizard({
                     aria-pressed={active}
                     onClick={() => toggleItem(selectedFields, f.value, setSelectedFields)}
                     type="button"
-                    className={`px-3 min-h-[44px] rounded-full text-[14px] font-semibold cursor-pointer transition-colors ${
+                    className={`px-3 min-h-[44px] rounded-full border text-[14px] font-semibold cursor-pointer transition-colors ${
                       active
-                        ? "bg-primary text-on-primary"
-                        : "bg-surface-container text-on-surface hover:bg-surface-container-low"
+                        ? "bg-primary border-primary text-on-primary"
+                        : "bg-surface border-outline-variant text-on-surface hover:border-primary hover:text-primary"
                     }`}
                   >
                     {f.label}
@@ -405,7 +403,7 @@ export function AlertWizard({
                 max={65}
                 value={age}
                 onChange={(e) => setAge(e.target.value)}
-                className="h-11 px-3 rounded-lg bg-surface-container-low text-[14px] tabular-nums font-semibold outline-none"
+                className="h-11 px-3 rounded-lg bg-surface border border-outline-variant text-[16px] tabular-nums font-semibold outline-none"
               />
             </div>
 
@@ -417,7 +415,7 @@ export function AlertWizard({
                 id="wiz-exp"
                 value={experience}
                 onChange={(e) => setExperience(e.target.value)}
-                className="h-11 px-3 rounded-lg bg-surface-container-low text-[14px] outline-none"
+                className="h-11 px-3 rounded-lg bg-surface border border-outline-variant text-[16px] outline-none"
               >
                 <option value="0">Fresh (0 Saal)</option>
                 <option value="1">1 Saal</option>
@@ -439,7 +437,7 @@ export function AlertWizard({
                 placeholder="e.g. 11"
                 value={bpsMin}
                 onChange={(e) => setBpsMin(e.target.value)}
-                className="placeholder:text-on-surface-variant h-11 px-3 rounded-lg bg-surface-container-low text-[14px] tabular-nums outline-none"
+                className="placeholder:text-on-surface-variant h-11 px-3 rounded-lg bg-surface border border-outline-variant text-[16px] tabular-nums outline-none"
               />
             </div>
 
@@ -455,7 +453,7 @@ export function AlertWizard({
                 placeholder="e.g. 17"
                 value={bpsMax}
                 onChange={(e) => setBpsMax(e.target.value)}
-                className="placeholder:text-on-surface-variant h-11 px-3 rounded-lg bg-surface-container-low text-[14px] tabular-nums outline-none"
+                className="placeholder:text-on-surface-variant h-11 px-3 rounded-lg bg-surface border border-outline-variant text-[16px] tabular-nums outline-none"
               />
             </div>
           </div>
@@ -675,13 +673,6 @@ export function AlertWizard({
         </div>
       )}
 
-      {/* Disclaimer */}
-      <div className="p-4 rounded-lg bg-surface-container-low flex items-start gap-3">
-        <Info className="w-5 h-5 text-secondary shrink-0 mt-1" />
-        <p className="text-[14px] text-on-surface-variant leading-relaxed">
-          DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
-        </p>
-      </div>
-    </div>
+          </div>
   );
 }

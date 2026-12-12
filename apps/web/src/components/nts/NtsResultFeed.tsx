@@ -130,7 +130,7 @@ export function NtsResultFeed({ listings }: { listings: ListingSummary[] }) {
                   </span>
                   {item.posts_count > 0 && (
                     <>
-                      <span>•</span>
+                      <span aria-hidden="true" className="text-on-surface-variant self-center leading-none select-none">•</span>
                       <span className="tabular-nums">{item.posts_count} Posts</span>
                     </>
                   )}

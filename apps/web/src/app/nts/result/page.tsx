@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { getListings } from "@/lib/api/client";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 import { NtsResultFeed } from "@/components/nts/NtsResultFeed";
 
@@ -151,21 +152,7 @@ export default async function NtsResultPage() {
       {/* Top Verification Banner */}
       <section className="w-full bg-surface-container-low border-b border-outline-variant py-3 px-4 md:px-8">
         <div className="max-w-[1140px] mx-auto flex flex-wrap items-center justify-between gap-y-2 text-[14px] font-semibold text-on-surface-variant">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 flex-wrap">
-            <Link href="/" className="hover:text-primary transition-colors">
-              Home
-            </Link>
-            <span className="text-on-surface-variant">/</span>
-            <Link href="/commissions" className="hover:text-primary transition-colors">
-              Commissions
-            </Link>
-            <span className="text-on-surface-variant">/</span>
-            <Link href="/nts" className="hover:text-primary transition-colors">
-              NTS (National Testing Service)
-            </Link>
-            <span className="text-on-surface-variant">/</span>
-            <span className="text-primary font-bold">Results &amp; Merit Lists 2026</span>
-          </nav>
+          <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Commissions", href: "/commissions" }, { label: "NTS (National Testing Service)", href: "/nts" }, { label: "Results & Merit Lists 2026" }]} />
 
           <div className="inline-flex items-center gap-2 tabular-nums text-[14px] text-secondary bg-surface-container-lowest px-3 py-1 rounded-full">
             <span>Official portal: nts.org.pk. Result official website se confirm karein</span>
@@ -397,12 +384,7 @@ export default async function NtsResultPage() {
         </aside>
       </div>
 
-      {/* Disclaimer */}
-      <p className="max-w-[1140px] w-full mx-auto px-4 md:px-8 text-[14px] text-on-surface-variant leading-relaxed">
-        DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
-      </p>
-
-      {/* End-of-page alert CTA (in flow) */}
+            {/* End-of-page alert CTA (in flow) */}
       <div className="md:hidden mx-4 mt-6 bg-surface border border-outline-variant rounded-lg px-4 py-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <span className="w-8 h-8 rounded-full bg-surface-container-low text-tertiary-fixed-dim flex items-center justify-center shrink-0">

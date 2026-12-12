@@ -523,7 +523,7 @@ export function AlertModal() {
                         .filter(Boolean)
                         .map((part, i) => (
                           <span key={i} className="flex items-center gap-2">
-                            {i > 0 && <span>•</span>}
+                            {i > 0 && <span aria-hidden="true" className="text-on-surface-variant self-center leading-none select-none">•</span>}
                             <span>{part}</span>
                           </span>
                         ))}

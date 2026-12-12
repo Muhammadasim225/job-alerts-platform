@@ -1,23 +1,8 @@
-import Link from "next/link";
-import {
-  AlarmClock,
-  BadgeCheck,
-  CalendarClock,
-  CheckCircle2,
-  ChevronDown,
-  Download,
-  ExternalLink,
-  FileText,
-  Home,
-  Info,
-  MapPin,
-  Share2,
-  ShieldCheck,
-  Wallet,
-} from "lucide-react";
+import { AlarmClock, BadgeCheck, CalendarClock, CheckCircle2, ChevronDown, Download, ExternalLink, FileText, Info, MapPin, Share2, Wallet } from "lucide-react";
 import type { ListingDetail } from "@/lib/api/types";
 import { formatFullDate, formatShortDate } from "@/lib/domain/dates";
 import { AdmissionEligibilityChecker } from "@/components/admissions/AdmissionEligibilityChecker";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { AdmissionProgramsTable } from "@/components/admissions/AdmissionProgramsTable";
 import { PrintButton } from "@/components/listing/PrintButton";
 import { ReminderButton } from "@/components/listing/ReminderButton";
@@ -142,27 +127,14 @@ export function AdmissionDetailView({
       {/* Breadcrumb Bar */}
       <section className="w-full bg-surface-container-low py-3 border-b border-outline-variant">
         <div className="max-w-[1140px] mx-auto px-4 md:px-8 flex flex-wrap items-center justify-between gap-2 text-[14px]">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex items-center gap-2 font-semibold text-on-surface-variant overflow-x-auto whitespace-nowrap no-scrollbar"
-          >
-            <Link href="/" className="hover:text-primary flex items-center gap-1">
-              <Home className="w-3.5 h-3.5" />
-              <span>Home</span>
-            </Link>
-            <span className="text-on-surface-variant">›</span>
-            <Link href="/admissions" className="hover:text-primary">
-              Admissions
-            </Link>
-            {listing.cities[0] && (
-              <>
-                <span className="text-on-surface-variant">›</span>
-                <span>{listing.cities[0]}</span>
-              </>
-            )}
-            <span className="text-on-surface-variant">›</span>
-            <span className="text-on-surface font-bold truncate">{orgShort}</span>
-          </nav>
+          <Breadcrumb
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Admissions", href: "/admissions" },
+              ...(listing.cities[0] ? [{ label: listing.cities[0] }] : []),
+              { label: orgShort },
+            ]}
+          />
 
           <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto">
             {updatedDate && (
@@ -249,19 +221,19 @@ export function AdmissionDetailView({
                 <span className="text-on-surface font-semibold">
                   {listing.programs.length} Programs Announced
                 </span>
-                <span className="text-on-surface-variant">•</span>
+                <span aria-hidden="true" className="text-on-surface-variant self-center leading-none select-none">•</span>
               </>
             )}
             <span>{locationText}</span>
             {primaryFee !== null && (
               <>
-                <span className="text-on-surface-variant">•</span>
+                <span aria-hidden="true" className="text-on-surface-variant self-center leading-none select-none">•</span>
                 <span>Fee from Rs. {primaryFee.toLocaleString()}</span>
               </>
             )}
             {shortLastDate && (
               <>
-                <span className="text-on-surface-variant">•</span>
+                <span aria-hidden="true" className="text-on-surface-variant self-center leading-none select-none">•</span>
                 <span className="text-secondary font-semibold">Last Date: {shortLastDate}</span>
               </>
             )}
@@ -616,12 +588,6 @@ export function AdmissionDetailView({
 
           <SidebarAlertBox orgLabel={orgShort} cityLabel={listing.cities[0] || "Pakistan"} />
 
-          <div className="rounded-lg bg-surface-container p-4 text-[14px] text-on-surface-variant flex items-start gap-2">
-            <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-1" />
-            <p>
-              DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
-            </p>
-          </div>
         </aside>
       </div>
 

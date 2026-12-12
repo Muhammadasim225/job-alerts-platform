@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
-import Link from "next/link";
-import { FileText, Home } from "lucide-react";
+import { FileText } from "lucide-react";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
 
@@ -29,17 +29,7 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 py-5 flex flex-col gap-6">
-      <nav
-        aria-label="Breadcrumb"
-        className="flex items-center gap-2 text-[14px] font-semibold text-on-surface-variant"
-      >
-        <Link href="/" className="hover:text-primary flex items-center gap-1">
-          <Home className="w-3.5 h-3.5" />
-          <span>Home</span>
-        </Link>
-        <span className="text-on-surface-variant">›</span>
-        <span className="text-primary font-bold">Terms of Use</span>
-      </nav>
+      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Terms of Use" }]} />
 
       <header className="flex flex-col gap-2 max-w-[65ch]">
         <div className="flex items-center gap-2">

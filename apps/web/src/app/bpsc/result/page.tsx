@@ -1,21 +1,10 @@
 import type { Metadata } from "next";
 import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
-import {
-  BarChart3,
-  BellRing,
-  Building2,
-  ChevronDown,
-  ChevronRight,
-  CreditCard,
-  ExternalLink,
-  FileText,
-  HelpCircle,
-  Share2,
-  ShieldCheck,
-} from "lucide-react";
+import { BarChart3, BellRing, Building2, ChevronDown, ChevronRight, CreditCard, ExternalLink, FileText, HelpCircle, Share2 } from "lucide-react";
 import { getListings } from "@/lib/api/client";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { CommissionResultFeed } from "@/components/commission/CommissionResultFeed";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 
@@ -146,20 +135,7 @@ export default async function BpscResultPage() {
       {/* Top Breadcrumb & Live Validation Bar */}
       <section className="w-full bg-surface-container-low border-b border-surface-container">
         <div className="max-w-[1140px] mx-auto px-4 md:px-8 py-3 flex flex-wrap items-center justify-between gap-2">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex items-center gap-2 text-[14px] font-semibold text-on-surface-variant overflow-x-auto whitespace-nowrap"
-          >
-            <Link href="/" className="hover:text-primary transition-colors">
-              Home
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-            <Link href="/commissions" className="hover:text-primary transition-colors">
-              Commissions (Balochistan)
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-            <span className="text-primary font-bold">BPSC Results 2026</span>
-          </nav>
+          <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Commissions (Balochistan)", href: "/commissions" }, { label: "BPSC Results 2026" }]} />
 
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-low text-on-surface-variant tabular-nums text-[14px]">
             <span className="w-2 h-2 rounded-full bg-primary" />
@@ -426,25 +402,10 @@ export default async function BpscResultPage() {
             </div>
           </div>
 
-          {/* Civic Integrity Disclaimer */}
-          <div className="rounded-lg bg-surface-container-low p-4 flex flex-col gap-1 text-[14px] text-on-surface-variant">
-            <div className="flex items-center gap-2 text-primary font-semibold">
-              <ShieldCheck className="w-4 h-4" />
-              <span>Civic Integrity &amp; Trust</span>
-            </div>
-            <p>
-              DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
-            </p>
-          </div>
-        </aside>
+                  </aside>
       </div>
 
-      {/* Disclaimer */}
-      <p className="max-w-[1140px] w-full mx-auto px-4 md:px-8 text-[14px] text-on-surface-variant leading-relaxed">
-        DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
-      </p>
-
-      {/* Mobile Sticky Bottom Alert Bar */}
+            {/* Mobile Sticky Bottom Alert Bar */}
       <div className="md:hidden mx-4 mt-6 px-4 py-3 bg-surface border border-outline-variant rounded-lg flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <BellRing className="w-5 h-5 text-tertiary-fixed-dim shrink-0" />

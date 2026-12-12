@@ -241,11 +241,11 @@ export function AlertInboxFeed({
                       <span className="tabular-nums font-bold text-urgent-text">
                         Last Date: {formatShortDate(a.listing.last_date) ?? "Open"}
                       </span>
-                      <span>•</span>
+                      <span aria-hidden="true" className="text-on-surface-variant self-center leading-none select-none">•</span>
                       <span>{a.listing.source.toUpperCase()}</span>
                       {a.listing.cities[0] && (
                         <>
-                          <span>•</span>
+                          <span aria-hidden="true" className="text-on-surface-variant self-center leading-none select-none">•</span>
                           <span className="inline-flex items-center gap-1">
                             <MapPin className="w-3.5 h-3.5 text-on-surface-variant" />
                             {a.listing.cities[0]}
@@ -254,7 +254,7 @@ export function AlertInboxFeed({
                       )}
                       {a.matched_posts.length > 0 && (
                         <>
-                          <span>•</span>
+                          <span aria-hidden="true" className="text-on-surface-variant self-center leading-none select-none">•</span>
                           <span className="truncate">{a.matched_posts.join(", ")}</span>
                         </>
                       )}

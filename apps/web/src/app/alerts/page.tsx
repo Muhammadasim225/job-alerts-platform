@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   BellRing,
   CheckCircle2,
-  Home,
   Mail,
   Plus,
   ShieldCheck,
@@ -13,6 +12,7 @@ import {
 import { SESSION_COOKIE } from "@/app/api/auth/verify/route";
 import type { ListingSummary } from "@/lib/api/types";
 import { AlertInboxFeed } from "@/components/alerts/AlertInboxFeed";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { LogoutButton } from "@/components/alerts/LogoutButton";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
@@ -56,30 +56,32 @@ export default async function AlertsInboxPage() {
 
   if (!me || !token) {
     return (
-      <div className="w-full max-w-md mx-auto px-4 py-14 flex flex-col items-center text-center gap-4">
-        <div className="w-14 h-14 rounded-full bg-tertiary-fixed flex items-center justify-center">
-          <BellRing className="w-7 h-7 text-tertiary" />
-        </div>
-        <h1 className="text-[24px] md:text-[30px] font-bold text-on-surface">
-          Apne Free Job Alerts Dekhein
-        </h1>
-        <p className="text-[14px] text-on-surface-variant leading-relaxed">
-          Apna email verify kar ke matching public sector jobs, saved reminders aur inbox alerts ek jagah dekhein. Koi password ya CNIC nahi chahiye.
-        </p>
-        <div className="flex flex-col sm:flex-row items-center gap-3">
-          <Link
-            href="/alerts/new"
-            className="h-12 px-6 bg-primary hover:bg-ink text-on-primary text-[14px] font-semibold rounded-lg inline-flex items-center justify-center gap-2 transition-colors"
-          >
-            <Plus className="w-5 h-5" />
-            <span>Free Alert Setup</span>
-          </Link>
-          <Link
-            href="/signin"
-            className="h-12 px-5 bg-surface-container-low hover:bg-surface-container text-primary text-[14px] font-semibold rounded-lg inline-flex items-center justify-center transition-colors"
-          >
-            Sign In (Email OTP)
-          </Link>
+      <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 py-10">
+        <div className="max-w-[640px] bg-surface border border-outline-variant rounded-lg p-6 flex flex-col items-start gap-4">
+          <div className="w-11 h-11 rounded-full bg-primary-fixed flex items-center justify-center">
+            <BellRing aria-hidden="true" className="w-5 h-5 text-primary" />
+          </div>
+          <h1 className="text-[24px] md:text-[30px] font-bold text-ink leading-tight">
+            Apne Free Job Alerts Dekhein
+          </h1>
+          <p className="text-[16px] text-on-surface-variant leading-relaxed">
+            Apna email verify kar ke matching public sector jobs, saved reminders aur inbox alerts ek jagah dekhein. Koi password ya CNIC nahi chahiye.
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/alerts/new"
+              className="min-h-[44px] px-5 bg-primary hover:bg-ink text-on-primary text-[14px] font-semibold rounded-lg inline-flex items-center justify-center gap-2 transition-colors"
+            >
+              <Plus aria-hidden="true" className="w-5 h-5" />
+              <span>Free Alert Setup</span>
+            </Link>
+            <Link
+              href="/signin"
+              className="min-h-[44px] px-5 border border-outline-variant bg-surface hover:border-primary text-primary text-[14px] font-semibold rounded-lg inline-flex items-center justify-center transition-colors"
+            >
+              Sign In (Email OTP)
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -114,19 +116,7 @@ export default async function AlertsInboxPage() {
       {/* Top Utility Context Bar */}
       <div className="w-full bg-surface-container-lowest border-b border-outline-variant">
         <div className="max-w-[1140px] mx-auto px-4 md:px-8 py-3 flex flex-wrap items-center justify-between gap-2 text-[14px]">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex items-center gap-2 font-semibold text-on-surface-variant"
-          >
-            <Link href="/" className="hover:text-primary flex items-center gap-1">
-              <Home className="w-3.5 h-3.5" />
-              <span>Home</span>
-            </Link>
-            <span className="text-on-surface-variant">/</span>
-            <span>Candidate Account</span>
-            <span className="text-on-surface-variant">/</span>
-            <span className="text-primary font-bold">Aap ke Alerts</span>
-          </nav>
+          <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Candidate Account" }, { label: "Aap ke Alerts" }]} />
         </div>
       </div>
 

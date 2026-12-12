@@ -460,7 +460,7 @@ export function SettingsWorkspace({
                         <span className="tabular-nums">
                           Last Date: {formatShortDate(s.listing.last_date) ?? "Open"}
                         </span>
-                        <span>•</span>
+                        <span aria-hidden="true" className="text-on-surface-variant self-center leading-none select-none">•</span>
                         <span>{s.listing.source.toUpperCase()}</span>
                       </div>
                     </div>

@@ -95,17 +95,16 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
   }
 
   return (
-    <div className="w-full max-w-[480px] bg-surface-container-lowest rounded-lg shadow-2xl border border-outline-variant overflow-hidden">
+    <div className="w-full max-w-[480px] bg-surface rounded-lg border border-outline-variant overflow-hidden">
       <div className="px-5 sm:px-6 pt-3 sm:pt-6 pb-2 flex items-center justify-between gap-2">
         <span className="text-[14px] font-semibold text-on-surface-variant">
           {sent ? "Step 2 / 2 — Code darj karein" : "Step 1 / 2 — Email darj karein"}
         </span>
         <Link
           href="/"
-          aria-label="Band karein"
-          className="w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
+          className="text-[14px] font-semibold text-primary hover:underline min-h-[44px] inline-flex items-center"
         >
-          <X aria-hidden="true" className="w-5 h-5" />
+          Home
         </Link>
       </div>
 
@@ -142,7 +141,7 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
                   placeholder="name@example.com"
                   aria-invalid={error ? true : undefined}
                   aria-describedby={error ? "signin-form-error" : undefined}
-                  className="w-full h-12 pl-9 pr-10 rounded-lg bg-surface-container-low text-on-surface text-[16px] placeholder:text-on-surface-variant focus:outline-none"
+                  className="w-full h-11 pl-9 pr-10 rounded-lg bg-surface border border-outline-variant text-on-surface text-[16px] placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
                 />
                 {email && (
                   <button
@@ -228,7 +227,7 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
           <button
             type="submit"
             disabled={isPending}
-            className="w-full h-12 bg-primary hover:bg-ink text-on-primary rounded-lg text-[14px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
+            className="w-full h-11 min-h-[44px] bg-primary hover:bg-ink text-on-primary rounded-lg text-[14px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer disabled:opacity-60"
           >
             <span>
               {isPending

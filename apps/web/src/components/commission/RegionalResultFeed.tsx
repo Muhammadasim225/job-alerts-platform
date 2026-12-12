@@ -177,7 +177,7 @@ export function RegionalResultFeed({
                   </span>
                   {item.posts_count > 0 && (
                     <>
-                      <span>•</span>
+                      <span aria-hidden="true" className="text-on-surface-variant self-center leading-none select-none">•</span>
                       <span className="tabular-nums font-semibold text-on-surface">
                         {item.posts_count} Vacancies
                       </span>
@@ -185,7 +185,7 @@ export function RegionalResultFeed({
                   )}
                   {bpsText && (
                     <>
-                      <span>•</span>
+                      <span aria-hidden="true" className="text-on-surface-variant self-center leading-none select-none">•</span>
                       <span className="tabular-nums font-semibold text-primary">{bpsText}</span>
                     </>
                   )}

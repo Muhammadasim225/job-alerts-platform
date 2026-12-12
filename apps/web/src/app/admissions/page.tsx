@@ -2,20 +2,10 @@ import type { Metadata } from "next";
 import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
 import { Suspense } from "react";
-import {
-  BellRing,
-  BookOpen,
-  Calendar,
-  ChevronDown,
-  ChevronRight,
-  ExternalLink,
-  Home,
-  Hospital,
-  Info,
-  ShieldCheck,
-} from "lucide-react";
+import { BellRing, BookOpen, Calendar, ChevronDown, ChevronRight, ExternalLink, Hospital, ShieldCheck } from "lucide-react";
 import { getListings } from "@/lib/api/client";
 import { ListingCard } from "@/components/listing/ListingCard";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
 import { AdmissionFilterBar } from "@/components/admissions/AdmissionFilterBar";
 import { AdmissionEligibilityWidget } from "@/components/admissions/AdmissionEligibilityWidget";
@@ -131,17 +121,7 @@ export default async function AdmissionsPage({
 
       {/* Breadcrumbs & Telemetry Header */}
       <div className="px-4 md:px-8 pt-4 pb-3 flex flex-col gap-2">
-        <nav
-          aria-label="Breadcrumb"
-          className="flex items-center gap-2 text-on-surface-variant text-[14px] font-semibold"
-        >
-          <Link className="hover:text-primary flex items-center gap-1" href="/">
-            <Home className="w-3.5 h-3.5" />
-            <span>Home</span>
-          </Link>
-          <span className="text-on-surface-variant">›</span>
-          <span className="text-primary font-bold">Admissions</span>
-        </nav>
+        <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Admissions" }]} />
 
         <div className="flex flex-col md:flex-row md:items-baseline md:justify-between gap-2">
           <h1 className="text-[24px] md:text-[30px] font-bold text-ink tracking-tight leading-tight">
@@ -394,15 +374,6 @@ export default async function AdmissionsPage({
         </aside>
       </div>
 
-      {/* Disclaimer. All viewports */}
-      <div className="px-4 md:px-8 mt-6">
-        <div className="bg-surface-container-low p-4 rounded-lg flex items-start gap-2">
-          <Info className="w-4 h-4 text-on-surface-variant shrink-0 mt-1" />
-          <p className="text-[14px] text-on-surface-variant leading-relaxed">
-            DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
-          </p>
-        </div>
-      </div>
-    </div>
+          </div>
   );
 }

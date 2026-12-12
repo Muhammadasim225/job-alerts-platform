@@ -225,3 +225,54 @@ trust, amber = bell accent only; no cream/serif/sage "tasteful default".
 - **Tokens, not hex:** no hardcoded colour utilities in components
   (logo/OG-image inline styles excepted); emerald only as the Open-chip
   token family; eyebrow uppercase+tracking labels removed.
+
+---
+
+## 9. De-slop Pass 4 Rules (12 Dec 2026, layout-ambiguity audit)
+
+Applied after the 26-defect audit (F/H/P/C/S) + case-study research +
+Filipiuk *UI Design Principles* (`~/workspace/lastbell/work/deslop4/`).
+Root cause fixed: 44px targets stretched boxes without re-aligning
+non-interactive siblings, and every surface invented its own spacing model.
+
+- **Separator dots are never layout items.** Footer legal row has no dots
+  (gap spacing only). Meta rows either carry `·` inline in one text run
+  (baseline by construction) or use an `aria-hidden`, `self-center`,
+  `leading-none` span that cannot float if a sibling grows. A separator
+  must never orphan at a wrap point.
+- **Shared patterns, one model each** (`src/components/common/`):
+  `Breadcrumb` (44px row, ChevronRight separators, `aria-current`,
+  single-line scroll instead of wrap; pages place it first in the
+  `py-5`/`gap-4` container so the H1 lands at the same y),
+  `SectionHeader` (title + optional 44px action link, centred row —
+  never baseline/end mixes), `FilterGroup`/`FilterPill` (label above
+  pills, one `rounded-full` shape, active = filled + check +
+  `aria-pressed`, counts in the label, zero-count disabled, clear-all
+  separate), `EmptyState` (bordered, centred message + actions).
+- **Header is three zones:** brand left, nav centred (`lg:` up; menu
+  button below `lg`), actions right. Active nav = bold + amber underline
+  + `aria-current`, never colour alone. One icon size (20px) in the bar;
+  icon targets get hover backgrounds. Mobile has no search icon in the
+  header by decision (brand + Alert + profile fill 360px); search lives
+  in the drawer ("Search Vacancies") and the bottom-nav Jobs tab.
+- **Footer hierarchy:** column headings white/bold, links muted
+  (`on-primary-container`), every column ends with a "Sab … →" link,
+  brand mark matches the header, one hairline bounds the columns above
+  the legal row. No `mt-8` stacking on page padding.
+- **Grouping by spacing ratio:** section gap (40/56px) > heading-to-
+  content (16px) > within-heading (4–8px). Equal-height grids with
+  unequal lists are banned for browse groups — CSS columns
+  (`md:columns-2`, `break-inside-avoid`) put slack between groups, not
+  inside them. Listing rows pin meta to the row bottom (`mt-auto`) so
+  hairlines align across grid columns.
+- **Filter vs label look:** interactive pills are outlined/filled with a
+  check; status chips stay small filled labels. Sort (pills) and kind
+  (segmented control) on /jobs are labelled and shaped differently.
+  Sidebar = alert box + one quiet panel (hairline groups, 18px headings,
+  flat FAQ), at most one filled action per panel.
+- **Disclaimer placement:** verbatim text in the footer on every page;
+  listing/hub/result surfaces do not repeat it. Content pages (about,
+  how-it-works, privacy, terms, report-error) keep it as page content.
+- **Alignment ship gate:** grayscale screenshots of header/footer/
+  filters + overflow sweep 320–1440 + axe before push. Near-miss
+  alignment (2–6px off) is a defect, not a style choice.

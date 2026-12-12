@@ -10,13 +10,13 @@ import {
   ChevronRight,
   ExternalLink,
   FileText,
-  Home,
   Share2,
   ShieldCheck,
   Users,
 } from "lucide-react";
 import { getListings } from "@/lib/api/client";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { CommissionResultFeed } from "@/components/commission/CommissionResultFeed";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 
@@ -153,25 +153,7 @@ export default async function FpscResultPage() {
       {/* Top Context Header */}
       <section className="w-full bg-surface-container-low py-7 border-b border-surface-container">
         <div className="max-w-[1140px] mx-auto px-4 md:px-8">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex items-center gap-2 text-[14px] font-semibold text-on-surface-variant mb-4 overflow-x-auto whitespace-nowrap py-1"
-          >
-            <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
-              <Home className="w-3.5 h-3.5" />
-              <span>Home</span>
-            </Link>
-            <span className="text-on-surface-variant">/</span>
-            <Link href="/commissions" className="hover:text-primary transition-colors">
-              Commissions
-            </Link>
-            <span className="text-on-surface-variant">/</span>
-            <Link href="/fpsc" className="hover:text-primary transition-colors">
-              FPSC (Federal)
-            </Link>
-            <span className="text-on-surface-variant">/</span>
-            <span className="text-primary font-bold">Results 2026</span>
-          </nav>
+          <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Commissions", href: "/commissions" }, { label: "FPSC (Federal)", href: "/fpsc" }, { label: "Results 2026" }]} />
 
           <div className="flex flex-wrap items-center gap-2 mb-3">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-lowest tabular-nums text-[14px] text-primary">
@@ -426,22 +408,10 @@ export default async function FpscResultPage() {
             </div>
           </div>
 
-          {/* Civic Neutrality */}
-          <div className="bg-surface-container-low rounded-lg p-4 text-on-surface-variant text-[14px] flex items-start gap-2">
-            <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-1" />
-            <span>
-              DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
-            </span>
-          </div>
-        </aside>
+                  </aside>
       </div>
 
-      {/* Disclaimer */}
-      <p className="max-w-[1140px] w-full mx-auto px-4 md:px-8 text-[14px] text-on-surface-variant leading-relaxed">
-        DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
-      </p>
-
-      {/* Mobile Sticky Bottom Alert Bar */}
+            {/* Mobile Sticky Bottom Alert Bar */}
       <div className="md:hidden mx-4 mt-6 px-4 py-3 bg-surface border border-outline-variant rounded-lg flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <BellRing className="w-5 h-5 text-tertiary-fixed-dim shrink-0" />

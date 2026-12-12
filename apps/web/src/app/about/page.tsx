@@ -11,7 +11,6 @@ import {
   Gavel,
   Handshake,
   History,
-  Home,
   Languages,
   Lock,
   Megaphone,
@@ -22,6 +21,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { AboutReportForm } from "@/components/about/AboutReportForm";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
 
@@ -64,17 +64,7 @@ export default function AboutPage() {
 
       {/* Top Breadcrumb Bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav
-          aria-label="Breadcrumb"
-          className="flex items-center gap-2 text-[14px] font-semibold text-on-surface-variant"
-        >
-          <Link href="/" className="hover:text-primary transition-colors flex items-center gap-1">
-            <Home className="w-4 h-4" />
-            <span>Home</span>
-          </Link>
-          <span className="text-on-surface-variant">/</span>
-          <span className="text-on-surface">About DeadlineBell</span>
-        </nav>
+        <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "About DeadlineBell" }]} />
       </div>
 
       {/* Hero Section */}

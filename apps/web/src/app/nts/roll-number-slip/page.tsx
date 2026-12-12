@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { getListings } from "@/lib/api/client";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
 import { NtsRollSlipFeed } from "@/components/nts/NtsRollSlipFeed";
 
@@ -162,24 +163,7 @@ export default async function NtsRollNumberSlipPage() {
       {/* Top Utility Context Bar */}
       <section className="w-full bg-surface-container-low px-4 md:px-8 py-3 border-b border-outline-variant">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-[14px]">
-          <nav
-            aria-label="Breadcrumb"
-            className="flex items-center gap-2 text-on-surface-variant flex-wrap font-semibold"
-          >
-            <Link href="/" className="hover:text-primary transition-colors">
-              Home
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-            <Link href="/commissions" className="hover:text-primary transition-colors">
-              Commissions
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-            <Link href="/nts" className="hover:text-primary transition-colors">
-              NTS (National Testing Service)
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-on-surface-variant" />
-            <span className="text-primary font-bold">Roll Number Slip 2026</span>
-          </nav>
+          <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Commissions", href: "/commissions" }, { label: "NTS (National Testing Service)", href: "/nts" }, { label: "Roll Number Slip 2026" }]} />
 
           <div className="inline-flex items-center gap-2 text-primary bg-surface-container px-3 py-1 rounded-full font-semibold">
             <BadgeCheck className="w-4 h-4 text-primary" />

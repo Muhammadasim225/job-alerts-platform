@@ -11,13 +11,13 @@ import {
   Clock,
   Download,
   ExternalLink,
-  Home,
   Share2,
 } from "lucide-react";
 import { getHubDetail, getListingBySlug, getListings } from "@/lib/api/client";
 import type { ListingDetail } from "@/lib/api/types";
 import { daysLeftPkt, formatBpsRange, formatFullDate, formatShortDate } from "@/lib/domain/dates";
 import { AdmissionDetailView } from "@/components/admissions/AdmissionDetailView";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
 import { HubView } from "@/components/hub/HubView";
 import { PoliceHubView } from "@/components/police/PoliceHubView";
 import { FederalOrgsHubView } from "@/components/idare/FederalOrgsHubView";
@@ -278,34 +278,17 @@ export default async function JobsSlugPage({
       />
 
       {/* Breadcrumb & Utility Bar */}
-      <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 pt-4 pb-3 flex items-center justify-between gap-4">
-        <nav
-          aria-label="Breadcrumbs"
-          className="flex items-center gap-2 text-on-surface-variant text-[14px] font-semibold overflow-x-auto whitespace-nowrap no-scrollbar"
-        >
-          <Link className="hover:text-primary transition-colors flex items-center gap-1 min-h-[44px]" href="/">
-            <Home className="w-3.5 h-3.5" />
-            <span>Home</span>
-          </Link>
-          <span className="text-on-surface-variant">›</span>
-          <Link className="hover:text-primary transition-colors min-h-[44px] inline-flex items-center" href="/jobs">
-            Jobs
-          </Link>
-          {listing.provinces[0] && (
-            <>
-              <span className="text-on-surface-variant">›</span>
-              <Link
-                className="hover:text-primary transition-colors min-h-[44px] inline-flex items-center"
-                href={`/jobs/${listing.provinces[0].toLowerCase().replace(/\s+/g, "-")}`}
-              >
-                {listing.provinces[0]}
-              </Link>
-            </>
-          )}
-          <span className="text-on-surface-variant">›</span>
-          <span className="text-primary font-bold truncate">{orgShort}</span>
-        </nav>
-
+      <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 py-5 flex items-center justify-between gap-4">
+        <Breadcrumb
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Jobs", href: "/jobs" },
+            ...(listing.provinces[0]
+              ? [{ label: listing.provinces[0], href: `/jobs/${listing.provinces[0].toLowerCase().replace(/\s+/g, "-")}` }]
+              : []),
+            { label: orgShort },
+          ]}
+        />
         <div className="hidden md:flex items-center gap-2 flex-shrink-0">
           <PrintButton />
           <ReportErrorButton listingId={listing.id} />
@@ -393,7 +376,7 @@ export default async function JobsSlugPage({
           </div>
 
           {/* Key Facts — spacing and weight carry the grouping, no row borders */}
-          <dl className="pt-2 grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-4">
+          <dl className="pt-2 grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-4 [&>div]:border-t [&>div]:border-outline-variant [&>div]:pt-3">
             <div>
               <dt className="text-[14px] font-medium text-on-surface-variant">Aakhri Tareekh</dt>
               <dd className="tabular-nums text-[16px] text-urgent-text font-bold">
@@ -471,7 +454,7 @@ export default async function JobsSlugPage({
                     {primaryFee !== null ? `Rs. ${primaryFee}/-` : "Official portal par dekhein"}
                   </span>
                 </div>
-                <p className="text-[14px] text-on-surface-variant leading-relaxed">
+                <p className="py-2 border-b border-outline-variant text-[14px] text-on-surface-variant leading-relaxed">
                   Fee hamesha official challan ya PSID se ada karein. Kisi shakhs ke
                   Easypaisa ya JazzCash number par paisay bhejna fraud hai.
                 </p>
@@ -818,11 +801,7 @@ export default async function JobsSlugPage({
           )}
 
           {/* Mobile-only Civic Disclaimer + Report Error */}
-          <div className="md:hidden text-on-surface-variant text-[14px] leading-relaxed flex flex-col gap-2">
-            <p>
-                DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
-                official advert se confirm karein.
-            </p>
+          <div className="md:hidden flex flex-col gap-2">
             <div className="flex justify-end">
               <ReportErrorButton listingId={listing.id} />
             </div>
@@ -833,17 +812,7 @@ export default async function JobsSlugPage({
         <aside className="hidden lg:flex lg:col-span-4 lg:sticky lg:top-20 flex-col gap-4">
           {/* 1. Fast Action Hub */}
           <div className="rounded-lg border border-outline-variant bg-surface p-5 flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-[18px] font-semibold text-on-surface">Apply karein</h2>
-              {(() => {
-                const daysLeft = daysLeftPkt(listing.last_date, listing.days_left);
-                return daysLeft !== null && daysLeft >= 0 && !listing.is_expired ? (
-                  <span className="text-[14px] font-bold text-urgent-text tabular-nums">
-                    {daysLeft === 0 ? "Aaj aakhri din" : `${daysLeft} din baqi`}
-                  </span>
-                ) : null;
-              })()}
-            </div>
+            <h2 className="text-[18px] font-semibold text-on-surface">Apply karein</h2>
 
             <a
               href={applyHref}
@@ -897,13 +866,6 @@ export default async function JobsSlugPage({
             )}
           </div>
 
-          {/* 4. Radically Honest Disclaimer */}
-          <div className="text-[14px] leading-relaxed text-on-surface-variant">
-            <p>
-                DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
-                official advert se confirm karein.
-            </p>
-          </div>
         </aside>
       </div>
 

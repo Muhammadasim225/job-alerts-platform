@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
-import { Home, Search } from "lucide-react";
+import { Check, Search } from "lucide-react";
 import { getListingsResult } from "@/lib/api/client";
 import { ListingCard } from "@/components/listing/ListingCard";
+import { Breadcrumb } from "@/components/common/Breadcrumb";
+import { EmptyState } from "@/components/common/EmptyState";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
 
@@ -72,14 +74,7 @@ export default async function JobsIndexPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
         type="application/ld+json"
       />
-      <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[14px] font-semibold text-on-surface-variant">
-        <Link className="hover:text-primary flex items-center gap-1 min-h-[44px]" href="/">
-          <Home className="w-3.5 h-3.5" />
-          <span>Home</span>
-        </Link>
-        <span>›</span>
-        <span className="text-primary">All Listings</span>
-      </nav>
+      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "All Listings" }]} />
 
       <div className="flex flex-col gap-1">
         <h1 className="text-[24px] md:text-[30px] font-bold text-ink">
@@ -116,25 +111,54 @@ export default async function JobsIndexPage({
         </button>
       </form>
 
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-        {[
-          { label: "Closing Soon", href: `/jobs?sort=closing_soon${q ? `&q=${encodeURIComponent(q)}` : ""}`, active: sort === "closing_soon" },
-          { label: "Newest First", href: `/jobs?sort=newest${q ? `&q=${encodeURIComponent(q)}` : ""}`, active: sort === "newest" },
-          { label: "Jobs Only", href: "/jobs?kind=job", active: kind === "job" },
-          { label: "Admissions", href: "/jobs?kind=admission", active: kind === "admission" },
-        ].map((chip) => (
-          <Link
-            key={chip.label}
-            href={chip.href}
-            className={`h-11 min-h-[44px] px-4 rounded-full text-[14px] font-semibold flex items-center flex-shrink-0 ${
-              chip.active
-                ? "bg-primary text-on-primary"
-                : "bg-surface-container text-on-surface hover:bg-surface-container-low"
-            }`}
-          >
-            {chip.label}
-          </Link>
-        ))}
+      {/* Sort (pills) and kind (segmented) are different controls — labelled
+          and shaped differently so two actives never read as one choice (S2).
+          Rows wrap instead of clipping, so no scroll cue is needed. */}
+      <div className="flex flex-wrap items-end gap-x-8 gap-y-4">
+        <div className="flex flex-col gap-2" role="group" aria-label="Tarteeb (Sort)">
+          <span className="text-[14px] font-semibold text-on-surface">Tarteeb (Sort)</span>
+          <div className="flex flex-wrap gap-2">
+            {[
+              { label: "Closing Soon", href: `/jobs?sort=closing_soon${kind ? `&kind=${kind}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`, active: sort === "closing_soon" },
+              { label: "Newest First", href: `/jobs?sort=newest${kind ? `&kind=${kind}` : ""}${q ? `&q=${encodeURIComponent(q)}` : ""}`, active: sort === "newest" },
+            ].map((chip) => (
+              <Link
+                key={chip.label}
+                href={chip.href}
+                aria-current={chip.active ? "true" : undefined}
+                className={`h-11 min-h-[44px] px-4 rounded-full border text-[14px] font-semibold inline-flex items-center gap-1.5 ${
+                  chip.active
+                    ? "bg-primary border-primary text-on-primary"
+                    : "bg-surface border-outline-variant text-on-surface hover:border-primary hover:text-primary"
+                }`}
+              >
+                {chip.active && <Check aria-hidden="true" className="w-4 h-4" />}
+                {chip.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+        <div className="flex flex-col gap-2" role="group" aria-label="Qisam (Type)">
+          <span className="text-[14px] font-semibold text-on-surface">Qisam (Type)</span>
+          <div className="inline-flex rounded-lg border border-outline-variant overflow-hidden bg-surface">
+            {[
+              { label: "Sab", href: `/jobs?sort=${sort}${q ? `&q=${encodeURIComponent(q)}` : ""}`, active: !kind },
+              { label: "Jobs Only", href: `/jobs?kind=job&sort=${sort}`, active: kind === "job" },
+              { label: "Admissions", href: `/jobs?kind=admission&sort=${sort}`, active: kind === "admission" },
+            ].map((seg) => (
+              <Link
+                key={seg.label}
+                href={seg.href}
+                aria-current={seg.active ? "true" : undefined}
+                className={`min-h-[44px] px-4 text-[14px] font-semibold inline-flex items-center ${
+                  seg.active ? "bg-primary text-on-primary" : "text-on-surface hover:bg-surface-container-low"
+                }`}
+              >
+                {seg.label}
+              </Link>
+            ))}
+          </div>
+        </div>
       </div>
 
       {unavailable ? (
@@ -157,21 +181,22 @@ export default async function JobsIndexPage({
           ))}
         </div>
       ) : (
-        <div className="py-8 text-center text-[16px] text-on-surface-variant">
+        <EmptyState
+          actions={
+            <Link
+              href="/jobs"
+              className="min-h-[44px] px-4 rounded-lg border border-outline-variant bg-surface text-primary text-[14px] font-semibold inline-flex items-center hover:border-primary"
+            >
+              Tamam jobs dekhein
+            </Link>
+          }
+        >
           {q
-            ? `"${q}" ke liye koi matching listing nahi mili. Search lafz tabdeel kar ke dekhein, ya `
-            : "Koi matching listing nahi mili. Filter tabdeel kar ke dekhein, ya "}
-          <Link className="text-primary font-semibold underline" href="/jobs">
-            tamam jobs dekhein
-          </Link>
-          .
-        </div>
+            ? `"${q}" ke liye koi matching listing nahi mili. Search lafz tabdeel kar ke dekhein.`
+            : "Koi matching listing nahi mili. Filter tabdeel kar ke dekhein."}
+        </EmptyState>
       )}
 
-      <p className="pt-3 mt-1 border-t border-outline-variant text-[14px] text-on-surface-variant leading-relaxed">
-        DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
-        official advert se confirm karein.
-      </p>
     </div>
   );
 }

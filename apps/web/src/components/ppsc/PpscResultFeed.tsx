@@ -119,7 +119,7 @@ export function PpscResultFeed({ listings }: { listings: ListingSummary[] }) {
                     <Pin className="w-3 h-3 text-primary" />
                     <strong className="text-primary">Ref:</strong> {item.external_id}
                   </span>
-                  <span className="text-on-surface-variant">•</span>
+                  <span aria-hidden="true" className="text-on-surface-variant self-center leading-none select-none">•</span>
                   <span>
                     Schedule / Last Date:{" "}
                     <strong className="text-on-surface">
@@ -128,7 +128,7 @@ export function PpscResultFeed({ listings }: { listings: ListingSummary[] }) {
                   </span>
                   {bpsText && (
                     <>
-                      <span className="text-on-surface-variant">•</span>
+                      <span aria-hidden="true" className="text-on-surface-variant self-center leading-none select-none">•</span>
                       <span className="tabular-nums font-semibold text-primary">{bpsText}</span>
                     </>
                   )}
