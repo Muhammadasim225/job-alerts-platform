@@ -400,17 +400,17 @@ export default async function NtsResultPage() {
       </p>
 
       {/* Mobile Sticky Bottom Alert Bar */}
-      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 bg-surface-container-lowest/95 px-4 py-3 flex items-center justify-between gap-3">
+      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 bg-surface border-t border-outline-variant px-4 py-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <span className="w-8 h-8 rounded-full bg-surface-container-low text-[#F59E0B] flex items-center justify-center shrink-0">
             <BellRing className="w-4 h-4" />
           </span>
           <div className="min-w-0">
             <p className="text-[14px] font-bold text-on-surface truncate">NTS Merit List Alert</p>
-            <p className="text-[14px] text-on-surface-variant truncate">Foran WhatsApp khabar</p>
+            <p className="text-[14px] text-on-surface-variant truncate">Email aur push alert, bilkul muft</p>
           </div>
         </div>
-        <AlertTriggerButton label="Alert Lagayein" variant="hero" />
+        <AlertTriggerButton label="Alert Lagayein" variant="bar" />
       </div>
     </div>
   );

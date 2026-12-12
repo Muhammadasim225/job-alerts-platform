@@ -80,7 +80,7 @@ export function RegionalResultFeed({
                   key={tab.id}
                   type="button"
                   onClick={() => setCommission(tab.id)}
-                  className={`px-3 min-h-11 rounded-md text-[14px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                  className={`px-3 min-h-11 rounded-lg text-[14px] font-semibold whitespace-nowrap transition-all cursor-pointer ${
                     active
                       ? "bg-primary text-on-primary"
                       : "text-on-surface-variant hover:text-on-surface"

@@ -70,6 +70,30 @@
   --spacing-space-3xl: 3rem;
   --spacing-margin: 1rem;
   --spacing-gutter: 1rem;
+
+  /* Semantic status roles (de-slop pass 2, 12 Dec 2026). One meaning per
+     colour, everywhere: urgent = deadline risk, soon = closing window,
+     fresh = new today, open = accepting. Chips use the tint alone —
+     no border on top of a tint (one separation device, not two). */
+  --color-urgent-bg: #fef2f2;
+  --color-urgent-text: #991b1b;
+  --color-urgent-border: #fecaca;
+  --color-soon-bg: #fffbeb;
+  --color-soon-text: #92400e;
+  --color-soon-border: #fde68a;
+  --color-fresh-bg: #eff6ff;
+  --color-fresh-text: #0f5c85;
+  --color-fresh-border: #bfdbfe;
+  --color-open-bg: #ecfdf5;
+  --color-open-text: #065f46;
+  --color-open-border: #a7f3d0;
+  --color-closed-bg: #f1f5f9;
+  --color-closed-text: #475569;
+
+  /* One radius family: 8px for surfaces/controls, full for chips/pills.
+     No rounded-md/xl/2xl drift. */
+  --radius-card: 0.5rem;
+  --radius-control: 0.5rem;
 }
 
 @layer base {
@@ -99,6 +123,19 @@
 
   p {
     text-wrap: pretty;
+  }
+
+  /* One keyboard focus treatment for the whole product (de-slop pass 2):
+     a 2px brand outline, offset so it never merges with a control border.
+     Components must not invent their own focus rings. */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-primary-fixed);
+    color: var(--color-ink);
   }
 }
 

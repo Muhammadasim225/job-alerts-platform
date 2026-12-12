@@ -3,32 +3,19 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import {
   AlarmClock,
-  BadgeCheck,
-  Check,
-  Clock,
-  Building2,
-  Calendar,
   CalendarClock,
+  Check,
   CheckCircle2,
   ChevronRight,
+  Clock,
   Download,
   ExternalLink,
-  FileText,
   Home,
-  Info,
-  Link2,
-  ListChecks,
-  MapPin,
-  PieChart,
   Share2,
-  ShieldCheck,
-  Users,
-  Wallet,
 } from "lucide-react";
 import { getHubDetail, getListingBySlug, getListings } from "@/lib/api/client";
 import type { ListingDetail } from "@/lib/api/types";
 import { daysLeftPkt, formatBpsRange, formatFullDate, formatShortDate } from "@/lib/domain/dates";
-import { DeadlineBellLogo } from "@/components/layout/DeadlineBellLogo";
 import { AdmissionDetailView } from "@/components/admissions/AdmissionDetailView";
 import { HubView } from "@/components/hub/HubView";
 import { PoliceHubView } from "@/components/police/PoliceHubView";
@@ -218,6 +205,13 @@ export default async function JobsSlugPage({
   const locationText =
     [...listing.cities, ...listing.provinces].join(", ") || "All Pakistan";
   const applyHref = listing.apply_url || listing.url;
+  const applyHost = (() => {
+    try {
+      return new URL(applyHref).hostname.replace(/^www\./, "");
+    } catch {
+      return null;
+    }
+  })();
   const syllabus = collectSyllabus(listing);
   const primaryFee =
     listing.vacancies.find((v) => v.fee_pkr !== null)?.fee_pkr ??
@@ -278,16 +272,6 @@ export default async function JobsSlugPage({
         type="application/ld+json"
       />
 
-      {/* Top Branded Micro-Header (Mobile) */}
-      <div className="md:hidden bg-surface-container-low px-4 py-2 flex items-center justify-between">
-        <div className="flex items-center gap-2 min-w-0">
-          <DeadlineBellLogo className="h-6 w-6 flex-shrink-0" />
-          <span className="text-[14px] font-semibold text-on-surface-variant truncate">
-            Jobs &amp; admissions alerts
-          </span>
-        </div>
-      </div>
-
       {/* Breadcrumb & Utility Bar */}
       <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 pt-4 pb-3 flex items-center justify-between gap-4">
         <nav
@@ -327,16 +311,12 @@ export default async function JobsSlugPage({
       <header className="w-full bg-surface-container-low border-y border-outline-variant">
         <div className="max-w-[1140px] mx-auto px-4 md:px-8 py-5 md:py-7 flex flex-col gap-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-on-surface-variant text-[14px] font-semibold min-w-0">
-              <Building2 className="w-4 h-4 text-primary flex-shrink-0" />
-              <span className="truncate">{orgName}</span>
-              {listing.department && listing.department !== orgName && (
-                <>
-                  <span className="text-on-surface-variant">•</span>
-                  <span className="truncate">{listing.department}</span>
-                </>
-              )}
-            </div>
+            <p className="text-on-surface-variant text-[14px] font-semibold">
+              {orgName}
+              {listing.department && listing.department !== orgName
+                ? ` · ${listing.department}`
+                : ""}
+            </p>
           </div>
 
           <h1 className="text-[24px] md:text-[30px] leading-tight font-bold text-[#0B3F5C] tracking-tight">
@@ -345,59 +325,46 @@ export default async function JobsSlugPage({
             {shortLastDate ? `, Last Date ${shortLastDate}` : ""}
           </h1>
 
-          {/* Status & Verification Strip */}
-          <div className="flex flex-wrap items-center gap-2">
-            {listing.status === "open" && !listing.is_expired ? (
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] text-[14px] font-semibold">
-                <Check className="w-3.5 h-3.5" />
-                Open
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] text-[14px] font-semibold">
-                <Clock className="w-3.5 h-3.5" />
-                Closed
-              </span>
-            )}
-
+          {/* Status: one chip carries urgency; the rest is quiet text */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             {(() => {
               const daysLeft = daysLeftPkt(listing.last_date, listing.days_left);
-              return daysLeft !== null && daysLeft >= 0 && !listing.is_expired ? (
-                <span
-                  className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[14px] font-semibold ${
-                    daysLeft <= 3
-                      ? "bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA]"
-                      : "bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A]"
-                  }`}
-                >
-                  <AlarmClock className="w-3.5 h-3.5" />
-                  <span>{daysLeft === 0 ? "Aaj aakhri din" : `${daysLeft} din baqi`}</span>
+              if (listing.status !== "open" || listing.is_expired || (daysLeft !== null && daysLeft < 0)) {
+                return (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-closed-bg text-closed-text text-[14px] font-semibold">
+                    <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+                    Closed
+                  </span>
+                );
+              }
+              if (daysLeft !== null && daysLeft <= 7) {
+                return (
+                  <span
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[14px] font-semibold tabular-nums ${
+                      daysLeft <= 3 ? "bg-urgent-bg text-urgent-text" : "bg-soon-bg text-soon-text"
+                    }`}
+                  >
+                    <AlarmClock className="w-3.5 h-3.5" aria-hidden="true" />
+                    {daysLeft === 0 ? "Aaj aakhri din" : `${daysLeft} din baqi`}
+                  </span>
+                );
+              }
+              return (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-open-bg text-open-text text-[14px] font-semibold">
+                  <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                  Open
                 </span>
-              ) : null;
+              );
             })()}
-
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container text-on-surface-variant text-[14px] font-semibold">
-              <BadgeCheck className="w-3.5 h-3.5 text-primary" />
-              <span>{listing.source.toUpperCase()} Official Source</span>
-            </span>
-
-            <span className="tabular-nums text-[14px] text-on-surface-variant uppercase tracking-wider bg-surface-container-lowest px-3 py-1 rounded-full border border-[#E2E8F0]">
-              {listing.kind}
-            </span>
-
-            <span className="tabular-nums text-[14px] text-on-surface-variant">
-              Last updated {formatFullDate(listing.updated_at)}
-            </span>
-
-            {listing.verified && (
-              <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#EFF6FF] text-[#0F5C85] border border-[#BFDBFE] text-[14px] font-semibold">
-                <BadgeCheck className="w-3.5 h-3.5" />
-                <span>Verified</span>
-              </span>
-            )}
+            <p className="text-[14px] text-on-surface-variant tabular-nums">
+              Official source: {listing.source.toUpperCase()}
+              {listing.verified ? " · Verified" : ""}
+              {formatFullDate(listing.updated_at) ? ` · Last updated ${formatFullDate(listing.updated_at)}` : ""}
+            </p>
           </div>
 
           {listing.deadline_changes.length > 0 && (
-            <div className="p-3 rounded-lg bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A] text-[14px] font-semibold flex items-center gap-2">
+            <div className="p-3 rounded-lg bg-soon-bg text-soon-text text-[14px] font-semibold flex items-center gap-2">
               <CalendarClock className="w-4 h-4 flex-shrink-0" />
               <span>
                 Last date tabdeel hui: {formatShortDate(listing.deadline_changes[0].old_date) ?? "—"} →{" "}
@@ -417,64 +384,40 @@ export default async function JobsSlugPage({
               <span>Apply Online</span>
               <ExternalLink className="w-[18px] h-[18px]" />
             </a>
-            <ReminderButton city={listing.cities[0]} variant="primary" />
+            <ReminderButton city={listing.cities[0]} variant="primary" label="Reminder" />
           </div>
 
-          {/* Key Facts */}
-          <dl className="pt-4 mt-1 border-t border-[#E2E8F0] flex flex-col">
-            <div className="flex items-center justify-between gap-4 py-3 border-b border-[#E2E8F0]">
-              <dt className="text-[14px] font-semibold uppercase tracking-wide text-on-surface-variant">
-                Aakhri Tareekh
-              </dt>
-              <dd className="tabular-nums text-[14px] text-[#991B1B] font-bold flex items-center gap-2">
-                <Calendar className="w-3.5 h-3.5 flex-shrink-0" />
-                <span>{fullLastDate ?? "Advert dekhein"}</span>
+          {/* Key Facts — spacing and weight carry the grouping, no row borders */}
+          <dl className="pt-2 grid grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-4">
+            <div>
+              <dt className="text-[14px] font-medium text-on-surface-variant">Aakhri Tareekh</dt>
+              <dd className="tabular-nums text-[16px] text-urgent-text font-bold">
+                {fullLastDate ?? "Advert dekhein"}
               </dd>
             </div>
-            <div className="flex items-center justify-between gap-4 py-3 border-b border-[#E2E8F0]">
-              <dt className="text-[14px] font-semibold uppercase tracking-wide text-on-surface-variant">
-                Total Vacancies
-              </dt>
-              <dd className="tabular-nums text-[14px] font-bold text-on-surface flex items-center gap-2">
-                <Users className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                <span>{listing.total_seats ?? listing.posts_count} Posts</span>
+            <div>
+              <dt className="text-[14px] font-medium text-on-surface-variant">Total Vacancies</dt>
+              <dd className="tabular-nums text-[16px] font-semibold text-on-surface">
+                {listing.total_seats ?? listing.posts_count} Posts
               </dd>
             </div>
-            <div className="flex items-center justify-between gap-4 py-3 border-b border-[#E2E8F0]">
-              <dt className="text-[14px] font-semibold uppercase tracking-wide text-on-surface-variant">
-                Pay Scale
-              </dt>
-              <dd className="tabular-nums text-[14px] font-bold text-on-surface flex items-center gap-2">
-                <Wallet className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                <span>{bpsRange ?? "As per rules"}</span>
+            <div>
+              <dt className="text-[14px] font-medium text-on-surface-variant">Pay Scale</dt>
+              <dd className="tabular-nums text-[16px] font-semibold text-on-surface">
+                {bpsRange ?? "As per rules"}
               </dd>
             </div>
-            <div className="flex items-center justify-between gap-4 py-3 border-b border-[#E2E8F0]">
-              <dt className="text-[14px] font-semibold uppercase tracking-wide text-on-surface-variant">
-                Testing Agency
-              </dt>
-              <dd className="tabular-nums text-[14px] font-bold text-on-surface flex items-center gap-2">
-                <CheckCircle2 className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                <span>{listing.source.toUpperCase()}</span>
-              </dd>
+            <div>
+              <dt className="text-[14px] font-medium text-on-surface-variant">Testing Agency</dt>
+              <dd className="text-[16px] font-semibold text-on-surface">{listing.source.toUpperCase()}</dd>
             </div>
-            <div className="flex items-center justify-between gap-4 py-3 border-b border-[#E2E8F0]">
-              <dt className="text-[14px] font-semibold uppercase tracking-wide text-on-surface-variant">
-                Domicile / Quota
-              </dt>
-              <dd className="text-[14px] font-semibold text-on-surface flex items-center gap-2">
-                <MapPin className="w-3.5 h-3.5 text-secondary flex-shrink-0" />
-                <span>{locationText}</span>
-              </dd>
+            <div>
+              <dt className="text-[14px] font-medium text-on-surface-variant">Domicile / Quota</dt>
+              <dd className="text-[16px] font-semibold text-on-surface">{locationText}</dd>
             </div>
-            <div className="flex items-center justify-between gap-4 py-3">
-              <dt className="text-[14px] font-semibold uppercase tracking-wide text-on-surface-variant">
-                Eligibility Gender
-              </dt>
-              <dd className="text-[14px] font-semibold text-on-surface flex items-center gap-2">
-                <Info className="w-3.5 h-3.5 text-primary flex-shrink-0" />
-                <span>{genderSummary}</span>
-              </dd>
+            <div>
+              <dt className="text-[14px] font-medium text-on-surface-variant">Eligibility Gender</dt>
+              <dd className="text-[16px] font-semibold text-on-surface">{genderSummary}</dd>
             </div>
           </dl>
         </div>
@@ -486,21 +429,18 @@ export default async function JobsSlugPage({
         <div className="lg:col-span-8 flex flex-col gap-6 min-w-0">
           {/* Important Dates & Fee Details Bento Grid */}
           <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-surface-container-lowest rounded-lg p-4 md:p-5 border border-outline-variant flex flex-col gap-2">
-              <h2 className="text-[20px] font-bold text-on-surface flex items-center gap-2">
-                <CalendarClock className="w-4 h-4 text-primary" />
-                <span>Ahem Tareekhein (Dates)</span>
-              </h2>
+            <div className="border-t border-outline-variant pt-4 flex flex-col gap-2">
+              <h2 className="text-[20px] font-bold text-on-surface">Ahem Tareekhein</h2>
               <div className="space-y-2 pt-1 text-[14px]">
                 {listing.announce_date && (
-                  <div className="flex items-center justify-between py-2 border-b border-surface-container">
+                  <div className="flex items-center justify-between py-2 border-b border-[#EEF2F6]">
                     <span className="text-on-surface-variant">Ishtihar Jari Tareekh</span>
                     <span className="tabular-nums font-semibold text-on-surface">
                       {formatFullDate(listing.announce_date)}
                     </span>
                   </div>
                 )}
-                <div className="flex items-center justify-between py-2 border-b border-surface-container">
+                <div className="flex items-center justify-between py-2 border-b border-[#EEF2F6]">
                   <span className="font-bold text-[#991B1B]">Apply Ki Aakhri Tareekh</span>
                   <span className="tabular-nums text-[#991B1B] font-bold">
                     {fullLastDate ?? "Official advert dekhein"}
@@ -517,18 +457,19 @@ export default async function JobsSlugPage({
               </div>
             </div>
 
-            <div className="bg-surface-container-lowest rounded-lg p-4 md:p-5 border border-outline-variant flex flex-col gap-2">
-              <h2 className="text-[20px] font-bold text-on-surface flex items-center gap-2">
-                <Wallet className="w-4 h-4 text-primary" />
-                <span>Challan &amp; Fee Details</span>
-              </h2>
+            <div className="border-t border-outline-variant pt-4 flex flex-col gap-2">
+              <h2 className="text-[20px] font-bold text-on-surface">Challan &amp; Fee</h2>
               <div className="space-y-2 pt-1 text-[14px]">
-                <div className="flex items-center justify-between py-2 border-b border-surface-container">
+                <div className="flex items-center justify-between py-2 border-b border-[#EEF2F6]">
                   <span className="text-on-surface-variant">Test Fee (Challan)</span>
                   <span className="tabular-nums text-primary font-bold">
                     {primaryFee !== null ? `Rs. ${primaryFee}/-` : "Official portal par dekhein"}
                   </span>
                 </div>
+                <p className="text-[14px] text-on-surface-variant leading-relaxed">
+                  Fee hamesha official challan ya PSID se ada karein. Kisi shakhs ke
+                  Easypaisa ya JazzCash number par paisay bhejna fraud hai.
+                </p>
                 <div className="flex items-center justify-between py-2">
                   <span className="text-on-surface-variant">Source Verification</span>
                   <span className="font-semibold text-on-surface">
@@ -548,9 +489,8 @@ export default async function JobsSlugPage({
           {listing.vacancies.length > 0 && (
             <section className="flex flex-col gap-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-[20px] font-bold text-on-surface flex items-center gap-2">
-                  <ListChecks className="w-5 h-5 text-primary" />
-                  <span>Asamiyan aur Sharaait ({listing.vacancies.length} Posts)</span>
+                <h2 className="text-[20px] font-bold text-on-surface">
+                  Asamiyan aur Sharaait ({listing.vacancies.length} Posts)
                 </h2>
                 <span className="text-[14px] font-medium text-on-surface-variant">
                   Total {listing.total_seats ?? listing.posts_count} seats
@@ -558,10 +498,10 @@ export default async function JobsSlugPage({
               </div>
 
               {/* Desktop High-Density Table */}
-              <div className="overflow-x-auto rounded-lg border border-[#E2E8F0] bg-surface-container-lowest">
+              <div className="overflow-x-auto rounded-lg border border-outline-variant bg-surface">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-surface-container bg-surface-container-low text-[14px] font-bold uppercase tracking-wider text-on-surface-variant">
+                    <tr className="border-b border-outline-variant text-[14px] font-semibold text-on-surface-variant">
                       <th className="py-3 px-4">Post Name</th>
                       <th className="py-3 px-3">BPS</th>
                       <th className="py-3 px-3">Seats</th>
@@ -583,7 +523,7 @@ export default async function JobsSlugPage({
                         </td>
                         <td className="py-4 px-3 whitespace-nowrap">
                           {v.bps_min !== null ? (
-                            <span className="inline-block rounded bg-primary-container px-2 py-1 text-[14px] font-bold text-on-primary">
+                            <span className="tabular-nums font-semibold text-on-surface">
                               {formatBpsRange(v.bps_min, v.bps_max)}
                             </span>
                           ) : (
@@ -643,16 +583,13 @@ export default async function JobsSlugPage({
 
           {/* Test Syllabus Breakdown */}
           {syllabus.length > 0 && (
-            <section className="bg-surface-container-lowest rounded-lg p-4 md:p-5 border border-outline-variant flex flex-col gap-3">
-              <h2 className="text-[20px] font-bold text-on-surface flex items-center gap-2">
-                <PieChart className="w-5 h-5 text-primary" />
-                <span>Test Syllabus Breakdown</span>
-              </h2>
+            <section className="border-t border-outline-variant pt-5 flex flex-col gap-3">
+              <h2 className="text-[20px] font-bold text-on-surface">Test Syllabus</h2>
               <div className="flex flex-col">
                 {syllabus.map((s) => (
                   <div
                     key={s.subject}
-                    className="flex items-center justify-between gap-4 py-3 border-b border-[#E2E8F0] last:border-b-0"
+                    className="flex items-center justify-between gap-4 py-3 border-b border-[#EEF2F6] last:border-b-0"
                   >
                     <span className="text-[14px] text-on-surface font-semibold">{s.subject}</span>
                     <span className="tabular-nums text-[14px] text-primary font-bold">
@@ -667,12 +604,9 @@ export default async function JobsSlugPage({
           {/* Step by Step Apply Guide */}
           <section
             id="apply-guide"
-            className="bg-surface-container-lowest rounded-lg p-4 md:p-5 border border-outline-variant flex flex-col gap-3"
+            className="border-t border-outline-variant pt-5 flex flex-col gap-4"
           >
-            <h2 className="text-[20px] font-bold text-on-surface flex items-center gap-2">
-              <ListChecks className="w-5 h-5 text-primary" />
-              <span>Online Apply Kaise Karein?</span>
-            </h2>
+            <h2 className="text-[20px] font-bold text-on-surface">Online Apply Kaise Karein?</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {[
                 {
@@ -697,9 +631,9 @@ export default async function JobsSlugPage({
                 },
               ].map((step) => (
                 <div key={step.n} className="flex items-start gap-3">
-                  <div className="w-7 h-7 rounded-full bg-primary-container text-on-primary tabular-nums text-[14px] font-semibold flex items-center justify-center flex-shrink-0">
-                    {step.n}
-                  </div>
+                  <span className="tabular-nums text-[16px] font-bold text-primary flex-shrink-0 w-6">
+                    {step.n}.
+                  </span>
                   <div className="flex flex-col">
                     <span className="text-[14px] font-bold text-on-surface">{step.t}</span>
                     <span className="text-[14px] text-on-surface-variant">{step.d}</span>
@@ -711,25 +645,20 @@ export default async function JobsSlugPage({
 
           {/* Official Advertisement Preview Card */}
           {advertAttachment && (
-            <section className="bg-surface-container-lowest rounded-lg p-4 md:p-5 border border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="flex items-start gap-3 min-w-0">
-                <div className="w-11 h-11 rounded-lg bg-primary-container/10 text-primary flex items-center justify-center flex-shrink-0">
-                  <FileText className="w-6 h-6" />
-                </div>
-                <div className="min-w-0">
-                  <h2 className="text-[20px] font-bold text-on-surface">
-                    Official Advertisement (Ishtihar)
-                  </h2>
-                  <p className="text-[14px] text-on-surface-variant truncate">
-                    {advertAttachment.name || `${orgShort} Official Newspaper / Portal Notice`}
-                  </p>
-                </div>
+            <section className="border-t border-outline-variant pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="min-w-0">
+                <h2 className="text-[20px] font-bold text-on-surface">
+                  Official Advertisement (Ishtihar)
+                </h2>
+                <p className="text-[14px] text-on-surface-variant truncate">
+                  {advertAttachment.name || `${orgShort} Official Newspaper / Portal Notice`}
+                </p>
               </div>
               <a
                 href={advertAttachment.url}
                 rel="noopener"
                 target="_blank"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-4 py-3 text-sm font-bold text-on-primary hover:bg-ink transition-colors flex-shrink-0"
+                className="inline-flex items-center justify-center gap-2 rounded-lg border border-primary px-4 py-3 min-h-[44px] text-[14px] font-semibold text-primary hover:bg-fresh-bg transition-colors flex-shrink-0"
               >
                 <Download className="w-4 h-4" />
                 <span>Download / View Advert</span>
@@ -739,23 +668,17 @@ export default async function JobsSlugPage({
 
           {/* Official Links & Attachments */}
           <section className="flex flex-col gap-3">
-            <h2 className="text-[20px] font-bold text-on-surface flex items-center gap-2">
-              <Link2 className="w-5 h-5 text-primary" />
-              <span>Official Links</span>
-            </h2>
-            <div className="flex flex-col gap-2">
+            <h2 className="text-[20px] font-bold text-on-surface">Official Links</h2>
+            <div className="divide-y divide-[#EEF2F6] border-y border-outline-variant">
               <a
                 href={applyHref}
                 rel="noopener"
                 target="_blank"
-                className="p-4 rounded-lg bg-primary text-on-primary flex items-center justify-between hover:bg-ink transition-colors"
+                className="min-h-[52px] py-3 flex items-center justify-between gap-4 group"
               >
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-5 h-5" />
-                  <span className="text-[14px] font-bold">
-                    {listing.source.toUpperCase()} Official Apply Portal
-                  </span>
-                </div>
+                <span className="text-[16px] font-semibold text-primary group-hover:underline">
+                  {listing.source.toUpperCase()} Official Apply Portal
+                </span>
                 <ExternalLink className="w-[18px] h-[18px]" />
               </a>
 
@@ -765,15 +688,12 @@ export default async function JobsSlugPage({
                   href={att.url}
                   rel="noopener"
                   target="_blank"
-                  className="p-4 rounded-lg bg-surface-container-lowest border border-outline-variant text-primary flex items-center justify-between hover:bg-surface-container transition-colors"
+                  className="min-h-[52px] py-3 flex items-center justify-between gap-4 group"
                 >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <FileText className="w-5 h-5 text-secondary flex-shrink-0" />
-                    <span className="text-[14px] font-medium truncate">
+                  <span className="text-[16px] font-medium text-on-surface group-hover:text-primary truncate">
                       {att.name || (att.role === "syllabus" ? "Test Syllabus" : "Official Advertisement")}
-                    </span>
-                  </div>
-                  <Download className="w-[18px] h-[18px] flex-shrink-0" />
+                  </span>
+                  <Download className="w-[18px] h-[18px] flex-shrink-0 text-on-surface-variant" aria-hidden="true" />
                 </a>
               ))}
 
@@ -782,12 +702,9 @@ export default async function JobsSlugPage({
                   href={listing.org.official_url}
                   rel="noopener"
                   target="_blank"
-                  className="p-4 rounded-lg bg-surface-container-lowest border border-outline-variant text-on-surface flex items-center justify-between hover:bg-surface-container transition-colors"
+                  className="min-h-[52px] py-3 flex items-center justify-between gap-4 group"
                 >
-                  <div className="flex items-center gap-2">
-                    <Building2 className="w-5 h-5 text-on-surface-variant" />
-                    <span className="text-[14px] font-medium">{orgShort} Official Website</span>
-                  </div>
+                  <span className="text-[16px] font-medium text-on-surface group-hover:text-primary">{orgShort} Official Website</span>
                   <ExternalLink className="w-[18px] h-[18px]" />
                 </a>
               )}
@@ -795,7 +712,7 @@ export default async function JobsSlugPage({
           </section>
 
           {/* Interactive FAQs Accordion */}
-          <section className="bg-surface-container-lowest rounded-lg p-4 md:p-5 border border-outline-variant flex flex-col gap-3">
+          <section className="border-t border-outline-variant pt-5 flex flex-col gap-3">
             <h2 className="text-[20px] font-bold text-on-surface">
               Aam Sawalat (FAQs)
             </h2>
@@ -847,13 +764,10 @@ export default async function JobsSlugPage({
           </section>
 
           {/* Mobile-only WhatsApp Share */}
-          <section className="lg:hidden bg-surface-container-lowest rounded-lg border border-[#E2E8F0] p-4 flex flex-col gap-2">
-            <div className="flex items-center gap-2">
-              <Share2 className="w-5 h-5 text-primary" />
-              <h3 className="text-[18px] font-semibold text-on-surface">
-                Doston ko foran aagah karein
-              </h3>
-            </div>
+          <section className="lg:hidden border-t border-outline-variant pt-5 flex flex-col gap-2">
+            <h3 className="text-[18px] font-semibold text-on-surface">
+              Doston ko foran aagah karein
+            </h3>
             <p className="text-[14px] text-on-surface-variant">
               Mustahiq umeedwaron ke sath share karein taake last date se pehle apply kar sakein.
             </p>
@@ -861,7 +775,7 @@ export default async function JobsSlugPage({
               href={`https://api.whatsapp.com/send?text=${whatsappText}`}
               rel="noopener noreferrer"
               target="_blank"
-              className="h-11 mt-1 bg-primary hover:bg-ink text-on-primary rounded-lg flex items-center justify-center gap-2 text-[14px] font-semibold transition-colors"
+              className="h-11 mt-1 border border-primary text-primary hover:bg-fresh-bg rounded-lg flex items-center justify-center gap-2 text-[14px] font-semibold transition-colors"
             >
               <span>WhatsApp par share karein</span>
             </a>
@@ -871,13 +785,13 @@ export default async function JobsSlugPage({
           {(listing.cities[0] || listing.org?.slug) && (
             <section className="flex flex-col gap-2">
               <h2 className="text-[20px] font-bold text-on-surface">Mazeed Mutaluqa Vacancies</h2>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="divide-y divide-[#EEF2F6] border-y border-outline-variant">
                 {listing.cities[0] && (
                   <Link
                     href={`/jobs?q=${encodeURIComponent(listing.cities[0])}`}
-                    className="p-4 rounded-lg bg-surface-container-lowest border border-outline-variant flex items-center justify-between hover:bg-surface-container transition-colors"
+                    className="min-h-[52px] py-3 flex items-center justify-between gap-4 group"
                   >
-                    <span className="text-[14px] font-semibold text-on-surface">
+                    <span className="text-[16px] font-medium text-on-surface group-hover:text-primary">
                       {listing.cities[0]} mein mazeed jobs
                     </span>
                     <ChevronRight className="w-[18px] h-[18px] text-on-surface-variant" />
@@ -886,9 +800,9 @@ export default async function JobsSlugPage({
                 {listing.org?.slug && (
                   <Link
                     href={`/org/${listing.org.slug}`}
-                    className="p-4 rounded-lg bg-surface-container-lowest border border-outline-variant flex items-center justify-between hover:bg-surface-container transition-colors"
+                    className="min-h-[52px] py-3 flex items-center justify-between gap-4 group"
                   >
-                    <span className="text-[14px] font-semibold text-on-surface">
+                    <span className="text-[16px] font-medium text-on-surface group-hover:text-primary">
                       {orgShort} ki tamam jobs
                     </span>
                     <ChevronRight className="w-[18px] h-[18px] text-on-surface-variant" />
@@ -899,14 +813,11 @@ export default async function JobsSlugPage({
           )}
 
           {/* Mobile-only Civic Disclaimer + Report Error */}
-          <div className="lg:hidden p-4 rounded-lg bg-surface-container text-on-surface-variant text-[14px] leading-relaxed flex flex-col gap-2">
-            <div className="flex items-start gap-2">
-              <ShieldCheck className="w-[18px] h-[18px] text-on-surface-variant flex-shrink-0 mt-1" />
-              <p>
+          <div className="lg:hidden text-on-surface-variant text-[14px] leading-relaxed flex flex-col gap-2">
+            <p>
                 DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
                 official advert se confirm karein.
-              </p>
-            </div>
+            </p>
             <div className="flex justify-end">
               <ReportErrorButton listingId={listing.id} />
             </div>
@@ -916,15 +827,13 @@ export default async function JobsSlugPage({
         {/* Right Sticky Desktop Sidebar */}
         <aside className="hidden lg:flex lg:col-span-4 lg:sticky lg:top-20 flex-col gap-4">
           {/* 1. Fast Action Hub */}
-          <div className="rounded-lg border border-[#E2E8F0] bg-surface-container-lowest p-5 flex flex-col gap-3">
+          <div className="rounded-lg border border-outline-variant bg-surface p-5 flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-bold uppercase tracking-wider text-on-surface-variant">
-                Fast Action Hub
-              </span>
+              <h2 className="text-[18px] font-semibold text-on-surface">Apply karein</h2>
               {(() => {
                 const daysLeft = daysLeftPkt(listing.last_date, listing.days_left);
                 return daysLeft !== null && daysLeft >= 0 && !listing.is_expired ? (
-                  <span className="text-[14px] font-bold text-[#991B1B]">
+                  <span className="text-[14px] font-bold text-urgent-text tabular-nums">
                     {daysLeft === 0 ? "Aaj aakhri din" : `${daysLeft} din baqi`}
                   </span>
                 ) : null;
@@ -937,7 +846,7 @@ export default async function JobsSlugPage({
               target="_blank"
               className="h-12 px-4 rounded-lg bg-primary hover:bg-ink text-on-primary text-[14px] font-bold flex items-center justify-center gap-2 transition-colors"
             >
-              <span>Apply Online ({listing.source.toUpperCase()})</span>
+              <span>Apply Online{applyHost ? ` — ${applyHost}` : ` (${listing.source.toUpperCase()})`}</span>
               <ExternalLink className="w-[18px] h-[18px]" />
             </a>
 
@@ -947,13 +856,13 @@ export default async function JobsSlugPage({
               href={`https://api.whatsapp.com/send?text=${whatsappText}`}
               rel="noopener noreferrer"
               target="_blank"
-              className="h-11 min-h-[44px] px-4 rounded-lg bg-surface-container-lowest border border-[#E2E8F0] hover:bg-surface-container-low text-primary text-[14px] font-semibold flex items-center justify-center gap-2 transition-colors"
+              className="h-11 min-h-[44px] px-4 rounded-lg border border-outline-variant hover:bg-fresh-bg text-primary text-[14px] font-semibold flex items-center justify-center gap-2 transition-colors"
             >
               <Share2 className="w-4 h-4 text-primary" />
               <span>WhatsApp Par Share Karein</span>
             </a>
 
-            <ul className="mt-1 space-y-2 border-t border-surface-container pt-3 text-sm text-on-surface-variant">
+            <ul className="mt-1 space-y-2 border-t border-[#EEF2F6] pt-3 text-[14px] text-on-surface-variant">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-3.5 h-3.5 text-primary flex-shrink-0" />
                 <span>Direct {listing.source.toUpperCase()} official portal link</span>
@@ -969,24 +878,13 @@ export default async function JobsSlugPage({
           <SidebarAlertBox orgLabel={orgShort} cityLabel={listing.cities[0] || "Pakistan"} />
 
           {/* 3. Organization Profile Card */}
-          <div className="rounded-lg border border-[#E2E8F0] bg-surface-container-lowest p-5 flex flex-col gap-3">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center text-primary font-bold text-sm flex-shrink-0">
-                {orgShort.slice(0, 3).toUpperCase()}
-              </div>
-              <div className="min-w-0">
-                <h3 className="text-sm font-bold text-on-surface truncate">{orgShort}</h3>
-                <p className="text-sm text-on-surface-variant truncate">{orgName}</p>
-              </div>
-            </div>
-            <div className="text-sm text-on-surface-variant flex items-center gap-2">
-              <MapPin className="w-3.5 h-3.5 text-secondary flex-shrink-0" />
-              <span className="truncate">{locationText}</span>
-            </div>
+          <div className="border-t border-outline-variant pt-5 flex flex-col gap-2">
+            <h3 className="text-[18px] font-semibold text-on-surface">{orgShort}</h3>
+            <p className="text-[14px] text-on-surface-variant">{orgName} · {locationText}</p>
             {listing.org?.slug && (
               <Link
                 href={`/org/${listing.org.slug}`}
-                className="inline-flex items-center justify-between rounded-lg bg-surface-container-low px-3 py-2 text-sm font-semibold text-primary hover:bg-surface-container transition-colors"
+                className="inline-flex items-center gap-1 min-h-[44px] text-[14px] font-semibold text-primary hover:underline"
               >
                 <span>View all {orgShort} openings</span>
                 <ChevronRight className="w-4 h-4" />
@@ -995,27 +893,24 @@ export default async function JobsSlugPage({
           </div>
 
           {/* 4. Radically Honest Disclaimer */}
-          <div className="rounded-lg bg-surface-container p-4 text-[14px] leading-relaxed text-on-surface-variant flex flex-col gap-2">
-            <div className="flex items-start gap-2">
-              <ShieldCheck className="w-[18px] h-[18px] text-on-surface-variant flex-shrink-0 mt-1" />
-              <p>
+          <div className="text-[14px] leading-relaxed text-on-surface-variant">
+            <p>
                 DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
                 official advert se confirm karein.
-              </p>
-            </div>
+            </p>
           </div>
         </aside>
       </div>
 
       {/* Sticky Mobile Bottom Bar */}
-      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 bg-[#FFFFFF] border-t border-[#E2E8F0] px-4 py-3 flex items-center gap-2">
+      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 bg-surface border-t border-outline-variant px-4 py-3 flex items-center gap-2">
         <a
           href={applyHref}
           rel="noopener"
           target="_blank"
           className="flex-1 h-12 bg-primary hover:bg-ink text-on-primary rounded-lg flex items-center justify-center gap-2 text-[14px] font-semibold min-h-[48px]"
         >
-          <span>Apply Online ({listing.source.toUpperCase()})</span>
+          <span>Apply Online{applyHost ? ` — ${applyHost}` : ` (${listing.source.toUpperCase()})`}</span>
           <ExternalLink className="w-[18px] h-[18px]" />
         </a>
         <ReminderButton city={listing.cities[0]} label="Alert" variant="sticky" />

@@ -81,7 +81,7 @@ export default async function JobsIndexPage({
             name="q"
             defaultValue={q}
             placeholder="Post, department ya shehar likhein (maslan Computer Operator)..."
-            className="placeholder:text-on-surface-variant w-full h-11 pl-9 pr-3 rounded-lg bg-surface-container-lowest text-[14px] text-on-surface outline-none focus:ring-2 focus:ring-primary-container"
+            className="placeholder:text-on-surface-variant w-full h-11 pl-9 pr-3 rounded-lg bg-surface border border-outline-variant text-[16px] text-on-surface focus:border-primary"
           />
         </div>
         <button
@@ -114,18 +114,18 @@ export default async function JobsIndexPage({
       </div>
 
       {page.items.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 border-t border-outline-variant">
           {page.items.map((item) => (
             <ListingCard key={item.id} item={item} />
           ))}
         </div>
       ) : (
-        <div className="p-4 bg-surface-container-lowest rounded-lg border border-[#E2E8F0] text-[14px] text-on-surface-variant">
+        <div className="py-8 text-center text-[16px] text-on-surface-variant">
           Koi matching listing nahi mili. Filter ya search lafz tabdeel kar ke dekhein.
         </div>
       )}
 
-      <p className="pt-3 mt-1 border-t border-[#E2E8F0] text-[14px] text-on-surface-variant leading-relaxed">
+      <p className="pt-3 mt-1 border-t border-outline-variant text-[14px] text-on-surface-variant leading-relaxed">
         DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
         official advert se confirm karein.
       </p>

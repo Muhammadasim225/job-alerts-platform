@@ -259,17 +259,17 @@ export default async function PpscResultPage() {
         <div className="max-w-[1140px] mx-auto px-4 md:px-8 flex items-center overflow-x-auto no-scrollbar gap-2 py-2 text-[14px] font-semibold">
           <Link
             href="/ppsc"
-            className="px-4 py-2 text-on-surface-variant hover:text-primary whitespace-nowrap rounded-md hover:bg-surface-container transition-colors"
+            className="px-4 py-2 text-on-surface-variant hover:text-primary whitespace-nowrap rounded-lg hover:bg-surface-container transition-colors"
           >
             Open Jobs ({page.total})
           </Link>
-          <span className="px-4 py-2 text-primary font-bold whitespace-nowrap bg-surface-container rounded-md inline-flex items-center gap-2">
+          <span className="px-4 py-2 text-primary font-bold whitespace-nowrap bg-surface-container rounded-lg inline-flex items-center gap-2">
             <span>Written Test Results</span>
             <span className="w-2 h-2 rounded-full bg-primary" />
           </span>
           <Link
             href="/ppsc"
-            className="px-4 py-2 text-on-surface-variant hover:text-primary whitespace-nowrap rounded-md hover:bg-surface-container transition-colors"
+            className="px-4 py-2 text-on-surface-variant hover:text-primary whitespace-nowrap rounded-lg hover:bg-surface-container transition-colors"
           >
             Roll Number Slip &amp; Schedule
           </Link>
@@ -454,15 +454,15 @@ export default async function PpscResultPage() {
       </p>
 
       {/* Mobile Sticky Bottom Quick Alert Bar */}
-      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 px-4 py-2 bg-primary text-on-primary flex items-center justify-between gap-2">
+      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 px-4 py-3 bg-surface border-t border-outline-variant flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
-          <BellRing className="w-5 h-5 text-tertiary-fixed shrink-0" />
+          <BellRing className="w-5 h-5 text-tertiary-fixed-dim shrink-0" />
           <div className="min-w-0">
-            <p className="text-[14px] font-bold leading-tight truncate">PPSC Result Alert</p>
-            <p className="text-[14px] text-primary-fixed truncate">Foran WhatsApp khabar paayein</p>
+            <p className="text-[14px] font-semibold text-on-surface leading-tight truncate">PPSC Result Alert</p>
+            <p className="text-[14px] text-on-surface-variant truncate">Email aur push alert, bilkul muft</p>
           </div>
         </div>
-        <AlertTriggerButton label="Alert Lagayein" variant="hero" />
+        <AlertTriggerButton label="Alert Lagayein" variant="bar" />
       </div>
     </div>
   );

@@ -22,6 +22,7 @@ export function Header() {
     <>
       <header className="fixed top-0 inset-x-0 z-40 bg-surface-container-lowest border-b border-outline-variant pt-safe">
         <div className="max-w-[1140px] mx-auto h-14 px-4 md:px-8 flex items-center justify-between gap-2">
+          {/* header: one filled action (Alert); search/account stay quiet icons */}
           <div className="flex items-center gap-2 min-w-0">
             <button
               aria-label="Menu Kholein"
@@ -75,7 +76,7 @@ export function Header() {
             </button>
             <Link
               aria-label="My Alerts"
-              className="w-11 h-11 rounded-lg border border-outline-variant bg-surface-container-low hover:bg-surface-container flex items-center justify-center flex-shrink-0 text-ink"
+              className="w-11 h-11 flex items-center justify-center flex-shrink-0 text-on-surface hover:text-primary transition-colors"
               href="/alerts"
             >
               <User className="w-5 h-5" />

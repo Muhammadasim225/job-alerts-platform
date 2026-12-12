@@ -101,12 +101,12 @@ export function CommissionLifecycleTabs({
                     </span>
                     {daysLeft !== null && daysLeft >= 0 && (
                       <span
-                        className={`text-[14px] font-semibold px-3 py-1 rounded-full border ${
+                        className={`text-[14px] font-semibold px-2.5 py-0.5 rounded-full ${
                           daysLeft <= 3
-                            ? "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]"
+                            ? "bg-urgent-bg text-urgent-text"
                             : daysLeft <= 7
-                              ? "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]"
-                              : "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]"
+                              ? "bg-soon-bg text-soon-text"
+                              : "bg-open-bg text-open-text"
                         }`}
                       >
                         {daysLeft <= 7

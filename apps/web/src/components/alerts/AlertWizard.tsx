@@ -726,7 +726,7 @@ export function AlertWizard({
                   {item.org?.short_name || item.organization || item.source.toUpperCase()}
                 </span>
                 {item.days_left !== null && (
-                  <span className="bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A] text-[14px] font-semibold px-3 py-1 rounded-full flex items-center gap-1 flex-shrink-0">
+                  <span className="bg-soon-bg text-soon-text text-[14px] font-semibold px-3 py-1 rounded-full flex items-center gap-1 flex-shrink-0">
                     <AlarmClock className="w-3 h-3" />
                     <span>{item.days_left} din baqi</span>
                   </span>

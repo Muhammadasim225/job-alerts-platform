@@ -321,7 +321,7 @@ export function FederalOrgsHubView({
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 border-t border-outline-variant">
                 {filtered.map((item) => (
                   <ListingCard key={item.id} item={item} />
                 ))}
@@ -361,7 +361,7 @@ export function FederalOrgsHubView({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 border-t border-outline-variant">
               {REGISTRATION_STEPS.map((item) => (
                 <div
                   key={item.step}
@@ -438,7 +438,7 @@ export function FederalOrgsHubView({
       </p>
 
       {/* Mobile Sticky Bottom Alert Hook Bar */}
-      <aside className="md:hidden fixed bottom-16 left-0 right-0 z-30 bg-[#FFFFFF] border-t border-[#E2E8F0] px-4 py-3 flex items-center justify-between gap-2">
+      <aside className="md:hidden fixed bottom-16 left-0 right-0 z-30 bg-surface border-t border-outline-variant px-4 py-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <BellRing className="w-4 h-4 text-[#F59E0B] shrink-0" />
           <span className="text-[14px] text-on-surface truncate">

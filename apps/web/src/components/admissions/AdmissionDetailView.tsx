@@ -201,10 +201,10 @@ export function AdmissionDetailView({
           {/* Status Chips */}
           <div className="flex flex-wrap items-center gap-2">
             <span
-              className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[14px] font-semibold ${
+              className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[14px] font-semibold ${
                 listing.status === "open" && !listing.is_expired
-                  ? "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]"
-                  : "bg-[#F1F5F9] text-[#475569] border-[#E2E8F0]"
+                  ? "bg-open-bg text-open-text"
+                  : "bg-closed-bg text-closed-text"
               }`}
             >
               <CheckCircle2 className="w-4 h-4" />
@@ -217,10 +217,10 @@ export function AdmissionDetailView({
               !listing.is_expired &&
               listing.days_left <= 7 && (
                 <span
-                  className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[14px] font-semibold ${
+                  className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[14px] font-semibold ${
                     listing.days_left <= 3
-                      ? "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]"
-                      : "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]"
+                      ? "bg-urgent-bg text-urgent-text"
+                      : "bg-soon-bg text-soon-text"
                   }`}
                 >
                   <AlarmClock className="w-4 h-4" />
@@ -316,7 +316,7 @@ export function AdmissionDetailView({
                 </h2>
               </div>
               {listing.days_left !== null && !listing.is_expired && listing.days_left <= 10 && (
-                <span className="px-3 py-1 rounded-full bg-error-container text-on-error-container border border-[#FECACA] text-[14px] font-bold">
+                <span className="px-3 py-1 rounded-full bg-urgent-bg text-urgent-text text-[14px] font-bold">
                   {shortLastDate ? `${shortLastDate}: Last Date Approaching` : "Closing Soon"}
                 </span>
               )}
@@ -348,10 +348,10 @@ export function AdmissionDetailView({
                   </span>
                   {listing.days_left !== null && !listing.is_expired && listing.days_left <= 7 && (
                     <span
-                      className={`px-2 py-1 rounded-full border text-[14px] font-bold ${
+                      className={`px-2 py-1 rounded-full text-[14px] font-bold ${
                         listing.days_left <= 3
-                          ? "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]"
-                          : "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]"
+                          ? "bg-urgent-bg text-urgent-text"
+                          : "bg-soon-bg text-soon-text"
                       }`}
                     >
                       {listing.days_left === 0 ? "Aaj Aakhri Din" : `${listing.days_left} Din Baqi`}
@@ -625,7 +625,7 @@ export function AdmissionDetailView({
       </div>
 
       {/* Mobile Sticky Bottom Bar */}
-      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 bg-surface-container-lowest border-t border-outline-variant px-4 py-3 flex items-center gap-2">
+      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 bg-surface border-t border-outline-variant px-4 py-3 flex items-center gap-2">
         <div className="flex flex-col flex-1 min-w-0">
           <span className="text-[14px] font-bold text-on-surface flex items-center gap-1 truncate">
             <span className="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim shrink-0" />

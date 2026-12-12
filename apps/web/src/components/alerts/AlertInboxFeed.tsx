@@ -198,10 +198,10 @@ export function AlertInboxFeed({
                           <span className="w-2.5 h-2.5 rounded-full bg-primary shrink-0" />
                         )}
                         <span
-                          className={`px-3 py-1 rounded-full border text-[14px] font-semibold inline-flex items-center gap-1 ${
+                          className={`px-3 py-1 rounded-full text-[14px] font-semibold inline-flex items-center gap-1 ${
                             isDeadline
-                              ? "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]"
-                              : "bg-[#ECFDF5] text-[#065F46] border-[#A7F3D0]"
+                              ? "bg-soon-bg text-soon-text"
+                              : "bg-open-bg text-open-text"
                           }`}
                         >
                           {isDeadline ? (
@@ -215,12 +215,12 @@ export function AlertInboxFeed({
 
                       {a.listing.days_left !== null && !a.listing.is_expired && (
                         <span
-                          className={`px-3 py-1 rounded-full border text-[14px] font-bold ${
+                          className={`px-3 py-1 rounded-full text-[14px] font-bold ${
                             a.listing.days_left <= 3
-                              ? "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]"
+                              ? "bg-urgent-bg text-urgent-text"
                               : a.listing.days_left <= 7
-                                ? "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]"
-                                : "bg-[#F1F5F9] text-[#475569] border-[#E2E8F0]"
+                                ? "bg-soon-bg text-soon-text"
+                                : "bg-closed-bg text-closed-text"
                           }`}
                         >
                           {a.listing.days_left === 0
@@ -308,7 +308,7 @@ export function AlertInboxFeed({
       {tab === "saved" && (
         <div>
           {saved.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 border-t border-outline-variant">
               {saved.map((s) => (
                 <ListingCard key={s.listing.id} item={s.listing} />
               ))}
@@ -326,7 +326,7 @@ export function AlertInboxFeed({
       {tab === "matches" && (
         <div>
           {matches.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 border-t border-outline-variant">
               {matches.map((m) => (
                 <ListingCard key={m.listing.id} item={m.listing} />
               ))}

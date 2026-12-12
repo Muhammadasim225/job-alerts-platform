@@ -19,9 +19,9 @@ export function ReminderButton({
       <button
         onClick={() => openAlertModal(city)}
         type="button"
-        className="h-12 px-4 bg-[#FEF3C7] active:bg-[#FDE68A] text-[#92400E] rounded-lg flex items-center justify-center gap-2 text-[14px] font-semibold min-h-[48px] flex-shrink-0 cursor-pointer"
+        className="h-12 px-4 bg-surface border border-primary text-primary active:bg-fresh-bg rounded-lg flex items-center justify-center gap-2 text-[14px] font-semibold min-h-[48px] flex-shrink-0 cursor-pointer"
       >
-        <BellRing className="w-5 h-5 text-[#D97706]" />
+        <BellRing className="w-5 h-5 text-tertiary-fixed-dim" aria-hidden="true" />
         <span>{label}</span>
       </button>
     );
@@ -31,9 +31,9 @@ export function ReminderButton({
     <button
       onClick={() => openAlertModal(city)}
       type="button"
-      className="h-12 px-3 rounded-lg bg-surface-container-low hover:bg-surface-container-low text-primary text-[14px] font-semibold flex items-center justify-center gap-2 transition-colors min-h-[48px] cursor-pointer"
+      className="h-12 px-3 rounded-lg bg-surface border border-primary hover:bg-fresh-bg text-primary text-[14px] font-semibold flex items-center justify-center gap-2 transition-colors min-h-[48px] cursor-pointer"
     >
-      <BellRing className="w-[18px] h-[18px] text-tertiary-container" />
+      <BellRing className="w-[18px] h-[18px] text-tertiary-fixed-dim" aria-hidden="true" />
       <span>{label}</span>
     </button>
   );

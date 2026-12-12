@@ -125,7 +125,7 @@ export function EligibilityChecker({ vacancies }: { vacancies: VacancyOut[] }) {
           </div>
         </div>
       ) : eligible ? (
-        <div className="p-3 rounded-lg bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] flex items-start gap-2">
+        <div className="p-3 rounded-lg bg-open-bg text-open-text flex items-start gap-2">
           <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-1" />
           <div className="flex flex-col">
             <span className="text-[14px] font-bold">
@@ -143,7 +143,7 @@ export function EligibilityChecker({ vacancies }: { vacancies: VacancyOut[] }) {
           </div>
         </div>
       ) : (
-        <div className="p-3 rounded-lg bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] flex items-start gap-2">
+        <div className="p-3 rounded-lg bg-urgent-bg text-urgent-text flex items-start gap-2">
           <AlertCircle className="w-5 h-5 flex-shrink-0 mt-1" />
           <div className="flex flex-col">
             <span className="text-[14px] font-bold">Abhi koi post match nahi hui</span>

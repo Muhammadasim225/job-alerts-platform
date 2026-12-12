@@ -119,3 +119,52 @@ and usages. Known traps:
 - **No fake functionality:** every form, button, and toggle must call a real endpoint or show an honest unavailable state — never a false success. Real endpoints: `POST /v1/reports` (error reports), `PUT /v1/me/preferences` (settings save), `POST /v1/me/alerts/read` (inbox read/dismiss), `GET /v1/me/alerts` (inbox). No fake delays, no hardcoded defaults posed as the user's saved preferences, no prefilled marks/age/eligibility verdicts, no fake OTP digits, no fake email/lockscreen previews.
 - **No invented numbers, ever:** no "100%" absolutes, no round-number claims, no unverified timings/fees/ratios, no stale hardcoded trackers/matrices/tables. Every factual claim needs a source link or it is deleted.
 - **One primary filled button per screen section.** Sticky mobile bars are flat (white + top hairline), never shadowed or blurred, and never popups.
+
+---
+
+## 7. De-slop Pass 2 Rules (12 Dec 2026, video-guided)
+
+Applied after "10 Ways to Prevent AI Slop in Your Frontend UIs" (Tom Is
+Loading) + Refactoring UI principles + competitor check. Palette and logo
+unchanged — the research-backed blue/amber identity stays; what changed is
+how hierarchy is built.
+
+- **Hierarchy by type, weight, colour, spacing — not containers.** Page
+  sections are flat on the canvas. A bordered card is reserved for a real
+  grouped unit (one listing, the urgency feed, an action panel). No
+  cards-in-cards, no header/footer bands inside a card, no shaded tiles
+  inside a bordered box.
+- **One separation device per element.** A tinted status chip has no border.
+  A listing has one boundary. A section has a hairline OR whitespace, not
+  both plus a card.
+- **Semantic colour tokens** (`globals.css`): `--color-urgent-*` (deadline
+  risk), `--color-soon-*` (closing window), `--color-fresh-*` (new today),
+  `--color-open-*`, `--color-closed-*`. Colour means state; category tiles
+  and buttons do not each get a colour. Amber is the bell/reminder accent
+  only — never a button fill, never text.
+- **One primary filled action per screen section.** Apply/Alert is filled;
+  reminder, share, download are bordered secondary; report/print are quiet
+  text. Buttons are `rounded-lg`; pills are chips and filter toggles only.
+- **No eyebrow labels above headings** ("Daily Circular Verification",
+  "Verified Today", "Fast Action Hub" — all removed). If a count matters,
+  it goes in the sentence or beside the heading as quiet text.
+- **No redundant subheadings** that restate the heading. Keep functional
+  labels (Last date, Official source) — high-stakes facts stay explicit.
+- **Icons: one set (Lucide), sparingly.** No icon per heading, per fact row,
+  or per list tile. Icons only where they speed recognition (status chip,
+  bell, search, external link).
+- **Listing row (not card):** category research (GMC/PakJobs/UrduPoint) —
+  the native unit is a dense spec row. Flat on canvas, hairline divider,
+  org + title + one meta line with the deadline bold (red when ≤3 days),
+  chip only for exception states (urgent/closing/fresh/closed; "Open" is
+  implied), whole row is the tap target (stretched link).
+- **Apply button names its destination** ("Apply Online — ppsc.gop.pk"),
+  never "Click Here". Fee guidance is explicit: official challan/PSID only,
+  never a personal Easypaisa/JazzCash number.
+- **Inputs always have a visible border** on the slate canvas (affordance);
+  focus is one global 2px brand outline (`:focus-visible` in globals.css) —
+  components do not invent focus rings.
+- **Sticky mobile bars:** white + top hairline + one filled button. Never a
+  full brand-colour bar, never translucent, never shadowed.
+- **Radius:** one family — `rounded-lg` surfaces/controls, `rounded-full`
+  chips/pills. No `rounded-md/xl/2xl`.

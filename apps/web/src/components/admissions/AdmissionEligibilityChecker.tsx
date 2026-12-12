@@ -185,7 +185,7 @@ export function AdmissionEligibilityChecker({
           </div>
         </div>
       ) : isAgeOver ? (
-        <div className="p-4 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+        <div className="p-4 rounded-lg bg-soon-bg flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
             <AlertTriangle className="w-6 h-6 text-[#92400E] shrink-0 mt-1" />
             <div>
@@ -199,7 +199,7 @@ export function AdmissionEligibilityChecker({
           </div>
         </div>
       ) : isEligible ? (
-        <div className="p-4 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+        <div className="p-4 rounded-lg bg-open-bg flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
             <CheckCircle2 className="w-6 h-6 text-[#065F46] shrink-0 mt-1" />
             <div>

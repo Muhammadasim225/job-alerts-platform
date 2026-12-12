@@ -439,15 +439,15 @@ export default async function FpscResultPage() {
       </p>
 
       {/* Mobile Sticky Bottom Alert Bar */}
-      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 px-4 py-2 bg-primary text-on-primary flex items-center justify-between gap-2">
+      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 px-4 py-3 bg-surface border-t border-outline-variant flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
-          <BellRing className="w-5 h-5 text-tertiary-fixed shrink-0" />
+          <BellRing className="w-5 h-5 text-tertiary-fixed-dim shrink-0" />
           <div className="min-w-0">
-            <p className="text-[14px] font-bold leading-tight truncate">FPSC &amp; CSS Alert</p>
-            <p className="text-[14px] text-primary-fixed truncate">DMC &amp; Viva callup khabar</p>
+            <p className="text-[14px] font-semibold text-on-surface leading-tight truncate">FPSC &amp; CSS Alert</p>
+            <p className="text-[14px] text-on-surface-variant truncate">Email aur push alert, bilkul muft</p>
           </div>
         </div>
-        <AlertTriggerButton label="Alert Lagayein" variant="hero" />
+        <AlertTriggerButton label="Alert Lagayein" variant="bar" />
       </div>
     </div>
   );

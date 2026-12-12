@@ -209,7 +209,7 @@ export default async function AdmissionsPage({
             </div>
 
             {page.items.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 border-t border-outline-variant">
                 {page.items.map((item) => (
                   <ListingCard key={item.id} item={item} />
                 ))}

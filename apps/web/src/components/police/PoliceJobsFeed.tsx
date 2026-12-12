@@ -159,7 +159,7 @@ export function PoliceJobsFeed({ listings }: { listings: ListingSummary[] }) {
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-3 py-1 rounded-full bg-[#EFF6FF] text-[#0F5C85] border border-[#BFDBFE] text-[14px] font-semibold">
+                    <span className="px-3 py-1 rounded-full bg-fresh-bg text-fresh-text text-[14px] font-semibold">
                       {orgLabel}
                     </span>
                     <span className="tabular-nums text-[14px] text-on-surface-variant">
@@ -171,7 +171,7 @@ export function PoliceJobsFeed({ listings }: { listings: ListingSummary[] }) {
                     const daysLeft = daysLeftPkt(item.last_date, item.days_left);
                     if (daysLeft !== null && daysLeft >= 0 && daysLeft <= 3) {
                       return (
-                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FEF2F2] text-[#991B1B] border border-[#FECACA] text-[14px] font-semibold">
+                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-urgent-bg text-urgent-text text-[14px] font-semibold">
                           <AlarmClock className="w-3.5 h-3.5" />
                           <span>{daysLeft === 0 ? "Aaj aakhri din" : `${daysLeft} din baqi`}</span>
                         </span>
@@ -179,7 +179,7 @@ export function PoliceJobsFeed({ listings }: { listings: ListingSummary[] }) {
                     }
                     if (daysLeft !== null && daysLeft >= 4 && daysLeft <= 7) {
                       return (
-                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A] text-[14px] font-semibold">
+                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-soon-bg text-soon-text text-[14px] font-semibold">
                           <AlarmClock className="w-3.5 h-3.5" />
                           <span>{daysLeft} din baqi</span>
                         </span>
@@ -187,14 +187,14 @@ export function PoliceJobsFeed({ listings }: { listings: ListingSummary[] }) {
                     }
                     if (daysLeft !== null && daysLeft < 0) {
                       return (
-                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#F1F5F9] text-[#475569] border border-[#E2E8F0] text-[14px] font-semibold">
+                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-closed-bg text-closed-text text-[14px] font-semibold">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>Closed</span>
                         </span>
                       );
                     }
                     return (
-                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] text-[14px] font-semibold">
+                      <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-open-bg text-open-text text-[14px] font-semibold">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Open</span>
                       </span>

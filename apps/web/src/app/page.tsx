@@ -1,20 +1,5 @@
 import Link from "next/link";
-import {
-  AlarmClock,
-  ArrowRight,
-  BellRing,
-  Building2,
-  CheckCircle2,
-  ChevronDown,
-  FileCheck2,
-  GraduationCap,
-  Info,
-  Landmark,
-  Lock,
-  ShieldCheck,
-  SlidersHorizontal,
-  Timer,
-} from "lucide-react";
+import { ArrowRight, ChevronDown, ShieldCheck, Timer } from "lucide-react";
 import { getHubs, getListings, getStats } from "@/lib/api/client";
 import { daysLeftPkt, formatBpsRange, formatFullDate, formatShortDate, isTodayPkt, listingHref } from "@/lib/domain/dates";
 import { AlertTriggerButton } from "@/components/alerts/AlertTriggerButton";
@@ -94,7 +79,7 @@ export default async function HomePage() {
   };
 
   return (
-    <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 py-4 md:py-8 flex flex-col gap-8 md:gap-12">
+    <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 py-6 md:py-10 flex flex-col gap-10 md:gap-14">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
         type="application/ld+json"
@@ -104,69 +89,43 @@ export default async function HomePage() {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Hero Offer & Direct Email Alert CTA (7 cols) */}
         <div className="lg:col-span-7 flex flex-col gap-4">
-          <p className="text-[14px] font-semibold text-primary tabular-nums">
-            Daily Circular Verification · {openTotal} Open Listings
-          </p>
-
           <h1 className="text-[24px] md:text-[30px] leading-tight font-bold text-ink tracking-tight">
             Latest Government Jobs in Pakistan 2026 — Verified, with Last Dates
           </h1>
 
           <p className="text-[16px] text-on-surface-variant leading-relaxed max-w-xl">
-            Job ki last date ab waqt par milegi.
+            Job ki last date ab waqt par milegi.{" "}
+            <span className="font-semibold text-ink tabular-nums">
+              {openTotal} jobs aur admissions
+            </span>{" "}
+            abhi open hain, har ek official link ke sath.
           </p>
 
           <HeroAlertForm />
 
-          {/* Live Telemetry & Civic Trust Indicators */}
-          <div className="flex flex-wrap items-center gap-y-2 gap-x-4 pt-1 text-[14px] font-medium text-on-surface-variant tabular-nums">
-            <div className="flex items-center gap-2 text-primary">
-              <CheckCircle2 className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
-              <span>
-                Aaj {stats.checked_today} {stats.checked_today === 1 ? "job" : "jobs"} check ki{" "}
-                {stats.checked_today === 1 ? "gayi" : "gayin"}
-              </span>
-            </div>
-            <span className="hidden sm:inline text-on-surface-variant">·</span>
-            <div className="flex items-center gap-2 text-primary">
-              <CheckCircle2 className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
-              <span>Har job ke sath official link</span>
-            </div>
-            <span className="hidden sm:inline text-on-surface-variant">·</span>
-            <div className="flex items-center gap-2 text-primary">
-              <CheckCircle2 className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
-              <span>Koi fee nahi, koi CNIC nahi</span>
-            </div>
-            {stats.last_scraped_at && formatFullDate(stats.last_scraped_at) && (
-              <>
-                <span className="hidden sm:inline text-on-surface-variant">·</span>
-                <span>Last checked {formatFullDate(stats.last_scraped_at)}</span>
-              </>
+          <p className="text-[14px] text-on-surface-variant tabular-nums">
+            Koi fee nahi, koi CNIC nahi
+            {stats.checked_today > 0 && (
+              <> · Aaj {stats.checked_today} {stats.checked_today === 1 ? "job" : "jobs"} check ki {stats.checked_today === 1 ? "gayi" : "gayin"}</>
             )}
-          </div>
+            {stats.last_scraped_at && formatFullDate(stats.last_scraped_at) && (
+              <> · Last checked {formatFullDate(stats.last_scraped_at)}</>
+            )}
+          </p>
 
-          {/* Quick Navigation Target Chips */}
-          <div className="pt-1 space-y-2">
-            <span className="text-[14px] font-semibold text-on-surface-variant block">
-              Fauri Talash (Quick Hubs)
-            </span>
-            <div className="flex flex-wrap gap-2">
-              {topCities.length > 0 ? (
-                topCities.map((c) => (
-                  <Link
-                    key={c.slug}
-                    href={`/jobs?q=${encodeURIComponent(c.label)}`}
-                    className="min-h-[44px] inline-flex items-center px-3 py-2 rounded-full bg-surface-container-lowest border border-outline-variant hover:border-primary text-on-surface text-[14px] font-medium transition-colors tabular-nums"
-                  >
-                    {c.label}{" "}
-                    <span className="text-on-surface-variant ml-1">({c.open_count})</span>
-                  </Link>
-                ))
-              ) : (
-                <span className="text-[14px] text-on-surface-variant">
-                  Abhi koi city hub database mein mojood nahi.
-                </span>
-              )}
+          <div className="pt-2">
+            <p className="text-[14px] font-semibold text-ink mb-1">Shehar ya idara chunein</p>
+            <div className="flex flex-wrap gap-x-5">
+              {topCities.map((c) => (
+                <Link
+                  key={c.slug}
+                  href={`/jobs?q=${encodeURIComponent(c.label)}`}
+                  className="min-h-[44px] inline-flex items-center gap-1.5 text-[14px] font-semibold text-primary hover:text-ink hover:underline tabular-nums"
+                >
+                  {c.label}
+                  <span className="text-on-surface-variant font-normal">{c.open_count}</span>
+                </Link>
+              ))}
               {[
                 { href: "/nts", label: "NTS" },
                 { href: "/ppsc", label: "PPSC" },
@@ -178,35 +137,27 @@ export default async function HomePage() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="min-h-[44px] inline-flex items-center px-3 py-2 rounded-full bg-surface-container-lowest border border-outline-variant hover:border-primary text-on-surface text-[14px] font-medium transition-colors"
+                  className="min-h-[44px] inline-flex items-center text-[14px] font-semibold text-primary hover:text-ink hover:underline"
                 >
                   {item.label}
                 </Link>
               ))}
-              <Link
-                href="/jobs"
-                className="min-h-[44px] inline-flex items-center gap-1 px-3 py-2 text-primary text-[14px] font-semibold hover:underline"
-              >
-                <span>Sab Hubs Dekhein</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </Link>
             </div>
           </div>
         </div>
 
         {/* Right Column: Compact "Jald Band Ho Rahi Hain" Urgency Feed (5 cols) */}
-        <aside className="lg:col-span-5 bg-surface-container-lowest rounded-lg border border-outline-variant overflow-hidden flex flex-col">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-outline-variant bg-surface-container-low">
-            <div className="flex items-center gap-2">
-              <AlarmClock className="w-5 h-5 text-error" aria-hidden="true" />
-              <h2 className="text-[20px] font-bold text-on-surface">Jald Band Ho Rahi Hain</h2>
-              <span className="px-2 py-1 rounded-full bg-error-container text-on-error-container text-[14px] font-bold tabular-nums border border-[#FECACA]">
-                {stats.closing_in_7_days}
+        <aside className="lg:col-span-5 bg-surface rounded-lg border border-outline-variant overflow-hidden flex flex-col">
+          <div className="flex items-baseline justify-between gap-3 px-4 pt-4 pb-2">
+            <h2 className="text-[20px] font-bold text-on-surface">
+              Jald Band Ho Rahi Hain{" "}
+              <span className="text-[14px] font-semibold text-urgent-text tabular-nums whitespace-nowrap">
+                {stats.closing_in_7_days} is haftay
               </span>
-            </div>
+            </h2>
             <Link
               href="/jobs?sort=closing_soon"
-              className="text-[14px] font-semibold text-primary hover:underline flex items-center min-h-6 gap-1"
+              className="text-[14px] font-semibold text-primary hover:underline flex items-center min-h-6 gap-1 shrink-0 whitespace-nowrap"
             >
               <span>Sab Dekhein</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -214,7 +165,7 @@ export default async function HomePage() {
           </div>
 
           {urgent.items.length > 0 ? (
-            <div className="divide-y divide-outline-variant">
+            <div className="divide-y divide-[#EEF2F6]">
               {urgent.items.slice(0, 4).map((item) => {
                 const orgLabel =
                   item.org?.short_name || item.organization || item.source.toUpperCase();
@@ -235,10 +186,8 @@ export default async function HomePage() {
                       </span>
                       {daysLeft !== null && daysLeft >= 0 && (
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[14px] font-semibold shrink-0 tabular-nums border ${
-                            isCritical
-                              ? "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]"
-                              : "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]"
+                          className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[14px] font-semibold shrink-0 tabular-nums ${
+                            isCritical ? "bg-urgent-bg text-urgent-text" : "bg-soon-bg text-soon-text"
                           }`}
                         >
                           <Timer className="w-3.5 h-3.5" aria-hidden="true" />
@@ -246,7 +195,7 @@ export default async function HomePage() {
                         </span>
                       )}
                     </div>
-                    <h3 className="text-[18px] font-semibold text-on-surface group-hover:text-primary leading-snug line-clamp-1">
+                    <h3 className="text-[18px] font-semibold text-on-surface group-hover:text-primary leading-snug line-clamp-2">
                       {item.title}
                     </h3>
                     <div className="mt-1 flex items-center justify-between text-[14px] text-on-surface-variant tabular-nums">
@@ -255,8 +204,8 @@ export default async function HomePage() {
                         {item.source.toUpperCase()}
                       </span>
                       {shortDate && (
-                        <span className={isCritical ? "text-error font-semibold" : "font-medium"}>
-                          Last: {shortDate}
+                        <span className={isCritical ? "text-urgent-text font-bold" : "font-semibold text-on-surface"}>
+                          Last date {shortDate}
                         </span>
                       )}
                     </div>
@@ -270,10 +219,6 @@ export default async function HomePage() {
             </div>
           )}
 
-          <div className="px-4 py-3 border-t border-outline-variant bg-surface-container-low flex items-center gap-2 text-[14px] font-medium text-on-surface-variant">
-            <BellRing className="w-4 h-4 text-primary flex-shrink-0" aria-hidden="true" />
-            <span>Zero spam · Bilkul muft email &amp; push alerts</span>
-          </div>
         </aside>
       </section>
 
@@ -281,19 +226,16 @@ export default async function HomePage() {
       <section className="space-y-4">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <span className="text-[14px] font-semibold text-primary block">
-              {todayJobs.length > 0 ? "Verified Today" : "Latest Verified Jobs"}
-            </span>
             <h2 className="text-[20px] font-bold text-on-surface tabular-nums">
               {todayJobs.length > 0 ? "Aaj ki Nayi Jobs" : "Taza Tareen Jobs"}{" "}
-              <span className="text-primary font-normal">
-                ({todayJobs.length > 0 ? todayJobs.length : fresh.total})
+              <span className="text-on-surface-variant font-medium">
+                {todayJobs.length > 0 ? todayJobs.length : fresh.total}
               </span>
             </h2>
           </div>
           <Link
             href="/jobs?kind=job&sort=newest"
-            className="text-[14px] font-semibold text-primary hover:text-ink flex items-center min-h-6 gap-1 flex-shrink-0"
+            className="text-[14px] font-semibold text-primary hover:text-ink flex items-center min-h-6 gap-1 shrink-0 whitespace-nowrap"
           >
             <span>Nayi Jobs Dekhein</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -301,7 +243,7 @@ export default async function HomePage() {
         </div>
 
         {freshList.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 border-t border-outline-variant">
             {freshList.map((item) => (
               <ListingCard key={item.id} item={item} variant="fresh" />
             ))}
@@ -313,312 +255,188 @@ export default async function HomePage() {
         )}
       </section>
 
-      {/* TRUST VERIFICATION BANNER (Flat Ink #0B3F5C. No gradient) */}
-      <section className="w-full bg-ink text-on-primary rounded-lg p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
-          <ShieldCheck className="w-6 h-6 text-tertiary-fixed-dim shrink-0" aria-hidden="true" />
-          <div>
-            <h2 className="text-[20px] font-bold text-on-primary">
-              Koi Fake Job Nahi. Sirf Tasdeeq Shuda Ishtihar.
-            </h2>
-            <p className="text-[14px] text-on-primary">
-              Har listing ke sath official source ka link diya jata hai. Apply karne se pehle official advert se confirm karein.
-            </p>
-          </div>
+      <section className="border-y border-outline-variant py-5 flex items-start gap-3">
+        <ShieldCheck className="w-6 h-6 text-primary shrink-0 mt-0.5" aria-hidden="true" />
+        <div>
+          <h2 className="text-[20px] font-bold text-on-surface">
+            Koi Fake Job Nahi. Sirf Tasdeeq Shuda Ishtihar.
+          </h2>
+          <p className="text-[14px] text-on-surface-variant leading-relaxed max-w-[70ch]">
+            Har listing ke sath official source ka link diya jata hai. Apply karne se pehle official advert se confirm karein.
+          </p>
         </div>
-        <span className="text-[14px] font-semibold text-on-primary shrink-0 tabular-nums">
-          {openTotal} open listings
-        </span>
       </section>
 
-      {/* 3. DENSE STRUCTURED BROWSE GRIDS (4 Dimensions) */}
-      <section id="browse-section" className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="text-[20px] font-bold text-on-surface">
-              Browse By Categories &amp; Hubs
-            </h2>
-          </div>
-        </div>
+      {/* 3. BROWSE — flat link lists, hairlines carry the grouping */}
+      <section id="browse-section" className="space-y-6">
+        <h2 className="text-[20px] font-bold text-on-surface">Browse by City, Agency aur Idara</h2>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Grid 1: Shehar ke Hisaab se */}
-          <div className="p-4 rounded-lg bg-surface-container-lowest border border-outline-variant flex flex-col gap-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Building2 className="w-5 h-5 text-primary" aria-hidden="true" />
-                <h3 className="text-[18px] font-semibold text-on-surface">
-                  Shehar ke Hisaab se (Cities)
-                </h3>
-              </div>
-              <Link
-                href="/jobs"
-                className="text-[14px] font-semibold text-primary hover:underline flex items-center min-h-6 gap-1"
-              >
-                <span>All Cities</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
+          <div>
+            <div className="flex items-baseline justify-between gap-4 pb-2">
+              <h3 className="text-[18px] font-semibold text-on-surface">Shehar ke Hisaab se</h3>
+              <Link href="/jobs" className="text-[14px] font-semibold text-primary hover:underline shrink-0">
+                Sab shehar
               </Link>
             </div>
             {cityHubs.length > 0 ? (
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <ul className="divide-y divide-[#EEF2F6] border-t border-outline-variant">
                 {cityHubs.map((c) => (
-                  <Link
-                    key={c.slug}
-                    href={`/jobs?q=${encodeURIComponent(c.label)}`}
-                    className="p-3 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors text-center group"
-                  >
-                    <div className="text-[14px] font-bold text-on-surface group-hover:text-primary truncate">
-                      {c.label}
-                    </div>
-                    <div className="tabular-nums text-[14px] text-primary font-semibold">
-                      {c.open_count} Open
-                    </div>
-                  </Link>
+                  <li key={c.slug}>
+                    <Link
+                      href={`/jobs?q=${encodeURIComponent(c.label)}`}
+                      className="min-h-[44px] flex items-center justify-between gap-4 py-2 group"
+                    >
+                      <span className="text-[16px] font-medium text-on-surface group-hover:text-primary">{c.label}</span>
+                      <span className="text-[14px] text-on-surface-variant tabular-nums">{c.open_count} open</span>
+                    </Link>
+                  </li>
                 ))}
-              </div>
+              </ul>
             ) : (
-              <p className="text-[14px] text-on-surface-variant">
+              <p className="text-[14px] text-on-surface-variant border-t border-outline-variant pt-3">
                 Abhi koi city hub database mein mojood nahi.
               </p>
             )}
           </div>
 
-          {/* Grid 2: Testing Agencies & Commissions */}
-          <div
-            id="commissions"
-            className="p-4 rounded-lg bg-surface-container-lowest border border-outline-variant flex flex-col gap-4"
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <FileCheck2 className="w-5 h-5 text-primary" />
-                <h3 className="text-[18px] font-bold text-on-surface">
-                  Testing Agencies &amp; Commissions
-                </h3>
-              </div>
-              <Link
-                href="/commissions"
-                className="text-[14px] font-semibold text-primary hover:underline flex items-center min-h-6 gap-1"
-              >
-                <span>All Agencies</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          <div id="commissions">
+            <div className="flex items-baseline justify-between gap-4 pb-2">
+              <h3 className="text-[18px] font-semibold text-on-surface">Testing Agencies &amp; Commissions</h3>
+              <Link href="/commissions" className="text-[14px] font-semibold text-primary hover:underline shrink-0">
+                Sab agencies
               </Link>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <ul className="divide-y divide-[#EEF2F6] border-t border-outline-variant">
               {COMMISSIONS.map((c) => {
                 const count = hubCountBySlug.get(c.code.toLowerCase());
                 return (
-                  <Link
-                    key={c.slug}
-                    href={c.slug}
-                    className="p-3 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors flex items-center justify-between group"
-                  >
-                    <div>
-                      <div className="text-[16px] font-bold text-on-surface group-hover:text-primary">
-                        {c.code}
-                      </div>
-                      <span className="text-[14px] text-on-surface-variant">{c.region}</span>
-                    </div>
-                    {count !== undefined ? (
-                      <span className="px-2 py-1 rounded-full bg-secondary-container text-on-secondary-container tabular-nums text-[14px] font-bold">
-                        {count}
+                  <li key={c.slug}>
+                    <Link href={c.slug} className="min-h-[44px] flex items-center justify-between gap-4 py-2 group">
+                      <span className="text-[16px] font-medium text-on-surface group-hover:text-primary">
+                        {c.code} <span className="text-on-surface-variant font-normal">· {c.region}</span>
                       </span>
-                    ) : (
-                      <ArrowRight className="w-4 h-4 text-secondary" />
-                    )}
-                  </Link>
+                      {count !== undefined && (
+                        <span className="text-[14px] text-on-surface-variant tabular-nums">{count} open</span>
+                      )}
+                    </Link>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           </div>
 
-          {/* Grid 3: Top Idare */}
-          <div className="p-4 rounded-lg bg-surface-container-lowest border border-outline-variant flex flex-col gap-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Landmark className="w-5 h-5 text-primary" />
-                <h3 className="text-[18px] font-bold text-on-surface">
-                  Top Idare
-                </h3>
-              </div>
-              <Link
-                href="/jobs"
-                className="text-[14px] font-semibold text-primary hover:underline flex items-center min-h-6 gap-1"
-              >
-                <span>All Departments</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          <div>
+            <div className="flex items-baseline justify-between gap-4 pb-2">
+              <h3 className="text-[18px] font-semibold text-on-surface">Top Idare</h3>
+              <Link href="/jobs" className="text-[14px] font-semibold text-primary hover:underline shrink-0">
+                Sab idare
               </Link>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <ul className="divide-y divide-[#EEF2F6] border-t border-outline-variant">
               {POPULAR_AGENCIES.map((org) => (
-                <Link
-                  key={org.slug}
-                  href={org.slug}
-                  className="p-3 rounded-lg bg-surface-container-low hover:bg-secondary-fixed text-on-surface text-[14px] font-semibold transition-colors flex items-center gap-2"
-                >
-                  <Landmark className="w-4 h-4 text-primary flex-shrink-0" />
-                  <span className="truncate">{org.label}</span>
-                </Link>
+                <li key={org.slug}>
+                  <Link href={org.slug} className="min-h-[44px] flex items-center py-2 group">
+                    <span className="text-[16px] font-medium text-on-surface group-hover:text-primary">{org.label}</span>
+                  </Link>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
 
-          {/* Grid 4: Admissions & Entry Tests */}
-          <div className="p-4 rounded-lg bg-surface-container-lowest border border-outline-variant flex flex-col gap-4">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <GraduationCap className="w-5 h-5 text-primary" />
-                <h3 className="text-[18px] font-bold text-on-surface">
-                  Admissions &amp; Entry Tests
-                </h3>
-              </div>
-              <Link
-                href="/admissions"
-                className="text-[14px] font-semibold text-primary hover:underline flex items-center min-h-6 gap-1"
-              >
-                <span>Full Admissions Hub</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          <div>
+            <div className="flex items-baseline justify-between gap-4 pb-2">
+              <h3 className="text-[18px] font-semibold text-on-surface">Admissions &amp; Entry Tests</h3>
+              <Link href="/admissions" className="text-[14px] font-semibold text-primary hover:underline shrink-0">
+                Admissions hub
               </Link>
             </div>
-            <div className="space-y-2">
-              {admissions.items.length > 0 ? (
-                admissions.items.map((adm) => (
-                  <Link
-                    key={adm.id}
-                    href={listingHref(adm)}
-                    className="p-3 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors flex items-center justify-between gap-3"
-                  >
-                    <div className="min-w-0">
-                      <div className="text-[14px] font-bold text-on-surface truncate">
-                        {adm.title}
-                      </div>
-                      <div className="text-[14px] text-on-surface-variant truncate">
-                        {adm.org?.short_name || adm.organization || adm.source.toUpperCase()}
-                      </div>
-                    </div>
-                    <span className="px-2 py-1 rounded bg-surface-container text-primary tabular-nums text-[14px] font-semibold shrink-0">
-                      {formatShortDate(adm.last_date) ?? "Open"}
-                    </span>
-                  </Link>
-                ))
-              ) : (
-                <Link
-                  href="/admissions"
-                  className="p-3 rounded-lg bg-surface-container-low hover:bg-surface-container transition-colors flex items-center justify-between"
-                >
-                  <span className="text-[14px] font-semibold text-on-surface">
-                    University &amp; Entry Test Admissions Tracker dekhein
-                  </span>
-                  <ArrowRight className="w-4 h-4 text-primary" />
-                </Link>
-              )}
-            </div>
+            {admissions.items.length > 0 ? (
+              <ul className="divide-y divide-[#EEF2F6] border-t border-outline-variant">
+                {admissions.items.map((adm) => (
+                  <li key={adm.id}>
+                    <Link href={listingHref(adm)} className="min-h-[44px] flex items-center justify-between gap-4 py-2 group">
+                      <span className="min-w-0">
+                        <span className="block text-[16px] font-medium text-on-surface group-hover:text-primary truncate">{adm.title}</span>
+                        <span className="block text-[14px] text-on-surface-variant truncate">
+                          {adm.org?.short_name || adm.organization || adm.source.toUpperCase()}
+                        </span>
+                      </span>
+                      <span className="text-[14px] font-semibold text-on-surface tabular-nums shrink-0">
+                        {formatShortDate(adm.last_date) ?? "Open"}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-[14px] text-on-surface-variant border-t border-outline-variant pt-3">
+                Abhi koi admission listing database mein mojood nahi.
+              </p>
+            )}
           </div>
         </div>
       </section>
 
       {/* 4. ALERT KAISE KAAM KARTA HAI */}
-      <section className="p-4 md:p-8 rounded-lg bg-surface-container-lowest border border-outline-variant space-y-6">
-        <div className="max-w-[75ch] space-y-2">
-          <h2 className="text-[20px] font-bold text-on-surface">
-            Alert Kaise Kaam Karta Hai?
-          </h2>
-          <p className="text-[14px] md:text-[16px] text-on-surface-variant">
+      <section className="space-y-6">
+        <div className="max-w-[75ch] space-y-1">
+          <h2 className="text-[20px] font-bold text-on-surface">Alert Kaise Kaam Karta Hai?</h2>
+          <p className="text-[16px] text-on-surface-variant">
             Bina kisi mushkil registration ke, apna personalized notification channel banayein.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <ol className="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-6">
           {[
             {
               step: "1",
               title: "Shehar aur Taleem Chunein",
               desc: "Apna shehar, qualification (Matric, Inter, Bachelor ya Master) aur pasandeeda idara select karein.",
-              tag: "Customized filtering",
-              icon: SlidersHorizontal,
             },
             {
               step: "2",
               title: "Email Confirm Karein",
               desc: "Sirf 6-digit verification code. Koi password yaad rakhne ki zaroorat nahi, aur na hi koi CNIC number darkar hai.",
-              tag: "Password-less, secure",
-              icon: Lock,
             },
             {
               step: "3",
               title: "Reminder Paayein",
               desc: "Har nayi vacancy ka fori alert aur aakhri tareekh (deadline) khatam hone se 2 din pehle bell reminder.",
-              tag: "Waqt par reminder",
-              icon: BellRing,
             },
-          ].map((s) => {
-            const StepIcon = s.icon;
-            return (
-              <div
-                key={s.step}
-                className="p-4 rounded-lg bg-surface-container-low flex flex-col justify-between gap-3"
-              >
-                <div className="w-10 h-10 rounded-lg bg-primary text-on-primary text-[18px] font-bold flex items-center justify-center shrink-0">
-                  {s.step}
-                </div>
-                <div className="space-y-1">
-                  <h3 className="text-[18px] font-bold text-on-surface">{s.title}</h3>
-                  <p className="text-[14px] text-on-surface-variant leading-relaxed">{s.desc}</p>
-                </div>
-                <div className="pt-1 flex items-center gap-2 text-[14px] font-semibold text-primary">
-                  <StepIcon className="w-4 h-4" />
-                  <span>{s.tag}</span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+          ].map((s) => (
+            <li key={s.step} className="border-t-2 border-primary/20 pt-4">
+              <p className="text-[14px] font-bold text-primary tabular-nums">Step {s.step}</p>
+              <h3 className="text-[18px] font-semibold text-on-surface mt-1">{s.title}</h3>
+              <p className="text-[14px] text-on-surface-variant leading-relaxed mt-1">{s.desc}</p>
+            </li>
+          ))}
+        </ol>
 
-        <div className="flex justify-center">
-          <AlertTriggerButton label="Apna Free Alert Set Karein" variant="secondary" />
-        </div>
+        <AlertTriggerButton label="Apna Free Alert Set Karein" variant="secondary" />
       </section>
 
-      {/* 5. CANDIDATE FAQS ACCORDION */}
-      <section className="max-w-[65ch] w-full space-y-4">
-        <div className="space-y-1">
-          <h2 className="text-[20px] font-bold text-on-surface">
-            Frequently Asked Questions
-          </h2>
-          <p className="text-[14px] text-on-surface-variant">
-            Common questions about verification and transparency.
-          </p>
-        </div>
-
-        <div className="space-y-3">
+      {/* 5. CANDIDATE FAQS */}
+      <section className="max-w-[65ch] w-full space-y-2">
+        <h2 className="text-[20px] font-bold text-on-surface">Frequently Asked Questions</h2>
+        <div className="divide-y divide-[#EEF2F6] border-y border-outline-variant">
           {FAQS.map((item, idx) => (
-            <details
-              key={item.q}
-              open={idx === 0}
-              className="group p-4 rounded-lg bg-surface-container-lowest border border-outline-variant"
-            >
-              <summary className="flex items-center justify-between gap-3 cursor-pointer list-none select-none">
-                <span className="text-[16px] font-bold text-on-surface">{item.q}</span>
-                <ChevronDown className="w-5 h-5 text-on-surface-variant group-open:rotate-180 transition-transform shrink-0" />
+            <details key={item.q} open={idx === 0} className="group py-1">
+              <summary className="flex items-center justify-between gap-3 cursor-pointer list-none select-none min-h-[44px] py-2">
+                <span className="text-[16px] font-semibold text-on-surface">{item.q}</span>
+                <ChevronDown className="w-5 h-5 text-on-surface-variant group-open:rotate-180 transition-transform shrink-0" aria-hidden="true" />
               </summary>
-              <p className="pt-3 text-[14px] text-on-surface-variant leading-relaxed">
-                {item.a}
-              </p>
+              <p className="pb-4 text-[14px] text-on-surface-variant leading-relaxed">{item.a}</p>
             </details>
           ))}
         </div>
       </section>
 
-      {/* CIVIC DISCLAIMER BANNER */}
-      <section className="p-4 rounded-lg bg-surface-container flex items-start gap-3">
-        <Info className="w-5 h-5 text-primary shrink-0 mt-1" />
-        <div className="space-y-1">
-          <h3 className="text-[16px] font-bold text-on-surface">
-            Rasmi Hidayat Baraye Umeedwaran
-          </h3>
-          <p className="text-[14px] text-on-surface-variant leading-relaxed max-w-[75ch]">
-            DeadlineBell sirf public welfare ke tehat ishtiharat aur tareekhein record karta hai. Challan form fee payment se qabal hamesha mutaliqa Commission (FPSC/PPSC), Testing Agency (NTS/PTS/STS) ya Department ki official web portal se sharaait ki tasdeeq farma lein.
-          </p>
-        </div>
+      <section className="max-w-[75ch]">
+        <h3 className="text-[16px] font-semibold text-on-surface">Rasmi Hidayat Baraye Umeedwaran</h3>
+        <p className="text-[14px] text-on-surface-variant leading-relaxed mt-1">
+          DeadlineBell sirf public welfare ke tehat ishtiharat aur tareekhein record karta hai. Challan form fee payment se qabal hamesha mutaliqa Commission (FPSC/PPSC), Testing Agency (NTS/PTS/STS) ya Department ki official web portal se sharaait ki tasdeeq farma lein. Fee hamesha official challan ya PSID se ada karein — kisi shakhs ke Easypaisa ya JazzCash number par paisay bhejna fraud hai.
+        </p>
       </section>
     </div>
   );

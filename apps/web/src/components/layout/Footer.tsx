@@ -4,10 +4,16 @@ import { ArrowRight } from "lucide-react";
 export function Footer() {
   return (
     <footer className="w-full bg-ink text-on-primary mt-8 pt-8 pb-12 px-4 md:px-8">
-      <div className="max-w-[1140px] mx-auto flex flex-col gap-6">
+      <div className="max-w-[1140px] mx-auto flex flex-col gap-8">
+        <div>
+          <p className="text-[18px] font-bold text-on-primary">DeadlineBell</p>
+          <p className="text-[14px] text-on-primary-container mt-1">
+            Job ki last date ab waqt par milegi.
+          </p>
+        </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-left">
           <div className="flex flex-col gap-1">
-            <span className="text-[14px] font-semibold text-on-primary uppercase tracking-wider">
+            <span className="text-[14px] font-semibold text-on-primary-container uppercase tracking-wider">
               Shehar
             </span>
             {["Karachi", "Lahore", "Islamabad", "Rawalpindi", "Multan", "Peshawar", "Quetta"].map(
@@ -31,7 +37,7 @@ export function Footer() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-[14px] font-semibold text-on-primary uppercase tracking-wider">
+            <span className="text-[14px] font-semibold text-on-primary-container uppercase tracking-wider">
               Commission
             </span>
             {[
@@ -52,7 +58,7 @@ export function Footer() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-[14px] font-semibold text-on-primary uppercase tracking-wider">
+            <span className="text-[14px] font-semibold text-on-primary-container uppercase tracking-wider">
               Idare
             </span>
             {[
@@ -75,7 +81,7 @@ export function Footer() {
           </div>
 
           <div className="flex flex-col gap-1">
-            <span className="text-[14px] font-semibold text-on-primary uppercase tracking-wider">
+            <span className="text-[14px] font-semibold text-on-primary-container uppercase tracking-wider">
               Admissions
             </span>
             <Link
@@ -142,7 +148,7 @@ export function Footer() {
           </Link>
         </div>
 
-        <div className="pt-4 border-t border-outline-variant flex flex-col gap-1">
+        <div className="pt-4 border-t border-white/15 flex flex-col gap-1">
           <p className="text-[14px] leading-relaxed text-on-primary">
             DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
           </p>

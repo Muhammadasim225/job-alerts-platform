@@ -511,7 +511,7 @@ export function AlertModal() {
                       onClick={() =>
                         setAge((prev) => String(Math.max(18, (parseInt(prev, 10) || 18) - 1)))
                       }
-                      className="w-10 h-10 rounded-md bg-surface-container-lowest hover:bg-surface-container text-on-surface flex items-center justify-center cursor-pointer transition-colors"
+                      className="w-10 h-10 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface flex items-center justify-center cursor-pointer transition-colors"
                     >
                       <Minus className="w-4 h-4" />
                     </button>
@@ -530,7 +530,7 @@ export function AlertModal() {
                       onClick={() =>
                         setAge((prev) => String(Math.min(65, (parseInt(prev, 10) || 18) + 1)))
                       }
-                      className="w-10 h-10 rounded-md bg-surface-container-lowest hover:bg-surface-container text-on-surface flex items-center justify-center cursor-pointer transition-colors"
+                      className="w-10 h-10 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface flex items-center justify-center cursor-pointer transition-colors"
                     >
                       <Plus className="w-4 h-4" />
                     </button>
@@ -743,10 +743,10 @@ export function AlertModal() {
                               </span>
                               {m.days_left !== null && !m.is_expired && (
                                 <span
-                                  className={`px-2 py-1 rounded-full border text-[14px] font-semibold shrink-0 ${
+                                  className={`px-2 py-1 rounded-full text-[14px] font-semibold shrink-0 ${
                                     m.days_left <= 3
-                                      ? "bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]"
-                                      : "bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]"
+                                      ? "bg-urgent-bg text-urgent-text"
+                                      : "bg-soon-bg text-soon-text"
                                   }`}
                                 >
                                   {m.days_left} din baqi

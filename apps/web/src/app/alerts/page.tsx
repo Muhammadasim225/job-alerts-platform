@@ -206,7 +206,7 @@ export default async function AlertsInboxPage() {
                   <Mail className="w-4 h-4 text-primary" />
                   <span>Email Alerts:</span>
                 </span>
-                <span className="font-semibold text-[#065F46] bg-[#ECFDF5] border border-[#A7F3D0] px-2 py-1 rounded text-[14px]">
+                <span className="font-semibold bg-open-bg text-open-text px-2 py-1 rounded text-[14px]">
                   {me.alerts_enabled ? "Active" : "Paused"}
                 </span>
               </div>

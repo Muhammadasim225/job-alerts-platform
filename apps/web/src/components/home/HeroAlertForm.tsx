@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Compass, GraduationCap, Mail, BellRing } from "lucide-react";
+import { ArrowRight, CheckCircle2, Mail, BellRing } from "lucide-react";
 import { z } from "zod";
 import { useUIStore } from "@/lib/store/ui";
 
@@ -47,7 +47,7 @@ export function HeroAlertForm() {
   }
 
   return (
-    <div className="p-4 rounded-lg bg-surface-container-lowest space-y-3 border border-outline-variant">
+    <div className="space-y-3">
       <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-stretch gap-2">
         <div className="relative flex-1">
           <Mail className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -61,7 +61,7 @@ export function HeroAlertForm() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Apna email address darj karein..."
             required
-            className="w-full h-12 pl-9 pr-3 rounded-lg bg-surface-container-low text-on-surface text-[16px] placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary focus-visible:outline-2 focus-visible:outline-primary focus-visible:outline-offset-1 transition-colors"
+            className="w-full h-12 pl-9 pr-3 rounded-lg bg-surface border border-outline-variant text-on-surface text-[16px] placeholder:text-on-surface-variant focus:border-primary transition-colors"
           />
         </div>
         <button
@@ -91,19 +91,6 @@ export function HeroAlertForm() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[14px] font-semibold text-on-surface-variant pt-1">
-        <span className="flex items-center gap-1">
-          <GraduationCap className="w-4 h-4 text-primary" />
-          Matric se Masters tak
-        </span>
-        <span className="hidden sm:inline text-on-surface-variant">•</span>
-        <span className="flex items-center gap-1">
-          <Compass className="w-4 h-4 text-primary" />
-          Karachi se Gilgit tak
-        </span>
-        <span className="hidden sm:inline text-on-surface-variant">•</span>
-        <span>Muft verification</span>
-      </div>
     </div>
   );
 }

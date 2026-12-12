@@ -60,7 +60,7 @@ export function AboutReportForm() {
       </p>
 
       {submitted ? (
-        <div className="p-4 rounded-lg bg-[#ECFDF5] text-[#065F46] border border-[#A7F3D0] text-[14px] font-semibold">
+        <div className="p-4 rounded-lg bg-open-bg text-open-text text-[14px] font-semibold">
           Shukriya! Aap ki report mil gayi hai.
         </div>
       ) : (
