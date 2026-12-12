@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
 import {
   Ban,
@@ -34,9 +35,11 @@ export const metadata: Metadata = {
     description: "DeadlineBell Pakistan is an independent, non-government civic platform sharing verified public sector jobs, commissions and deadlines free of charge.",
     url: `${SITE_URL}/about`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "About DeadlineBell — Trust & Verification",
     description: "DeadlineBell Pakistan is an independent, non-government civic platform sharing verified public sector jobs, commissions and deadlines free of charge.",
   },
@@ -79,7 +82,7 @@ export default function AboutPage() {
         <div className="relative z-10 max-w-4xl flex flex-col gap-4">
           <div className="inline-flex items-center gap-2 px-3 py-1 bg-surface-container-low rounded-full w-fit">
             <ShieldCheck className="w-4 h-4 text-primary" />
-            <span className="text-[14px] uppercase tracking-wider text-primary font-bold">
+            <span className="text-[14px] text-primary font-bold">
               Civic Transparency &amp; Public Service
             </span>
           </div>
@@ -149,7 +152,7 @@ export default function AboutPage() {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <div className="lg:col-span-7 flex flex-col justify-between p-6 bg-surface-container-lowest rounded-lg border border-outline-variant">
           <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2 text-primary text-[14px] uppercase tracking-wider font-bold">
+            <div className="flex items-center gap-2 text-primary text-[14px] font-bold">
               <History className="w-4 h-4" />
               <span>Mission &amp; Pas-e-Manzar</span>
             </div>
@@ -185,7 +188,7 @@ export default function AboutPage() {
         {/* Comparison Card */}
         <div className="lg:col-span-5 flex flex-col p-6 bg-surface-container-low rounded-lg border border-outline-variant justify-between gap-4">
           <div>
-            <span className="text-[14px] text-on-surface-variant uppercase tracking-wider font-bold">
+            <span className="text-[14px] text-on-surface-variant font-bold">
               Farq Saaf Hai
             </span>
             <h3 className="text-[18px] font-bold text-on-surface mt-1 mb-4">
@@ -227,7 +230,7 @@ export default function AboutPage() {
       {/* 3-Step Verification Pipeline */}
       <section className="bg-surface-container-lowest p-6 sm:p-8 rounded-lg border border-outline-variant space-y-6">
         <div className="max-w-3xl space-y-1">
-          <span className="text-[14px] text-primary uppercase tracking-wider font-bold">
+          <span className="text-[14px] text-primary font-bold">
             Transparency Pipeline
           </span>
           <h2 className="text-[20px] font-bold text-on-surface">
@@ -288,7 +291,7 @@ export default function AboutPage() {
       {/* 4 Red Lines */}
       <section className="space-y-4">
         <div>
-          <div className="inline-flex items-center gap-2 text-error text-[14px] uppercase tracking-wider font-bold">
+          <div className="inline-flex items-center gap-2 text-error text-[14px] font-bold">
             <ShieldAlert className="w-4 h-4" />
             <span>Candidate Protection Charter</span>
           </div>
@@ -367,7 +370,7 @@ export default function AboutPage() {
       <section className="bg-surface-container-lowest p-6 sm:p-8 rounded-lg border border-outline-variant">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           <div className="lg:col-span-7 space-y-3">
-            <span className="text-[14px] text-primary uppercase tracking-wider font-bold">
+            <span className="text-[14px] text-primary font-bold">
               Raabta
             </span>
             <h2 className="text-[20px] font-bold text-on-surface">

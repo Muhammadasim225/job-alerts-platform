@@ -70,7 +70,7 @@ export function HubView({
   };
 
   return (
-    <div className="w-full max-w-[1140px] mx-auto flex flex-col pb-20 md:pb-8">
+    <div className="w-full max-w-[1140px] mx-auto flex flex-col pb-8">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
@@ -106,11 +106,11 @@ export function HubView({
           </span>
         </div>
 
-        <h1 className="text-[24px] md:text-[30px] font-bold text-[#0B3F5C] tracking-tight leading-tight">
+        <h1 className="text-[24px] md:text-[30px] font-bold text-ink tracking-tight leading-tight">
           Latest Govt Jobs in {hub.label} 2026
         </h1>
 
-        <div className="mt-3 bg-surface-container-lowest p-3 rounded-lg border border-[#E2E8F0] flex items-start gap-3 text-on-surface">
+        <div className="mt-3 bg-surface-container-lowest p-3 rounded-lg border border-outline-variant flex items-start gap-3 text-on-surface">
           <ShieldCheck className="w-5 h-5 text-primary flex-shrink-0 mt-1" />
           <div className="flex-1 min-w-0">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[14px]">
@@ -118,7 +118,7 @@ export function HubView({
               {closingSoonCount > 0 && (
                 <>
                   <span className="text-on-surface-variant">•</span>
-                  <span className="text-[#991B1B] font-semibold">
+                  <span className="text-urgent-text font-semibold">
                     {closingSoonCount} closing this week
                   </span>
                 </>
@@ -135,16 +135,16 @@ export function HubView({
 
       {/* Dedicated City Alert Card */}
       <div className="px-4 md:px-8 mb-4">
-        <div className="bg-surface-container-lowest rounded-lg border border-[#E2E8F0] p-4 flex items-start gap-3">
+        <div className="bg-surface-container-lowest rounded-lg border border-outline-variant p-4 flex items-start gap-3">
           <div className="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center flex-shrink-0">
-            <BellRing className="w-5 h-5 text-[#F59E0B]" />
+            <BellRing className="w-5 h-5 text-tertiary-fixed-dim" />
           </div>
           <div className="flex-1 min-w-0">
             <h2 className="text-[20px] text-on-surface font-semibold leading-snug">
               {hub.label} ki har nayi government job ka free alert
             </h2>
             <p className="text-[14px] text-on-surface-variant mt-1 leading-snug">
-              Nayi job aate hi email aur browser push par direct notification, aur last date se
+              Nayi job aate hi email par direct notification, aur last date se
               pehle reminder.
             </p>
             <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -200,7 +200,7 @@ export function HubView({
       {/* Female Eligible Section */}
       {hub.female_count > 0 && femaleListings.length > 0 && (
         <section className="mt-6 px-4 md:px-8">
-          <div className="bg-surface-container-lowest rounded-lg border border-[#E2E8F0] p-4">
+          <div className="bg-surface-container-lowest rounded-lg border border-outline-variant p-4">
             <div className="flex items-center gap-3 mb-3">
               <div className="w-8 h-8 rounded-full bg-secondary text-on-secondary flex items-center justify-center flex-shrink-0">
                 <UserCheck className="w-4 h-4" />
@@ -220,7 +220,7 @@ export function HubView({
                 <Link
                   key={item.id}
                   href={listingHref(item)}
-                  className="bg-surface-container-lowest p-3 rounded-lg border border-[#E2E8F0] flex items-center justify-between gap-2 hover:bg-surface-container-low transition-colors"
+                  className="bg-surface-container-lowest p-3 rounded-lg border border-outline-variant flex items-center justify-between gap-2 hover:bg-surface-container-low transition-colors"
                 >
                   <div className="min-w-0">
                     <h3 className="text-[14px] font-semibold text-on-surface truncate">
@@ -255,7 +255,7 @@ export function HubView({
               <Link
                 key={n.slug}
                 href={`/jobs/${n.slug}`}
-                className="bg-surface-container-lowest p-3 rounded-lg border border-[#E2E8F0] flex flex-col items-center text-center hover:bg-surface-container transition-colors"
+                className="bg-surface-container-lowest p-3 rounded-lg border border-outline-variant flex flex-col items-center text-center hover:bg-surface-container transition-colors"
               >
                 <span className="text-[14px] text-on-surface font-semibold">{n.label}</span>
                 <span className="tabular-nums text-[14px] text-primary font-bold mt-1">
@@ -288,7 +288,7 @@ export function HubView({
             <Link
               key={item.href}
               href={item.href}
-              className="bg-surface-container-lowest px-3 py-2 rounded-lg border border-[#E2E8F0] text-primary text-[14px] font-semibold hover:bg-surface-container-low transition-colors"
+              className="bg-surface-container-lowest px-3 py-2 rounded-lg border border-outline-variant text-primary text-[14px] font-semibold hover:bg-surface-container-low transition-colors"
             >
               {item.label}
             </Link>
@@ -311,7 +311,7 @@ export function HubView({
             <details
               key={faq.q}
               open={idx === 0}
-              className="group bg-surface-container-lowest rounded-lg border border-[#E2E8F0] overflow-hidden"
+              className="group bg-surface-container-lowest rounded-lg border border-outline-variant overflow-hidden"
             >
               <summary className="flex items-center justify-between p-4 cursor-pointer list-none select-none">
                 <span className="text-[14px] text-on-surface font-semibold pr-2">{faq.q}</span>
@@ -324,7 +324,7 @@ export function HubView({
       </section>
 
       {/* Disclaimer */}
-      <p className="mt-6 px-4 md:px-8 pt-3 border-t border-[#E2E8F0] text-[14px] text-on-surface-variant leading-relaxed flex items-start gap-2">
+      <p className="mt-6 px-4 md:px-8 pt-3 border-t border-outline-variant text-[14px] text-on-surface-variant leading-relaxed flex items-start gap-2">
         <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-1" />
         <span>
           DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
@@ -332,8 +332,8 @@ export function HubView({
         </span>
       </p>
 
-      {/* Sticky Mobile Quick Alert Anchor */}
-      <div className="md:hidden sticky bottom-20 z-30 px-4 mt-6">
+      {/* End-of-page alert CTA (in flow; bottom nav is the only fixed layer) */}
+      <div className="md:hidden px-4 mt-6">
         <div className="bg-primary text-on-primary rounded-lg p-3 px-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <BellRing className="w-5 h-5 text-tertiary-fixed flex-shrink-0" />

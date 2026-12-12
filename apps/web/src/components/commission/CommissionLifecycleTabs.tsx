@@ -78,8 +78,9 @@ export function CommissionLifecycleTabs({
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          aria-label="Project ya post talash karein"
           placeholder="Project, department ya post talash karein..."
-          className="placeholder:text-on-surface-variant w-full h-12 pl-10 pr-4 rounded-lg bg-surface-container-lowest text-on-surface text-[14px] focus:outline-none focus:ring-2 focus:ring-primary-container"
+          className="placeholder:text-on-surface-variant w-full h-12 pl-10 pr-4 rounded-lg bg-surface-container-lowest text-on-surface text-[16px] focus:outline-none focus:ring-2 focus:ring-primary-container"
         />
       </div>
 

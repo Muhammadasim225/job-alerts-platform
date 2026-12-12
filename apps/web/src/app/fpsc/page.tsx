@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import { getListings } from "@/lib/api/client";
 import { CommissionHubView } from "@/components/commission/CommissionHubView";
 
@@ -16,9 +17,11 @@ export const metadata: Metadata = {
     description: "Federal Public Service Commission (FPSC) jobs, CSS and General Recruitment updates and official apply guide.",
     url: `${SITE_URL}/fpsc`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "FPSC Jobs 2026 – Online Apply & Results",
     description: "Federal Public Service Commission (FPSC) jobs, CSS and General Recruitment updates and official apply guide.",
   },

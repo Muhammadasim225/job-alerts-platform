@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import { getListings } from "@/lib/api/client";
 import { PoliceHubView } from "@/components/police/PoliceHubView";
 
@@ -16,9 +17,11 @@ export const metadata: Metadata = {
     description: "Official Police & Law Enforcement recruitment forms and deadline alerts on DeadlineBell.",
     url: `${SITE_URL}/police`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "Police Jobs 2026 – Punjab, Sindh, Balochistan",
     description: "Punjab Police, Sindh Police SPU, Balochistan & KP Police vacancies and running test alerts.",
   },

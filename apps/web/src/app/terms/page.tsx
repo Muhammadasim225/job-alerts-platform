@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
 import { FileText, Home } from "lucide-react";
 
@@ -15,9 +16,11 @@ export const metadata: Metadata = {
     description: "Terms of using DeadlineBell: free service, verification against the official advert, and limits of responsibility.",
     url: `${SITE_URL}/terms`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "Terms of Use",
     description: "Terms of using DeadlineBell: free service, verification against the official advert, and limits of responsibility.",
   },

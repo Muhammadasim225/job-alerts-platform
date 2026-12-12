@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { BellRing, Mail } from "lucide-react";
 import { z } from "zod";
 import { useUIStore } from "@/lib/store/ui";
+import { InlineOtpVerify } from "@/components/auth/InlineOtpVerify";
 
 const EmailSchema = z.object({
   email: z.string().trim().email("Valid email address likhein"),
@@ -53,7 +54,7 @@ export function SidebarAlertBox({
   return (
     <div className="rounded-lg border border-outline-variant bg-primary p-5 text-on-primary">
       <div className="flex items-start gap-3">
-        <Mail className="mt-1 w-5 h-5 text-amber-300 shrink-0" aria-hidden="true" />
+        <Mail className="mt-1 w-5 h-5 text-tertiary-fixed-dim shrink-0" aria-hidden="true" />
         <div>
           <p className="text-[16px] font-bold leading-snug text-on-primary">
             {orgLabel} &amp; {cityLabel} Email Alerts
@@ -65,14 +66,11 @@ export function SidebarAlertBox({
       </div>
 
       {sent ? (
-        <div className="mt-3 rounded-lg bg-ink p-3 text-[14px] text-on-primary">
-          Verification code bhej diya gaya!{" "}
-          <a href="/alerts/new" className="font-bold underline">
-            Alerts setup complete karein
-          </a>
+        <div className="mt-3">
+          <InlineOtpVerify dark email={email.trim()} onChangeEmail={() => setSent(false)} />
         </div>
       ) : (
-        <form onSubmit={handleSubmit} className="mt-4 space-y-2">
+        <form noValidate onSubmit={handleSubmit} className="mt-4 space-y-2">
           <label htmlFor="sidebar-alert-email" className="sr-only">
             Email address
           </label>
@@ -82,11 +80,16 @@ export function SidebarAlertBox({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="name@example.com"
-            required
-            className="w-full h-11 rounded-lg border border-outline-variant bg-white px-3 py-2 text-[14px] text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none"
+            autoComplete="email"
+            inputMode="email"
+            aria-invalid={errorMsg ? true : undefined}
+            aria-describedby={errorMsg ? "sidebar-email-error" : undefined}
+            className="w-full h-11 rounded-lg border border-outline-variant bg-white px-3 py-2 text-[16px] text-on-surface placeholder:text-on-surface-variant focus:outline-none"
           />
           {errorMsg && (
-            <p className="text-[14px] font-semibold text-white">{errorMsg}</p>
+            <p id="sidebar-email-error" role="alert" className="text-[14px] font-semibold text-white">
+              {errorMsg}
+            </p>
           )}
           <button
             type="submit"

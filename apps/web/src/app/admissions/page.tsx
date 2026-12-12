@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
 import { Suspense } from "react";
 import {
@@ -33,9 +34,11 @@ export const metadata: Metadata = {
     description: "AIOU, Generic BSN Nursing, and Medical & Allied Health admissions 2026 — last dates, entry tests and official apply links.",
     url: `${SITE_URL}/admissions`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "Admissions 2026 – Last Dates & Online Apply",
     description: "AIOU, Generic BSN Nursing, and Medical & Allied Health admissions 2026 — last dates, entry tests and official apply links.",
   },
@@ -167,7 +170,7 @@ export default async function AdmissionsPage({
                 AIOU, Nursing &amp; Medical Admissions ki Last Date ka Free Alert
               </h2>
               <p className="text-[14px] md:text-[14px] text-on-surface-variant mt-1 leading-relaxed max-w-[75ch]">
-                Admission form aate hi alert aur aakhri tareekh se pehle email &amp; push reminder paayein. Bilkul muft.
+                Admission form aate hi alert aur aakhri tareekh se pehle email reminder paayein. Bilkul muft.
               </p>
             </div>
           </div>
@@ -188,7 +191,7 @@ export default async function AdmissionsPage({
         <div className="lg:col-span-8 flex flex-col gap-6 min-w-0">
           {/* Session Banner */}
           <div className="w-full rounded-lg p-4 md:p-5 bg-surface-container-lowest border border-outline-variant">
-            <span className="text-[14px] font-semibold uppercase tracking-wider text-primary">
+            <span className="text-[14px] font-semibold text-primary">
               Session 2026
             </span>
             <h2 className="text-[18px] md:text-[20px] font-bold leading-tight mt-1 text-on-surface">
@@ -356,7 +359,7 @@ export default async function AdmissionsPage({
 
           <div className="bg-surface-container-lowest p-4 rounded-lg border border-outline-variant flex flex-col gap-2">
             <div className="flex items-center justify-between">
-              <h3 className="text-[14px] font-bold uppercase tracking-wider text-on-surface">
+              <h3 className="text-[14px] font-bold text-on-surface">
                 Official Portals
               </h3>
             </div>

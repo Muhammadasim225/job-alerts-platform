@@ -170,7 +170,7 @@ export function ClosingSoonView({
   };
 
   return (
-    <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 pb-28 md:pb-14 flex flex-col gap-6">
+    <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 pb-8 md:pb-14 flex flex-col gap-6">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
@@ -204,7 +204,7 @@ export function ClosingSoonView({
 
       {/* Header */}
       <header className="flex flex-col gap-2">
-        <h1 className="text-[24px] md:text-[30px] font-bold text-[#0B3F5C] tracking-tight leading-tight">
+        <h1 className="text-[24px] md:text-[30px] font-bold text-ink tracking-tight leading-tight">
           Closing Soon – Govt Jobs &amp; Admissions Deadlines
         </h1>
         <p className="text-[18px] md:text-[20px] font-semibold text-on-surface leading-snug">
@@ -228,7 +228,7 @@ export function ClosingSoonView({
           {/* Filter & Search Toolbar */}
           <div className="bg-surface-container-lowest p-4 md:p-5 rounded-lg border border-surface-container flex flex-col gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <span className="text-[14px] font-semibold uppercase tracking-wider text-on-surface-variant">
+              <span className="text-[14px] font-semibold text-on-surface-variant">
                 Time Window:
               </span>
               <div className="flex flex-wrap gap-2 items-center">
@@ -253,7 +253,7 @@ export function ClosingSoonView({
             </div>
 
             <div className="flex flex-wrap gap-2 items-center">
-              <span className="text-[14px] font-semibold uppercase tracking-wider text-on-surface-variant mr-1">
+              <span className="text-[14px] font-semibold text-on-surface-variant mr-1">
                 Shoba (Discipline):
               </span>
               {disciplineTabs.map((d) => {
@@ -281,8 +281,9 @@ export function ClosingSoonView({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                aria-label="Closing posts filter karein"
                 placeholder="Filter closing posts by organization, city or BPS (e.g. NICVD, Sindh Police, BPS-16)..."
-                className="w-full h-11 pl-10 pr-4 bg-surface-container-low rounded-lg text-on-surface placeholder:text-on-surface-variant text-[14px] focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all"
+                className="w-full h-11 pl-10 pr-4 bg-surface-container-low rounded-lg text-on-surface placeholder:text-on-surface-variant text-[16px] focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 focus:outline-none transition-all"
               />
             </div>
           </div>
@@ -312,14 +313,14 @@ export function ClosingSoonView({
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 border-t border-outline-variant">
               {filtered.map((item) => (
-                <ListingCard key={item.id} item={item} />
+                <ListingCard headingLevel={2} key={item.id} item={item} />
               ))}
             </div>
           )}
         </div>
 
         {/* Sticky Right Sidebar */}
-        <aside className="lg:col-span-4 flex flex-col gap-5 lg:sticky lg:top-20">
+        <aside aria-label="Alert aur sawalat" className="lg:col-span-4 flex flex-col gap-5 lg:sticky lg:top-20">
           <SidebarAlertBox orgLabel="Closing Soon Deadlines" cityLabel="All Pakistan" />
 
           {/* 1-Tap WhatsApp Study Circle Share */}
@@ -372,7 +373,7 @@ export function ClosingSoonView({
       </div>
 
       {/* Disclaimer */}
-      <p className="pt-3 mt-1 border-t border-[#E2E8F0] text-[14px] text-on-surface-variant leading-relaxed flex items-start gap-2">
+      <p className="pt-3 mt-1 border-t border-outline-variant text-[14px] text-on-surface-variant leading-relaxed flex items-start gap-2">
         <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-1" />
         <span>
           DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
@@ -380,16 +381,16 @@ export function ClosingSoonView({
         </span>
       </p>
 
-      {/* Mobile Sticky Bottom Alert Bar */}
-      <aside className="md:hidden fixed bottom-16 left-0 right-0 z-30 bg-surface border-t border-outline-variant px-4 py-3 flex items-center justify-between gap-2">
+      {/* End-of-page alert CTA (in flow) */}
+      <div className="md:hidden bg-surface border border-outline-variant rounded-lg px-4 py-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <BellRing className="w-4 h-4 text-[#F59E0B] shrink-0" />
+          <BellRing className="w-4 h-4 text-tertiary-fixed-dim shrink-0" />
           <span className="text-[14px] text-on-surface truncate">
             Last date se pehle alert payein
           </span>
         </div>
         <AlertTriggerButton label="Alert On Karein" variant="secondary" />
-      </aside>
+      </div>
     </div>
   );
 }

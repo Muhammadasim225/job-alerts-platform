@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -26,16 +27,18 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "SPSC Results 2026 – Check by Roll No & CNIC",
   description:
-    "Sindh Public Service Commission (SPSC) CCE, Municipal Officer, Town Officer, Medical Officer, SST and General Recruitment written test results, marks sheets and interview schedules.",
+    "SPSC CCE and General Recruitment written test results, marks sheets and interview schedules — check by roll number and CNIC.",
   alternates: { canonical: `${SITE_URL}/spsc/result` },
   openGraph: {
     title: "SPSC Results 2026 – Check by Roll No & CNIC",
     description: "SPSC CCE 2026 & General Recruitment written test results, marksheet lookup and interview schedules on DeadlineBell.",
     url: `${SITE_URL}/spsc/result`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "SPSC Results 2026 – Check by Roll No & CNIC",
     description: "Official SPSC CCE & General Recruitment results, marksheet lookup guide and free callup alerts.",
   },
@@ -129,7 +132,7 @@ export default async function SpscResultPage() {
   };
 
   return (
-    <div className="w-full flex flex-col pb-28 md:pb-14">
+    <div className="w-full flex flex-col pb-8 md:pb-14">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
@@ -229,7 +232,7 @@ export default async function SpscResultPage() {
       {/* Sticky Sub-Navigation Bar */}
       <nav
         aria-label="SPSC Lifecycle Navigation"
-        className="sticky top-16 z-30 bg-surface/95 border-b border-surface-container"
+        className="md:sticky md:top-16 z-30 bg-surface border-b border-surface-container"
       >
         <div className="max-w-[1140px] mx-auto px-4 md:px-8 flex items-center gap-2 overflow-x-auto no-scrollbar py-2 text-[14px] font-semibold">
           <Link
@@ -264,7 +267,7 @@ export default async function SpscResultPage() {
 
           {/* Retention Engine Card */}
           <section className="bg-surface-container-lowest border border-surface-container rounded-lg p-5 md:p-6 flex flex-col md:flex-row items-start gap-4">
-            <div className="w-12 h-12 rounded-lg bg-surface-container-low text-[#F59E0B] flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-lg bg-surface-container-low text-tertiary-fixed-dim flex items-center justify-center shrink-0">
               <BellRing className="w-6 h-6" />
             </div>
             <div className="flex-1 flex flex-col gap-2">
@@ -283,7 +286,7 @@ export default async function SpscResultPage() {
 
           {/* 5-Step Verification Guide */}
           <section className="bg-surface-container-lowest rounded-lg p-5 md:p-6 border border-surface-container">
-            <div className="text-[14px] uppercase tracking-wider text-primary font-bold mb-1">
+            <div className="text-[14px] text-primary font-bold mb-1">
               STANDARDIZED OPERATING PROCEDURE
             </div>
             <h2 className="text-[20px] font-bold text-on-surface mb-4">
@@ -382,7 +385,7 @@ export default async function SpscResultPage() {
 
           {/* Cross-Commission Result Feeds */}
           <div className="bg-surface-container-lowest rounded-lg p-5 border border-surface-container flex flex-col gap-3">
-            <div className="text-[14px] uppercase tracking-wider text-on-surface-variant font-bold">
+            <div className="text-[14px] text-on-surface-variant font-bold">
               Cross-Commission Result Feeds
             </div>
             <div className="flex flex-col gap-1 text-[14px] font-semibold text-on-surface">
@@ -440,12 +443,12 @@ export default async function SpscResultPage() {
       </p>
 
       {/* Mobile Sticky Bottom Alert Bar */}
-      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 px-4 py-3 bg-surface border-t border-outline-variant flex items-center justify-between gap-3">
+      <div className="md:hidden mx-4 mt-6 px-4 py-3 bg-surface border border-outline-variant rounded-lg flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <BellRing className="w-5 h-5 text-tertiary-fixed-dim shrink-0" />
           <div className="min-w-0">
             <p className="text-[14px] font-semibold text-on-surface leading-tight truncate">SPSC &amp; CCE Alert</p>
-            <p className="text-[14px] text-on-surface-variant truncate">Email aur push alert, bilkul muft</p>
+            <p className="text-[14px] text-on-surface-variant truncate">Email alert, bilkul muft</p>
           </div>
         </div>
         <AlertTriggerButton label="Alert Lagayein" variant="bar" />

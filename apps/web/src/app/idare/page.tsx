@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import { getListings, getStats } from "@/lib/api/client";
 import type { ListingSummary } from "@/lib/api/types";
 import { FederalOrgsHubView } from "@/components/idare/FederalOrgsHubView";
@@ -17,9 +18,11 @@ export const metadata: Metadata = {
     description: "NADRA, Pak Army, FIA and WAPDA latest job listings and official portal links on DeadlineBell.",
     url: `${SITE_URL}/idare`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "Jobs 2026 – NADRA, FIA, Pak Army, WAPDA",
     description: "NADRA, Pak Army, FIA and WAPDA latest job listings and official portal links on DeadlineBell.",
   },

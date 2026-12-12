@@ -80,8 +80,9 @@ export function AdmissionFilterBar({ total }: { total: number }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label="Programs talash karein"
             placeholder="Program ya college search karein..."
-            className="w-full md:w-60 h-11 pl-9 pr-3 bg-surface-container-lowest md:bg-surface rounded-lg text-[14px] text-on-surface placeholder:text-on-surface-variant outline-none focus:ring-2 focus:ring-primary-container"
+            className="w-full md:w-60 h-11 pl-9 pr-3 bg-surface-container-lowest md:bg-surface rounded-lg text-[16px] text-on-surface placeholder:text-on-surface-variant outline-none focus:ring-2 focus:ring-primary-container"
           />
         </form>
       </div>

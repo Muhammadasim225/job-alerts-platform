@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
 import {
   AlarmClock,
@@ -31,9 +32,11 @@ export const metadata: Metadata = {
     description: "Learn DeadlineBell's 3-step alert process: deadline reminders, passwordless email OTP, and official portal links.",
     url: `${SITE_URL}/how-it-works`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "How DeadlineBell Works — 3-Step Alerts",
     description: "Learn DeadlineBell's 3-step alert process: deadline reminders, passwordless email OTP, and official portal links.",
   },
@@ -133,7 +136,7 @@ export default function HowItWorksPage() {
       <section className="w-full bg-surface-container-low py-12">
         <div className="max-w-[1140px] mx-auto px-4 md:px-8">
           <div className="max-w-2xl mb-8">
-            <span className="tabular-nums text-[14px] text-primary uppercase tracking-wider font-bold">
+            <span className="tabular-nums text-[14px] text-primary font-bold">
               01 / System Pipeline
             </span>
             <h2 className="text-[20px] text-ink font-bold mt-1">
@@ -226,7 +229,7 @@ export default function HowItWorksPage() {
       <section className="w-full max-w-[1140px] mx-auto px-4 md:px-8 py-12">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
           <div className="max-w-xl">
-            <span className="tabular-nums text-[14px] text-primary uppercase tracking-wider font-bold">
+            <span className="tabular-nums text-[14px] text-primary font-bold">
               02 / Guarantees
             </span>
             <h2 className="text-[20px] text-ink font-bold mt-1">
@@ -309,7 +312,7 @@ export default function HowItWorksPage() {
       <section className="w-full bg-surface-container py-12">
         <div className="max-w-[1140px] mx-auto px-4 md:px-8">
           <div className="max-w-2xl mb-8">
-            <span className="tabular-nums text-[14px] text-primary uppercase tracking-wider font-bold">
+            <span className="tabular-nums text-[14px] text-primary font-bold">
               03 / Alert Format
             </span>
             <h2 className="text-[20px] text-ink font-bold mt-1">
@@ -366,7 +369,7 @@ export default function HowItWorksPage() {
       {/* Section 5: 6 Phases Lifecycle */}
       <section className="w-full max-w-[1140px] mx-auto px-4 md:px-8 py-12">
         <div className="max-w-2xl mb-8">
-          <span className="tabular-nums text-[14px] text-primary uppercase tracking-wider font-bold">
+          <span className="tabular-nums text-[14px] text-primary font-bold">
             04 / Complete Lifecycle
           </span>
           <h2 className="text-[20px] text-ink font-bold mt-1">
@@ -391,7 +394,7 @@ export default function HowItWorksPage() {
             {
               phase: "Phase 03",
               title: "Deadline Reminder",
-              desc: "Aakhri tareekh se pehle email aur push reminder.",
+              desc: "Aakhri tareekh se pehle email reminder.",
               icon: AlarmClock,
             },
             {
@@ -441,7 +444,7 @@ export default function HowItWorksPage() {
       <section className="w-full bg-surface-container-low py-12">
         <div className="max-w-4xl mx-auto px-4 md:px-8">
           <div className="max-w-xl mb-8">
-            <span className="tabular-nums text-[14px] text-primary uppercase tracking-wider font-bold">
+            <span className="tabular-nums text-[14px] text-primary font-bold">
               05 / Wazahat
             </span>
             <h2 className="text-[20px] text-ink font-bold mt-1">

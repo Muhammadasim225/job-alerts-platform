@@ -3,16 +3,8 @@
 import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import {
-  ArrowRight,
-  BellRing,
-  Check,
-  CheckCircle2,
-  History,
-  Mail,
-  ShieldCheck,
-  X,
-} from "lucide-react";
+import { ArrowRight, CheckCircle2, History, Mail, X } from "lucide-react";
+import { OtpInput } from "@/components/auth/OtpInput";
 import { z } from "zod";
 import { useUIStore } from "@/lib/store/ui";
 
@@ -24,11 +16,11 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
 
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
-  const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
+  const [otp, setOtp] = useState("");
   const [cooldown, setCooldown] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
-  const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const otpRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -59,6 +51,7 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
         }
         setSent(true);
         setCooldown(30);
+        requestAnimationFrame(() => otpRef.current?.focus());
         pushToast("6-Digit Code Bhej Diya Gaya!", "Apna email inbox check karein.");
       } catch {
         setError("Network error. Dobara koshish karein.");
@@ -73,7 +66,7 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
       return;
     }
 
-    const code = otp.join("").trim();
+    const code = otp.trim();
     if (code.length !== 6) {
       setError("6-digit verification code mukammal darj karein.");
       return;
@@ -101,57 +94,18 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
     });
   }
 
-  function handleOtpChange(idx: number, val: string) {
-    const digit = val.replace(/\D/g, "").slice(-1);
-    setOtp((prev) => {
-      const next = [...prev];
-      next[idx] = digit;
-      return next;
-    });
-    if (digit && idx < 5) {
-      otpRefs.current[idx + 1]?.focus();
-    }
-  }
-
-  function handleOtpKeyDown(idx: number, e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Backspace" && !otp[idx] && idx > 0) {
-      otpRefs.current[idx - 1]?.focus();
-    }
-  }
-
-  function handleOtpPaste(e: React.ClipboardEvent<HTMLInputElement>) {
-    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
-    if (!pasted) return;
-    e.preventDefault();
-    const next = ["", "", "", "", "", ""];
-    for (let i = 0; i < pasted.length; i++) next[i] = pasted[i];
-    setOtp(next);
-    otpRefs.current[Math.min(pasted.length, 5)]?.focus();
-  }
-
   return (
     <div className="w-full max-w-[480px] bg-surface-container-lowest rounded-lg shadow-2xl border border-outline-variant overflow-hidden">
-      {/* Top Bar */}
       <div className="px-5 sm:px-6 pt-3 sm:pt-6 pb-2 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="inline-flex items-center gap-2 bg-tertiary-fixed text-on-tertiary-fixed px-3 py-1 rounded-full">
-            <BellRing className="w-3.5 h-3.5 text-tertiary-container" />
-            <span className="text-[14px] tracking-wide uppercase font-bold">
-              Passwordless Login
-            </span>
-          </div>
-          <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-surface-container-low text-primary text-[14px] font-semibold">
-            <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-            {sent ? "Step 2 / 2" : "Step 1 / 2"}
-          </span>
-        </div>
-
+        <span className="text-[14px] font-semibold text-on-surface-variant">
+          {sent ? "Step 2 / 2 — Code darj karein" : "Step 1 / 2 — Email darj karein"}
+        </span>
         <Link
           href="/"
           aria-label="Band karein"
-          className="w-11 h-11 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
+          className="w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors"
         >
-          <X className="w-5 h-5" />
+          <X aria-hidden="true" className="w-5 h-5" />
         </Link>
       </div>
 
@@ -166,16 +120,8 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
           </p>
         </div>
 
-        {/* Safety Note */}
-        <div className="bg-surface-container-low rounded-lg p-3 flex items-start gap-3">
-          <ShieldCheck className="w-5 h-5 text-primary shrink-0 mt-1" />
-          <p className="text-[14px] text-on-surface-variant leading-relaxed">
-            <strong className="text-primary">Mehfooz:</strong> Hum kabhi password nahi maangte. Har login sirf aap ke verified email ke 6-digit code se hota hai.
-          </p>
-        </div>
-
         {/* Form */}
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-4">
           {!sent ? (
             <div className="space-y-2">
               <label
@@ -189,24 +135,31 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
                 <input
                   id="signin-email-input"
                   type="email"
-                  required
+                  autoComplete="email"
+                  inputMode="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="w-full h-12 pl-9 pr-10 rounded-lg bg-surface-container-low text-on-surface text-[14px] placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary-container/30"
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? "signin-form-error" : undefined}
+                  className="w-full h-12 pl-9 pr-10 rounded-lg bg-surface-container-low text-on-surface text-[16px] placeholder:text-on-surface-variant focus:outline-none"
                 />
                 {email && (
                   <button
                     type="button"
                     aria-label="Email saaf karein"
                     onClick={() => setEmail("")}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-on-surface-variant hover:text-on-surface cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 )}
               </div>
-              {error && <p className="text-[14px] font-semibold text-error">{error}</p>}
+              {error && (
+                <p id="signin-form-error" role="alert" className="text-[14px] font-semibold text-error-text">
+                  {error}
+                </p>
+              )}
             </div>
           ) : (
             <>
@@ -229,48 +182,39 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
                     setSent(false);
                     setError(null);
                   }}
-                  className="text-[14px] text-primary-container hover:text-primary font-bold underline shrink-0 cursor-pointer"
+                  className="text-[14px] text-primary font-bold underline shrink-0 cursor-pointer min-h-[44px] px-2"
                 >
                   Badlein
                 </button>
               </div>
 
-              {/* 6-Digit OTP */}
               <div className="space-y-2">
-                <label className="text-[14px] font-semibold text-on-surface block">
+                <label htmlFor="signin-otp-input" className="text-[14px] font-semibold text-on-surface block">
                   Aap ke email par 6-digit verification code bheja gaya hai
                 </label>
-                <div className="grid grid-cols-6 gap-2">
-                  {otp.map((digit, idx) => (
-                    <input
-                      key={idx}
-                      ref={(el) => {
-                        otpRefs.current[idx] = el;
-                      }}
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={1}
-                      value={digit}
-                      onChange={(e) => handleOtpChange(idx, e.target.value)}
-                      onKeyDown={(e) => handleOtpKeyDown(idx, e)}
-                      onPaste={idx === 0 ? handleOtpPaste : undefined}
-                      aria-label={`OTP digit ${idx + 1}`}
-                      className="w-full h-12 text-center bg-surface-container-low text-on-surface tabular-nums text-[20px] font-bold rounded-lg border border-outline-variant focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary-container"
-                    />
-                  ))}
-                </div>
-                {error && <p className="text-[14px] font-semibold text-error">{error}</p>}
-
+                <OtpInput
+                  ref={otpRef}
+                  id="signin-otp-input"
+                  value={otp}
+                  onChange={setOtp}
+                  error={Boolean(error)}
+                  describedBy={error ? "signin-form-error" : undefined}
+                />
+                {error && (
+                  <p id="signin-form-error" role="alert" className="text-[14px] font-semibold text-error-text">
+                    {error}
+                  </p>
+                )}
                 <div className="flex items-center justify-between text-[14px] text-on-surface-variant pt-1">
                   <span className="flex items-center gap-1">
-                    <History className="w-3.5 h-3.5 text-on-surface-variant" />
+                    <History aria-hidden="true" className="w-3.5 h-3.5 text-on-surface-variant" />
                     <span>Code nahi mila?</span>
                   </span>
                   <button
                     type="button"
                     disabled={cooldown > 0 || isPending}
                     onClick={sendCode}
-                    className="text-primary-container hover:text-primary font-bold cursor-pointer disabled:opacity-50"
+                    className="text-primary hover:underline font-bold cursor-pointer disabled:opacity-50 min-h-[44px] px-2"
                   >
                     {cooldown > 0
                       ? `Dobara bhejein in 0:${cooldown < 10 ? `0${cooldown}` : cooldown}`
@@ -297,36 +241,19 @@ export function SignInCard({ redirectTo = "/alerts" }: { redirectTo?: string }) 
           </button>
         </form>
 
-        {/* Guarantees */}
-        <div className="bg-surface-container-low rounded-lg p-3 space-y-2 text-[14px] text-on-surface-variant">
-          <div className="flex items-center gap-2">
-            <Check className="w-4 h-4 text-primary-container shrink-0" />
-            <span>
-              <strong className="text-on-surface">Zero Spam:</strong> Kisi teesri party ko email nahi becha jata.
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Check className="w-4 h-4 text-primary-container shrink-0" />
-            <span>
-              <strong className="text-on-surface">Koi Fee Nahi:</strong> DeadlineBell ke tamam alerts bilkul muft hain.
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Check className="w-4 h-4 text-primary-container shrink-0" />
-            <span>
-              <strong className="text-on-surface">1-Click Sign Out:</strong> Kisi bhi waqt device se logout karein.
-            </span>
-          </div>
-        </div>
+        <p className="text-[14px] text-on-surface-variant leading-relaxed">
+          Koi fee nahi, koi spam nahi. Email kisi teesri party ko nahi diya jata, aur
+          aap kisi bhi waqt sign out kar sakte hain.
+        </p>
 
         {/* New Candidate CTA */}
         <div className="text-center">
           <Link
             href="/alerts/new"
-            className="text-[14px] text-primary-container hover:text-primary font-bold inline-flex items-center gap-1 group"
+            className="text-[14px] text-primary hover:underline font-bold inline-flex items-center gap-1 min-h-[44px]"
           >
             <span>Naye candidate hain? Yahan se Free Alert lagayein</span>
-            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            <ArrowRight aria-hidden="true" className="w-3.5 h-3.5" />
           </Link>
         </div>
       </div>

@@ -141,7 +141,7 @@ export function AdmissionProgramsTable({
           </span>
         </div>
 
-        <div className="overflow-x-auto">
+        <div aria-label="Programs table, horizontally scrollable" className="overflow-x-auto" tabIndex={0}>
           <table className="w-full min-w-[640px] text-left border-collapse">
             <thead>
               <tr className="bg-surface-container text-on-surface-variant text-[14px] font-bold">

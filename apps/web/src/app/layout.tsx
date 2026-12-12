@@ -3,7 +3,9 @@ import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { Footer } from "@/components/layout/Footer";
-import { AlertModal, ToastHost } from "@/components/alerts/AlertModal";
+import { AlertModalHost } from "@/components/alerts/AlertModalHost";
+import { ToastHost } from "@/components/layout/ToastHost";
+import { AppShell } from "@/components/layout/AppShell";
 import { LiveFeedRefresher } from "@/components/common/LiveFeedRefresher";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
@@ -116,15 +118,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to main content
         </a>
         <Header />
-        <main
-          id="main-content"
-          className="flex-1 flex flex-col relative w-full pt-14 pb-20 md:pb-0 bg-background min-h-[calc(100vh-3.5rem)]"
-        >
+        <AppShell>
           {children}
           <Footer />
-        </main>
+        </AppShell>
         <BottomNav />
-        <AlertModal />
+        <AlertModalHost />
         <ToastHost />
       </body>
     </html>

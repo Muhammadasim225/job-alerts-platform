@@ -34,10 +34,10 @@ export const useUIStore = create<UIState>((set) => ({
   setMenuOpen: (open) => set({ menuOpen: open }),
   pushToast: (title, description) => {
     const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    set((s) => ({ toasts: [...s.toasts, { id, title, description }] }));
+    set((s) => ({ toasts: [...s.toasts.slice(-2), { id, title, description }] }));
     setTimeout(() => {
       set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) }));
-    }, 4000);
+    }, 6000);
   },
   dismissToast: (id) =>
     set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),

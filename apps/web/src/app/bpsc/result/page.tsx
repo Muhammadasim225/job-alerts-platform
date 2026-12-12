@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
 import {
   BarChart3,
@@ -25,16 +26,18 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "BPSC Results 2026 – Check by Roll No & CNIC",
   description:
-    "BPSC BCS, Assistant Commissioner, Section Officer, Tehsildar, SST, Medical Officer and General Recruitment written test results, DMC marks and viva-voce schedules.",
+    "BPSC BCS and General Recruitment written test results, DMC marks and viva-voce schedules — check by roll number and CNIC.",
   alternates: { canonical: `${SITE_URL}/bpsc/result` },
   openGraph: {
     title: "BPSC Results 2026 – Check by Roll No & CNIC",
     description: "BPSC BCS 2026 & General Recruitment written test results, DMC lookup and Zonal merit schedules on DeadlineBell.",
     url: `${SITE_URL}/bpsc/result`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "BPSC Results 2026 – Check by Roll No & CNIC",
     description: "Official BPSC Balochistan results and free callup alerts.",
   },
@@ -134,7 +137,7 @@ export default async function BpscResultPage() {
   };
 
   return (
-    <div className="w-full flex flex-col pb-28 md:pb-14">
+    <div className="w-full flex flex-col pb-8 md:pb-14">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
@@ -266,7 +269,7 @@ export default async function BpscResultPage() {
           {/* Hand-Bell Lifecycle Follow-up Alert Container */}
           <section className="rounded-lg bg-surface-container-lowest border border-surface-container p-5 md:p-6 flex flex-col gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-11 h-11 rounded-lg bg-surface-container-low text-[#F59E0B] flex items-center justify-center shrink-0">
+              <div className="w-11 h-11 rounded-lg bg-surface-container-low text-tertiary-fixed-dim flex items-center justify-center shrink-0">
                 <BellRing className="w-6 h-6" />
               </div>
               <div>
@@ -442,12 +445,12 @@ export default async function BpscResultPage() {
       </p>
 
       {/* Mobile Sticky Bottom Alert Bar */}
-      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 px-4 py-3 bg-surface border-t border-outline-variant flex items-center justify-between gap-3">
+      <div className="md:hidden mx-4 mt-6 px-4 py-3 bg-surface border border-outline-variant rounded-lg flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <BellRing className="w-5 h-5 text-tertiary-fixed-dim shrink-0" />
           <div className="min-w-0">
             <p className="text-[14px] font-semibold text-on-surface leading-tight truncate">BPSC &amp; BCS Alert</p>
-            <p className="text-[14px] text-on-surface-variant truncate">Email aur push alert, bilkul muft</p>
+            <p className="text-[14px] text-on-surface-variant truncate">Email alert, bilkul muft</p>
           </div>
         </div>
         <AlertTriggerButton label="Alert Lagayein" variant="bar" />

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Building2, ExternalLink, Home } from "lucide-react";
@@ -32,9 +33,11 @@ export async function generateMetadata({
       description,
       url: canonical,
       type: "website",
+      images: [OG_IMAGE],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
+      images: [OG_IMAGE_URL],
       title,
       description,
     },
@@ -78,12 +81,12 @@ export default async function OrgHubPage({
         <span className="text-primary">{label}</span>
       </nav>
 
-      <header className="bg-surface-container-lowest p-5 rounded-lg border border-[#E2E8F0] flex flex-col gap-3">
-        <div className="flex items-center gap-2 text-primary text-[14px] font-semibold uppercase tracking-wider">
+      <header className="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant flex flex-col gap-3">
+        <div className="flex items-center gap-2 text-primary text-[14px] font-semibold ">
           <Building2 className="w-4 h-4" />
           <span>{org.kind}</span>
         </div>
-        <h1 className="text-[24px] md:text-[30px] font-bold text-[#0B3F5C] leading-tight">
+        <h1 className="text-[24px] md:text-[30px] font-bold text-ink leading-tight">
           {org.name}{" "}
           {org.short_name && org.short_name.toLowerCase() !== org.name.toLowerCase()
             ? `(${org.short_name})`
@@ -127,13 +130,13 @@ export default async function OrgHubPage({
             ))}
           </div>
         ) : (
-          <div className="p-4 bg-surface-container-lowest rounded-lg border border-[#E2E8F0] text-[14px] text-on-surface-variant">
+          <div className="p-4 bg-surface-container-lowest rounded-lg border border-outline-variant text-[14px] text-on-surface-variant">
             Is waqt {label} ki koi listing database mein mojood nahi. Nayi asami aate hi yahan update hogi.
           </div>
         )}
       </section>
 
-      <p className="pt-3 mt-1 border-t border-[#E2E8F0] text-[14px] text-on-surface-variant leading-relaxed">
+      <p className="pt-3 mt-1 border-t border-outline-variant text-[14px] text-on-surface-variant leading-relaxed">
         DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
         official advert se confirm karein.
       </p>

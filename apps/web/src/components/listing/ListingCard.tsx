@@ -20,11 +20,15 @@ export function ListingCard({
   item,
   variant = "default",
   activeCity,
+  headingLevel = 3,
 }: {
   item: ListingSummary;
   variant?: "fresh" | "default";
   activeCity?: string;
+  /** 2 on list pages with no section heading above the rows (no H1->H3 skip). */
+  headingLevel?: 2 | 3;
 }) {
+  const TitleTag = headingLevel === 2 ? "h2" : "h3";
   const orgLabel = item.org?.short_name || item.org?.name || item.organization || item.source.toUpperCase();
   const fullDate = formatFullDate(item.last_date);
   const bps = formatBpsRange(item.bps_min, item.bps_max);
@@ -68,7 +72,7 @@ export function ListingCard({
   const metaRest = [bps, location].filter(Boolean).join(" · ");
 
   return (
-    <article className="relative py-4 border-b border-[#EEF2F6] flex flex-col gap-1">
+    <article className="relative py-4 border-b border-outline-variant flex flex-col gap-1">
       <div className="flex items-center justify-between gap-2">
         <span className="text-[14px] text-on-surface-variant font-medium truncate">
           {orgLabel}
@@ -83,15 +87,16 @@ export function ListingCard({
         )}
       </div>
 
-      <h3 className={`text-[18px] leading-snug font-semibold ${isClosed ? "text-on-surface-variant" : "text-on-surface"}`}>
+      <TitleTag className={`text-[18px] leading-snug font-semibold ${isClosed ? "text-on-surface-variant" : "text-on-surface"}`}>
         <Link
           className="hover:text-primary transition-colors after:absolute after:inset-0 after:content-['']"
           href={listingHref(item)}
+          prefetch={false}
         >
           {item.title}
           {item.total_seats ? `: ${item.total_seats.toLocaleString()} Posts` : ""}
         </Link>
-      </h3>
+      </TitleTag>
 
       <p className="text-[14px] text-on-surface-variant tabular-nums">
         <span className={isUrgent ? "font-bold text-urgent-text" : "font-semibold text-on-surface"}>

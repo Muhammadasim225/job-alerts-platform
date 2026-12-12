@@ -187,12 +187,12 @@ export function AdmissionEligibilityChecker({
       ) : isAgeOver ? (
         <div className="p-4 rounded-lg bg-soon-bg flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
-            <AlertTriangle className="w-6 h-6 text-[#92400E] shrink-0 mt-1" />
+            <AlertTriangle className="w-6 h-6 text-soon-text shrink-0 mt-1" />
             <div>
-              <p className="text-[16px] font-bold text-[#92400E]">
+              <p className="text-[16px] font-bold text-soon-text">
                 Age Limit Exceeded (General Quota)
               </p>
-              <p className="text-[14px] text-[#92400E] mt-1">
+              <p className="text-[14px] text-soon-text mt-1">
                 Announced programs ke mutabiq aam umar ki had {maxAgeAllowed} saal hai. Reserved ya in-service quota ki tafseel official notice mein dekhein. Ye sirf aik andaza hai.
               </p>
             </div>
@@ -201,9 +201,9 @@ export function AdmissionEligibilityChecker({
       ) : isEligible ? (
         <div className="p-4 rounded-lg bg-open-bg flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
-            <CheckCircle2 className="w-6 h-6 text-[#065F46] shrink-0 mt-1" />
+            <CheckCircle2 className="w-6 h-6 text-open-text shrink-0 mt-1" />
             <div>
-              <p className="text-[16px] font-bold text-[#065F46]">
+              <p className="text-[16px] font-bold text-open-text">
                 {programs.length > 0
                   ? `${matchedPrograms.length} of ${programs.length} announced programs match karte hain`
                   : "Aapka criteria buniyadi shart par pura utarta hai"}
@@ -229,7 +229,7 @@ export function AdmissionEligibilityChecker({
         </div>
       ) : (
         <div className="p-4 rounded-lg bg-surface-container-low flex items-start gap-3">
-          <AlertTriangle className="w-6 h-6 text-[#92400E] shrink-0 mt-1" />
+          <AlertTriangle className="w-6 h-6 text-soon-text shrink-0 mt-1" />
           <div>
             <p className="text-[16px] font-bold text-on-surface">
               Selected Qualification Ke Liye Program Match Nahi Hua

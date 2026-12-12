@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
 import {
   BadgeCheck,
@@ -34,9 +35,11 @@ export const metadata: Metadata = {
     description: "NTS active projects roll number slips, test centres and official nts.org.pk download guide.",
     url: `${SITE_URL}/nts/roll-number-slip`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "NTS Roll Number Slip 2026 – Download",
     description: "Official NTS roll number slip download links, CNIC search guide and test date alerts.",
   },
@@ -189,7 +192,7 @@ export default async function NtsRollNumberSlipPage() {
       <header className="w-full bg-surface-container-lowest px-4 md:px-8 py-7 border-b border-outline-variant">
         <div className="max-w-7xl mx-auto flex flex-col gap-5">
           <div className="flex flex-wrap items-center gap-2 text-[14px] font-semibold">
-            <span className="px-3 py-1 rounded-full bg-surface-container text-primary uppercase tracking-wider">
+            <span className="px-3 py-1 rounded-full bg-surface-container text-primary ">
               National Testing Service (Pakistan) · Lifecycle Tracker
             </span>
           </div>

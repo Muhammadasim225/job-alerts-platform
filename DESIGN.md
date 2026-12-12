@@ -168,3 +168,60 @@ how hierarchy is built.
   full brand-colour bar, never translucent, never shadowed.
 - **Radius:** one family — `rounded-lg` surfaces/controls, `rounded-full`
   chips/pills. No `rounded-md/xl/2xl`.
+
+---
+
+## 8. De-slop Pass 3 Rules (12 Dec 2026, full local QA audit)
+
+Applied after the 47-defect audit + 94-item research checklist
+(`~/workspace/lastbell/work/deslop3/`). Palette/logo unchanged — blue =
+trust, amber = bell accent only; no cream/serif/sage "tasteful default".
+
+- **One mobile bottom layer per route** (`src/lib/bottom-layer.ts`):
+  browse = labelled bottom nav only (4 items, 64px + safe-area);
+  detail (job/admission) = sticky action bar only (Apply names its host +
+  Alert secondary, ≤64px + safe-area), nav unmounts; form/OTP/settings =
+  neither. Alert CTAs on browse routes are in-flow end-of-page blocks,
+  never a second fixed bar. Toasts queue one at a time ABOVE the single
+  layer (`aria-live`); banners inline/dismissible; modal sheet replaces
+  the layer. Main clearance = actual layer height (AppShell), so the
+  footer is never hidden. Lifecycle tab bars are not sticky on mobile.
+- **Honesty is a UI state, not copy.** A control that does not persist
+  does not render: city/education/agency/gender/digest pickers were
+  removed from settings + alert modal (backend `PreferenceIn` has no such
+  fields; provinces/fields/age/experience only, "5+ saal" saves as 40,
+  never null). Push is only called "Active" after a real
+  `PushManager.subscribe` + `POST /v1/me/push-subscriptions` succeeds
+  (`src/lib/push.ts`, push-only `/sw.js`, tag `lastbell-alerts`, no
+  caching/PWA). Until `NEXT_PUBLIC_VAPID_PUBLIC_KEY` is set at build time
+  the UI says push is coming and email is the active channel.
+- **Client components never call the API directly.** Report, match-count
+  and listing previews go through `/api/*` BFF routes; no browser-side
+  `127.0.0.1` fallback. Server needs `API_INTERNAL_URL` in production
+  (loud console error if missing). API outage ≠ empty feed: detail
+  lookups throw on non-404 (error boundary), `/jobs` shows an explicit
+  unavailable state, branded `not-found.tsx`, scoped `loading.tsx`
+  skeletons that fill the viewport (no footer CLS).
+- **Dialogs** use one primitive (`src/lib/use-dialog.ts`): focus enters,
+  Tab traps, Esc closes, scroll locks, focus returns; triggers carry
+  `aria-haspopup="dialog"`, drawer button `aria-expanded/controls`.
+- **OTP is one input** (`OtpInput`): `type=text inputmode=numeric
+  autocomplete=one-time-code`, paste/autofill work; revealed only after
+  the code is sent; hero/sidebar forms verify in place (no stranded
+  code). Form errors are wired (`role=alert`, `aria-invalid`,
+  `aria-describedby`, `noValidate` + Roman Urdu messages, 16px inputs).
+- **Every search input is labelled**; logo link has an accessible name at
+  every width (mobile wordmark restored, search icon hidden <sm);
+  heading order never skips (listing rows take `headingLevel`); touch
+  targets ≥44px incl. footer; `prefers-reduced-motion` kill-switch;
+  scroll-padding keeps focus clear of header/bottom layer.
+- **SEO:** every per-page `openGraph`/`twitter` block includes the shared
+  image (`src/lib/seo.ts`, `summary_large_image`) — job detail keeps its
+  generated image; result descriptions ≤~150 chars; detail title capped,
+  posts pluralised; `/jobs?q=…` is noindex + canonical `/jobs`.
+- **Performance:** alert modal code-splits and loads on first open only;
+  `prefetch={false}` on listing rows, hero chips, browse and footer
+  links (home speculative fetches 37 → 13); CLS stays 0.
+- **Tokens, not hex:** no hardcoded colour utilities in components
+  (logo/OG-image inline styles excepted); emerald only as the Open-chip
+  token family; eyebrow uppercase+tracking labels removed.

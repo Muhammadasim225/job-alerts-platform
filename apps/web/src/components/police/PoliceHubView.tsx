@@ -114,7 +114,7 @@ export function PoliceHubView({
   };
 
   return (
-    <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 pb-28 md:pb-14 flex flex-col gap-6">
+    <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 pb-8 md:pb-14 flex flex-col gap-6">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
@@ -202,7 +202,7 @@ export function PoliceHubView({
         </div>
 
         <div className="bg-surface-container-lowest p-4 rounded-lg flex items-start gap-3 border border-surface-container">
-          <div className="w-10 h-10 rounded-lg bg-surface-container-low text-[#F59E0B] flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-lg bg-surface-container-low text-tertiary-fixed-dim flex items-center justify-center shrink-0">
             <BellRing className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -221,7 +221,7 @@ export function PoliceHubView({
 
           {/* Core Product Alert Hook Card */}
           <section className="bg-surface-container-lowest border border-surface-container rounded-lg p-5 md:p-6 flex items-start gap-4">
-            <div className="w-11 h-11 rounded-full bg-surface-container-low text-[#F59E0B] flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-full bg-surface-container-low text-tertiary-fixed-dim flex items-center justify-center shrink-0">
               <BellRing className="w-6 h-6" />
             </div>
             <div className="flex-1 flex flex-col gap-2">
@@ -286,7 +286,7 @@ export function PoliceHubView({
                     <span>{faq.q}</span>
                     <ChevronDown className="w-4 h-4 shrink-0 group-open:rotate-180 transition-transform text-primary" />
                   </summary>
-                  <p className="text-[14px] text-on-surface-variant mt-3 pt-2 border-t border-[#E2E8F0] leading-relaxed">
+                  <p className="text-[14px] text-on-surface-variant mt-3 pt-2 border-t border-outline-variant leading-relaxed">
                     {faq.a}
                   </p>
                 </details>
@@ -300,7 +300,7 @@ export function PoliceHubView({
                     <SidebarAlertBox orgLabel="Police & Forces" cityLabel="Pakistan" />
 
           {/* WhatsApp Share */}
-          <div className="bg-surface-container-lowest p-4 rounded-lg border border-[#E2E8F0] flex flex-col gap-3">
+          <div className="bg-surface-container-lowest p-4 rounded-lg border border-outline-variant flex flex-col gap-3">
             <h3 className="text-[18px] font-bold text-on-surface">Share with Aspirants</h3>
             <p className="text-[14px] text-on-surface-variant">
               Police Constable, Traffic Warden aur SPU physical test dates ki notification apne
@@ -363,12 +363,12 @@ export function PoliceHubView({
       </p>
 
       {/* Mobile Sticky Bottom Alert Bar */}
-      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 px-4 py-3 bg-surface border-t border-outline-variant flex items-center justify-between gap-3">
+      <div className="md:hidden bg-surface border border-outline-variant rounded-lg px-4 py-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <BellRing className="w-5 h-5 text-tertiary-fixed-dim shrink-0" />
           <div className="min-w-0">
             <p className="text-[14px] font-semibold text-on-surface leading-tight truncate">Police &amp; Forces Alert</p>
-            <p className="text-[14px] text-on-surface-variant truncate">Email aur push alert, bilkul muft</p>
+            <p className="text-[14px] text-on-surface-variant truncate">Email alert, bilkul muft</p>
           </div>
         </div>
         <AlertTriggerButton label="Alert Lagayein" variant="bar" />

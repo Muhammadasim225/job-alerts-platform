@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import { getListings } from "@/lib/api/client";
 import { CommissionHubView } from "@/components/commission/CommissionHubView";
 
@@ -16,9 +17,11 @@ export const metadata: Metadata = {
     description: "Punjab Public Service Commission (PPSC) jobs, online apply guide, challan PSID and test updates on DeadlineBell.",
     url: `${SITE_URL}/ppsc`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "PPSC Jobs 2026 – Online Apply & Results",
     description: "Punjab Public Service Commission (PPSC) jobs, online apply guide, challan PSID and test updates on DeadlineBell.",
   },

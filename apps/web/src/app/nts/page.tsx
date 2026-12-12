@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import { getListings } from "@/lib/api/client";
 import { CommissionHubView } from "@/components/commission/CommissionHubView";
 
@@ -16,9 +17,11 @@ export const metadata: Metadata = {
     description: "National Testing Service (NTS) open government jobs, test dates, roll number slips and result updates on DeadlineBell.",
     url: `${SITE_URL}/nts`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "NTS Jobs 2026 – Online Apply & Results",
     description: "National Testing Service (NTS) open government jobs, test dates, roll number slips and result updates on DeadlineBell.",
   },

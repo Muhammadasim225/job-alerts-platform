@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import Link from "next/link";
-import { ArrowRight, CheckCircle2, Mail, BellRing } from "lucide-react";
+import { Mail, BellRing } from "lucide-react";
+import { InlineOtpVerify } from "@/components/auth/InlineOtpVerify";
 import { z } from "zod";
 import { useUIStore } from "@/lib/store/ui";
 
@@ -38,7 +38,6 @@ export function HeroAlertForm() {
           return;
         }
         setSent(true);
-        setEmail("");
         pushToast("OTP code bhej diya gaya hai! Inbox check karein.");
       } catch {
         setErrorMsg("Network error. Dobara koshish karein.");
@@ -48,7 +47,8 @@ export function HeroAlertForm() {
 
   return (
     <div className="space-y-3">
-      <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-stretch gap-2">
+      {!sent && (
+      <form noValidate onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-stretch gap-2">
         <div className="relative flex-1">
           <Mail className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <label htmlFor="hero-sub-input" className="sr-only">
@@ -60,7 +60,10 @@ export function HeroAlertForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Apna email address darj karein..."
-            required
+            autoComplete="email"
+            inputMode="email"
+            aria-invalid={errorMsg ? true : undefined}
+            aria-describedby={errorMsg ? "hero-email-error" : undefined}
             className="w-full h-12 pl-9 pr-3 rounded-lg bg-surface border border-outline-variant text-on-surface text-[16px] placeholder:text-on-surface-variant focus:border-primary transition-colors"
           />
         </div>
@@ -73,22 +76,16 @@ export function HeroAlertForm() {
           <span>{isPending ? "Bhej rahe hain..." : "Free alert lagayein"}</span>
         </button>
       </form>
+      )}
 
-      {errorMsg && (
-        <p className="text-[14px] font-semibold text-error">{errorMsg}</p>
+      {errorMsg && !sent && (
+        <p id="hero-email-error" role="alert" className="text-[14px] font-semibold text-error-text">
+          {errorMsg}
+        </p>
       )}
 
       {sent && (
-        <div className="text-[14px] font-semibold text-primary flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-tertiary flex-shrink-0" />
-          <span>
-            Code bhej diya gaya hai!{" "}
-            <Link href="/alerts/new" className="underline font-bold inline-flex items-center gap-1">
-              Alerts setup mukammal karein
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </Link>
-          </span>
-        </div>
+        <InlineOtpVerify email={email.trim()} onChangeEmail={() => setSent(false)} />
       )}
 
     </div>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
 import { Home, ShieldCheck } from "lucide-react";
 
@@ -15,9 +16,11 @@ export const metadata: Metadata = {
     description: "How DeadlineBell stores your email and alert preferences, why they are needed, and how you can stop or delete them.",
     url: `${SITE_URL}/privacy`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "Privacy Policy",
     description: "How DeadlineBell stores your email and alert preferences, why they are needed, and how you can stop or delete them.",
   },

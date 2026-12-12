@@ -192,7 +192,7 @@ export default async function AlertsInboxPage() {
             </div>
 
             <div>
-              <span className="text-[14px] font-bold uppercase tracking-wider text-on-surface-variant block">
+              <span className="text-[14px] font-bold text-on-surface-variant block">
                 Registered Account
               </span>
               <div className="tabular-nums text-[14px] font-semibold text-on-surface truncate mt-1">
@@ -231,7 +231,7 @@ export default async function AlertsInboxPage() {
           <div className="bg-surface-container-lowest rounded-lg p-5 border border-outline-variant space-y-3">
             <div className="flex items-center gap-2 pb-2 border-b border-outline-variant">
               <ShieldCheck className="w-4 h-4 text-primary" />
-              <h3 className="text-[18px] font-bold text-on-surface uppercase tracking-wider">
+              <h3 className="text-[18px] font-bold text-on-surface ">
                 Civic Trust Guarantee
               </h3>
             </div>

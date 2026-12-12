@@ -23,6 +23,7 @@ import { PrintButton } from "@/components/listing/PrintButton";
 import { ReminderButton } from "@/components/listing/ReminderButton";
 import { ReportErrorButton } from "@/components/listing/ReportErrorModal";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
+import { DETAIL_ACTION_BAR_CLASS } from "@/lib/bottom-layer";
 
 interface FaqItem {
   question: string;
@@ -132,7 +133,7 @@ export function AdmissionDetailView({
   };
 
   return (
-    <div className="w-full flex flex-col pb-24 md:pb-12">
+    <div className="w-full flex flex-col pb-8 md:pb-12">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
@@ -624,8 +625,8 @@ export function AdmissionDetailView({
         </aside>
       </div>
 
-      {/* Mobile Sticky Bottom Bar */}
-      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 bg-surface border-t border-outline-variant px-4 py-3 flex items-center gap-2">
+      {/* Detail action bar: the ONLY mobile bottom layer on this route. */}
+      <div className={DETAIL_ACTION_BAR_CLASS}>
         <div className="flex flex-col flex-1 min-w-0">
           <span className="text-[14px] font-bold text-on-surface flex items-center gap-1 truncate">
             <span className="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim shrink-0" />

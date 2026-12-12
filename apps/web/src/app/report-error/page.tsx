@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
 import { Home } from "lucide-react";
 import { AboutReportForm } from "@/components/about/AboutReportForm";
@@ -16,9 +17,11 @@ export const metadata: Metadata = {
     description: "Report a wrong date, broken link or incorrect detail. The DeadlineBell team will check the listing again.",
     url: `${SITE_URL}/report-error`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "Report an Error",
     description: "Report a wrong date, broken link or incorrect detail. The DeadlineBell team will check the listing again.",
   },

@@ -72,8 +72,9 @@ export function NtsRollSlipFeed({ listings }: { listings: ListingSummary[] }) {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              aria-label="Roll number slip talash karein"
               placeholder="Apna project name, post, department ya paper code talash karein (e.g. NICVD, DRAP, WAPDA, NAT)..."
-              className="w-full h-11 pl-10 pr-4 rounded-lg bg-surface-container-low text-on-surface text-[14px] placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container"
+              className="w-full h-11 pl-10 pr-4 rounded-lg bg-surface-container-low text-on-surface text-[16px] placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container"
             />
           </div>
           <a
@@ -141,7 +142,7 @@ export function NtsRollSlipFeed({ listings }: { listings: ListingSummary[] }) {
                   className="p-4 md:p-5 flex flex-col gap-4 bg-surface-container-lowest hover:bg-surface-container-low/60 transition-colors"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[14px] font-bold text-secondary uppercase tracking-wider">
+                    <span className="text-[14px] font-bold text-secondary ">
                       {orgLabel}
                     </span>
                     {item.days_left !== null && !item.is_expired ? (

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
 import {
   BadgeCheck,
@@ -31,9 +32,11 @@ export const metadata: Metadata = {
     description: "NTS active projects results, answer keys and merit lists — the official way to check them.",
     url: `${SITE_URL}/nts/result`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "NTS Result 2026 – Check by CNIC & Merit List",
     description: "Official NTS results, answer keys, CNIC scorecard lookup and merit alerts.",
   },
@@ -139,14 +142,14 @@ export default async function NtsResultPage() {
   };
 
   return (
-    <div className="w-full flex flex-col pb-28 md:pb-16">
+    <div className="w-full flex flex-col pb-8 md:pb-16">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
       />
 
       {/* Top Verification Banner */}
-      <section className="w-full bg-surface-container-low border-b border-[#E2E8F0] py-3 px-4 md:px-8">
+      <section className="w-full bg-surface-container-low border-b border-outline-variant py-3 px-4 md:px-8">
         <div className="max-w-[1140px] mx-auto flex flex-wrap items-center justify-between gap-y-2 text-[14px] font-semibold text-on-surface-variant">
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 flex-wrap">
             <Link href="/" className="hover:text-primary transition-colors">
@@ -171,7 +174,7 @@ export default async function NtsResultPage() {
       </section>
 
       {/* Page Header & Key Metrics */}
-      <header className="w-full bg-surface-container-lowest py-7 px-4 md:px-8 border-b border-[#E2E8F0]">
+      <header className="w-full bg-surface-container-lowest py-7 px-4 md:px-8 border-b border-outline-variant">
         <div className="max-w-[1140px] mx-auto flex flex-col gap-5">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="max-w-3xl">
@@ -221,7 +224,7 @@ export default async function NtsResultPage() {
               </div>
             </div>
             <div className="p-4 rounded-lg bg-surface-container-low flex items-center gap-3">
-              <BellRing className="w-7 h-7 text-[#F59E0B] shrink-0" />
+              <BellRing className="w-7 h-7 text-tertiary-fixed-dim shrink-0" />
               <div>
                 <div className="text-[16px] font-bold text-on-surface">Free Alert Lagayein</div>
                 <div className="text-[14px] text-on-surface-variant">Jab merit list display ho</div>
@@ -239,7 +242,7 @@ export default async function NtsResultPage() {
 
           {/* Hand-Bell Lifecycle Transition Alert Card */}
           <section className="bg-surface-container-lowest border border-surface-container rounded-lg p-5 md:p-6 flex flex-col md:flex-row items-start gap-4">
-            <div className="w-12 h-12 rounded-lg bg-surface-container-low text-[#F59E0B] flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-lg bg-surface-container-low text-tertiary-fixed-dim flex items-center justify-center shrink-0">
               <BellRing className="w-6 h-6" />
             </div>
             <div className="flex-1 flex flex-col gap-2">
@@ -257,9 +260,9 @@ export default async function NtsResultPage() {
           </section>
 
           {/* NTS Result Check Karne Ka Tareeqa (5 Step Visual Workflow) */}
-          <section className="bg-surface-container-lowest p-5 md:p-6 rounded-lg border border-[#E2E8F0] flex flex-col gap-4">
+          <section className="bg-surface-container-lowest p-5 md:p-6 rounded-lg border border-outline-variant flex flex-col gap-4">
             <div>
-              <div className="text-[14px] font-bold text-secondary uppercase tracking-wider">
+              <div className="text-[14px] font-bold text-secondary ">
                 User Guidance &amp; SOP
               </div>
               <h2 className="text-[20px] font-bold text-on-surface mt-1">
@@ -284,9 +287,9 @@ export default async function NtsResultPage() {
           </section>
 
           {/* FAQs Section */}
-          <section className="bg-surface-container-lowest p-5 md:p-6 rounded-lg border border-[#E2E8F0] flex flex-col gap-4">
+          <section className="bg-surface-container-lowest p-5 md:p-6 rounded-lg border border-outline-variant flex flex-col gap-4">
             <div>
-              <div className="text-[14px] font-bold text-secondary uppercase tracking-wider">
+              <div className="text-[14px] font-bold text-secondary ">
                 Candidate Clarity &amp; Common Queries
               </div>
               <h2 className="text-[20px] font-bold text-on-surface mt-1">
@@ -316,7 +319,7 @@ export default async function NtsResultPage() {
         {/* Right Column (4 cols Sticky Aside) */}
         <aside className="lg:col-span-4 flex flex-col gap-4 lg:sticky lg:top-20">
           {/* Official NTS Helpdesk */}
-          <div className="bg-surface-container-lowest p-5 rounded-lg border border-[#E2E8F0] flex flex-col gap-3">
+          <div className="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant flex flex-col gap-3">
             <div className="flex items-center gap-2">
               <Headset className="w-5 h-5 text-primary" />
               <h2 className="text-[20px] font-bold text-on-surface">Official NTS Helpdesk</h2>
@@ -357,7 +360,7 @@ export default async function NtsResultPage() {
           </div>
 
           {/* Other Testing Bodies */}
-          <div className="bg-surface-container-lowest p-5 rounded-lg border border-[#E2E8F0] flex flex-col gap-2">
+          <div className="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant flex flex-col gap-2">
             <h3 className="text-[16px] font-bold text-primary">Other Testing Bodies</h3>
             <div className="flex flex-col gap-1 text-[14px]">
               <Link
@@ -399,15 +402,15 @@ export default async function NtsResultPage() {
         DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
       </p>
 
-      {/* Mobile Sticky Bottom Alert Bar */}
-      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 bg-surface border-t border-outline-variant px-4 py-3 flex items-center justify-between gap-3">
+      {/* End-of-page alert CTA (in flow) */}
+      <div className="md:hidden mx-4 mt-6 bg-surface border border-outline-variant rounded-lg px-4 py-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
-          <span className="w-8 h-8 rounded-full bg-surface-container-low text-[#F59E0B] flex items-center justify-center shrink-0">
+          <span className="w-8 h-8 rounded-full bg-surface-container-low text-tertiary-fixed-dim flex items-center justify-center shrink-0">
             <BellRing className="w-4 h-4" />
           </span>
           <div className="min-w-0">
             <p className="text-[14px] font-bold text-on-surface truncate">NTS Merit List Alert</p>
-            <p className="text-[14px] text-on-surface-variant truncate">Email aur push alert, bilkul muft</p>
+            <p className="text-[14px] text-on-surface-variant truncate">Email alert, bilkul muft</p>
           </div>
         </div>
         <AlertTriggerButton label="Alert Lagayein" variant="bar" />

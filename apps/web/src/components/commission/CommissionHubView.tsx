@@ -106,7 +106,7 @@ export function CommissionHubView({
   };
 
   return (
-    <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 pt-4 pb-24 md:pb-12 flex flex-col gap-6">
+    <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 pt-4 pb-8 md:pb-12 flex flex-col gap-6">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
@@ -211,7 +211,7 @@ export function CommissionHubView({
           <section className="bg-surface-container-lowest rounded-lg p-5 md:p-6 border border-outline-variant">
             <div className="flex items-center justify-between gap-4 mb-4">
               <div>
-                <span className="text-[14px] font-bold uppercase tracking-wider text-primary-container">
+                <span className="text-[14px] font-bold text-primary-container">
                   Step-by-Step Guide
                 </span>
                 <h2 className="text-[18px] md:text-[20px] font-bold text-on-surface mt-1">

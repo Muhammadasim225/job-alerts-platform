@@ -74,8 +74,9 @@ export function CommissionResultFeed({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label="Results talash karein"
             placeholder={searchPlaceholder}
-            className="w-full h-11 pl-11 pr-4 bg-surface-container-low text-on-surface placeholder:text-on-surface-variant text-[14px] rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all"
+            className="w-full h-11 pl-11 pr-4 bg-surface-container-low text-on-surface placeholder:text-on-surface-variant text-[16px] rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all"
           />
         </div>
 
@@ -122,8 +123,8 @@ export function CommissionResultFeed({
                       {item.external_id}
                     </span>
                   </div>
-                  <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[14px] inline-flex items-center gap-2 font-semibold">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                  <span className="px-3 py-1 rounded-full bg-open-bg text-open-text text-[14px] inline-flex items-center gap-2 font-semibold">
+                    <span className="w-1.5 h-1.5 rounded-full bg-open-text" />
                     <span>Official Gazette Synced</span>
                   </span>
                 </div>

@@ -1,14 +1,29 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
 import { Home, Search } from "lucide-react";
-import { getListings } from "@/lib/api/client";
+import { getListingsResult } from "@/lib/api/client";
 import { ListingCard } from "@/components/listing/ListingCard";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const sp = await searchParams;
+  const hasQuery = typeof sp.q === "string" && sp.q.trim().length > 0;
+  return {
+    ...baseMetadata,
+    // Search variants canonicalise to /jobs and stay out of the index.
+    ...(hasQuery ? { robots: { index: false, follow: true } } : {}),
+  };
+}
+
+const baseMetadata: Metadata = {
   title: "All Government Jobs & Admissions 2026",
   description:
     "Browse Pakistan government jobs, NTS/PPSC/FPSC vacancies and university admissions with official apply links.",
@@ -18,9 +33,11 @@ export const metadata: Metadata = {
     description: "Browse Pakistan government jobs, NTS/PPSC/FPSC vacancies and university admissions with official apply links.",
     url: `${SITE_URL}/jobs`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "All Government Jobs & Admissions 2026",
     description: "Browse Pakistan government jobs, NTS/PPSC/FPSC vacancies and university admissions with official apply links.",
   },
@@ -38,7 +55,7 @@ export default async function JobsIndexPage({
   const sort =
     sortParam === "newest" || sortParam === "closing_last" ? sortParam : "closing_soon";
 
-  const page = await getListings({ q: q || undefined, kind, sort, limit: 30 });
+  const { page, unavailable } = await getListingsResult({ q: q || undefined, kind, sort, limit: 30 });
 
   const breadcrumbJsonLd = {
     "@context": "https://schema.org",
@@ -56,7 +73,7 @@ export default async function JobsIndexPage({
         type="application/ld+json"
       />
       <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[14px] font-semibold text-on-surface-variant">
-        <Link className="hover:text-primary flex items-center gap-1" href="/">
+        <Link className="hover:text-primary flex items-center gap-1 min-h-[44px]" href="/">
           <Home className="w-3.5 h-3.5" />
           <span>Home</span>
         </Link>
@@ -65,20 +82,27 @@ export default async function JobsIndexPage({
       </nav>
 
       <div className="flex flex-col gap-1">
-        <h1 className="text-[24px] md:text-[30px] font-bold text-[#0B3F5C]">
+        <h1 className="text-[24px] md:text-[30px] font-bold text-ink">
           {kind === "admission"
             ? "Government Admissions & Entry Tests 2026"
             : "Latest Government Jobs in Pakistan 2026"}
         </h1>
-        <p className="text-[14px] text-on-surface-variant">{page.total} open listings</p>
+        {!unavailable && (
+          <p className="text-[14px] text-on-surface-variant">{page.total} open listings</p>
+        )}
       </div>
 
       <form action="/jobs" method="GET" className="flex gap-2">
         {kind && <input name="kind" type="hidden" value={kind} />}
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" />
+          <label className="sr-only" htmlFor="jobs-search-input">
+            Jobs talash karein
+          </label>
           <input
+            id="jobs-search-input"
             name="q"
+            type="search"
             defaultValue={q}
             placeholder="Post, department ya shehar likhein (maslan Computer Operator)..."
             className="placeholder:text-on-surface-variant w-full h-11 pl-9 pr-3 rounded-lg bg-surface border border-outline-variant text-[16px] text-on-surface focus:border-primary"
@@ -113,15 +137,34 @@ export default async function JobsIndexPage({
         ))}
       </div>
 
-      {page.items.length > 0 ? (
+      {unavailable ? (
+        <div className="py-8 flex flex-col items-center gap-3 text-center" role="alert">
+          <p className="text-[16px] text-on-surface-variant max-w-prose">
+            Is waqt listings load nahi ho sakeen — server se rabta nahi ho saka.
+            Yeh khali feed nahi hai.
+          </p>
+          <Link
+            href="/jobs"
+            className="min-h-[44px] px-4 rounded-lg bg-primary hover:bg-ink text-on-primary text-[14px] font-semibold inline-flex items-center transition-colors"
+          >
+            Dobara Koshish Karein
+          </Link>
+        </div>
+      ) : page.items.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 border-t border-outline-variant">
           {page.items.map((item) => (
-            <ListingCard key={item.id} item={item} />
+            <ListingCard headingLevel={2} key={item.id} item={item} />
           ))}
         </div>
       ) : (
         <div className="py-8 text-center text-[16px] text-on-surface-variant">
-          Koi matching listing nahi mili. Filter ya search lafz tabdeel kar ke dekhein.
+          {q
+            ? `"${q}" ke liye koi matching listing nahi mili. Search lafz tabdeel kar ke dekhein, ya `
+            : "Koi matching listing nahi mili. Filter tabdeel kar ke dekhein, ya "}
+          <Link className="text-primary font-semibold underline" href="/jobs">
+            tamam jobs dekhein
+          </Link>
+          .
         </div>
       )}
 

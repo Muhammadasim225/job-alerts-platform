@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import { getListings } from "@/lib/api/client";
 import { CommissionHubView } from "@/components/commission/CommissionHubView";
 
@@ -16,9 +17,11 @@ export const metadata: Metadata = {
     description: "All Pakistan public service commissions and testing services (NTS, PPSC, FPSC, SPSC, KPPSC) in one place.",
     url: `${SITE_URL}/commissions`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "PPSC, NTS & FPSC Commissions Hub 2026",
     description: "All Pakistan public service commissions and testing services (NTS, PPSC, FPSC, SPSC, KPPSC) in one place.",
   },

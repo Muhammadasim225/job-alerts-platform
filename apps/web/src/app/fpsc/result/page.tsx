@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -26,16 +27,18 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "FPSC Results 2026 – Check by Roll No & CNIC",
   description:
-    "Federal Public Service Commission (FPSC) written examination results, CSS MPT & written qualifiers, General Recruitment shortlists, Detailed Marks Certificates (DMC) and viva-voce recommendations.",
+    "FPSC written examination results, CSS qualifiers, DMC by CNIC and viva-voce schedules — official links on DeadlineBell.",
   alternates: { canonical: `${SITE_URL}/fpsc/result` },
   openGraph: {
     title: "FPSC Results 2026 – Check by Roll No & CNIC",
     description: "FPSC written examination results, CSS MPT & written qualifiers, Single DMC by CNIC and viva-voce schedules on DeadlineBell.",
     url: `${SITE_URL}/fpsc/result`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "FPSC Results 2026 – Check by Roll No & CNIC",
     description: "Official FPSC CSS & General Recruitment results, Single DMC lookup guide and free interview alerts.",
   },
@@ -141,7 +144,7 @@ export default async function FpscResultPage() {
   };
 
   return (
-    <div className="w-full flex flex-col pb-28 md:pb-14">
+    <div className="w-full flex flex-col pb-8 md:pb-14">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
@@ -225,7 +228,7 @@ export default async function FpscResultPage() {
             </div>
 
             <div className="bg-surface-container-lowest p-4 rounded-lg flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center shrink-0 text-[#F59E0B]">
+              <div className="w-10 h-10 rounded-lg bg-surface-container flex items-center justify-center shrink-0 text-tertiary-fixed-dim">
                 <BellRing className="w-5 h-5" />
               </div>
               <div className="min-w-0">
@@ -273,7 +276,7 @@ export default async function FpscResultPage() {
 
           {/* Retention Alert Trigger Hook */}
           <section className="bg-surface-container-lowest border border-surface-container rounded-lg p-5 md:p-6 flex items-start gap-4">
-            <div className="w-11 h-11 rounded-lg bg-surface-container-low text-[#F59E0B] flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-lg bg-surface-container-low text-tertiary-fixed-dim flex items-center justify-center shrink-0">
               <BellRing className="w-6 h-6" />
             </div>
             <div className="flex-1 flex flex-col gap-2">
@@ -388,7 +391,7 @@ export default async function FpscResultPage() {
 
 
           <div className="bg-surface-container-lowest rounded-lg p-5 border border-surface-container flex flex-col gap-2">
-            <h3 className="text-[14px] text-primary font-bold uppercase tracking-wider">
+            <h3 className="text-[14px] text-primary font-bold ">
               Other Provincial Commission Results
             </h3>
             <div className="flex flex-col gap-1 text-[14px]">
@@ -439,12 +442,12 @@ export default async function FpscResultPage() {
       </p>
 
       {/* Mobile Sticky Bottom Alert Bar */}
-      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 px-4 py-3 bg-surface border-t border-outline-variant flex items-center justify-between gap-3">
+      <div className="md:hidden mx-4 mt-6 px-4 py-3 bg-surface border border-outline-variant rounded-lg flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <BellRing className="w-5 h-5 text-tertiary-fixed-dim shrink-0" />
           <div className="min-w-0">
             <p className="text-[14px] font-semibold text-on-surface leading-tight truncate">FPSC &amp; CSS Alert</p>
-            <p className="text-[14px] text-on-surface-variant truncate">Email aur push alert, bilkul muft</p>
+            <p className="text-[14px] text-on-surface-variant truncate">Email alert, bilkul muft</p>
           </div>
         </div>
         <AlertTriggerButton label="Alert Lagayein" variant="bar" />

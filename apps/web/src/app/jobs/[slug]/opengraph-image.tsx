@@ -21,7 +21,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#faf8ff",
+          backgroundColor: "#F8FAFC",
           padding: "56px",
           fontFamily: "sans-serif",
         }}
@@ -29,7 +29,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
           <div
             style={{
-              backgroundColor: "#004465",
+              backgroundColor: "#0B3F5C",
               color: "#ffffff",
               padding: "10px 20px",
               borderRadius: "12px",
@@ -39,18 +39,18 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           >
             DeadlineBell
           </div>
-          <span style={{ fontSize: "24px", color: "#376381", fontWeight: 600 }}>{org}</span>
+          <span style={{ fontSize: "24px", color: "#0F5C85", fontWeight: 600 }}>{org}</span>
         </div>
 
-        <div style={{ fontSize: "52px", fontWeight: 700, color: "#131b2e", lineHeight: 1.2 }}>
+        <div style={{ fontSize: "52px", fontWeight: 700, color: "#0F172A", lineHeight: 1.2 }}>
           {title}
         </div>
 
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <span style={{ fontSize: "28px", color: lastDate ? "#ba1a1a" : "#004465", fontWeight: 700 }}>
+          <span style={{ fontSize: "28px", color: lastDate ? "#991B1B" : "#0B3F5C", fontWeight: 700 }}>
             {lastDate ? `Last Date: ${lastDate}` : "Official Apply Link & Alerts"}
           </span>
-          <span style={{ fontSize: "24px", color: "#41484e" }}>lastbell.pk</span>
+          <span style={{ fontSize: "24px", color: "#475569" }}>lastbell.pk</span>
         </div>
       </div>
     ),

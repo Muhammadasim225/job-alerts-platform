@@ -6,10 +6,19 @@ const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ||
   "http://127.0.0.1:8000";
 
-const reportSchema = z.object({
-  ref: z.string().trim().min(2, "Vacancy ID ya URL darj karein"),
-  details: z.string().trim().min(8, "Tafseel kam az kam 8 huroof ki likhein"),
-});
+const reportSchema = z.union([
+  z.object({
+    ref: z.string().trim().min(2, "Vacancy ID ya URL darj karein"),
+    details: z.string().trim().min(8, "Tafseel kam az kam 8 huroof ki likhein"),
+  }),
+  // Direct form from a listing page (ReportErrorModal via BFF, audit F4).
+  z.object({
+    listing_id: z.number().int().positive(),
+    reason: z.enum(["wrong_deadline", "wrong_posts", "broken_link", "duplicate", "other"]),
+    details: z.string().trim().max(1000).optional(),
+    email: z.string().trim().email().optional(),
+  }),
+]);
 
 function slugFromRef(ref: string): string | null {
   const trimmed = ref.trim();
@@ -31,6 +40,20 @@ export async function POST(req: NextRequest) {
       { detail: parsed.error.issues[0]?.message ?? "Invalid input" },
       { status: 422 }
     );
+  }
+
+  if ("listing_id" in parsed.data) {
+    try {
+      const res = await fetch(`${API_BASE}/v1/reports`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(parsed.data),
+      });
+      const body = await res.json().catch(() => ({}));
+      return NextResponse.json(body, { status: res.status });
+    } catch {
+      return NextResponse.json({ detail: "Backend API se rabta nahi ho saka" }, { status: 503 });
+    }
   }
 
   const { ref, details } = parsed.data;

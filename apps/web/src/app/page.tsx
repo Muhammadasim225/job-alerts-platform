@@ -119,6 +119,7 @@ export default async function HomePage() {
               {topCities.map((c) => (
                 <Link
                   key={c.slug}
+                  prefetch={false}
                   href={`/jobs?q=${encodeURIComponent(c.label)}`}
                   className="min-h-[44px] inline-flex items-center gap-1.5 text-[14px] font-semibold text-primary hover:text-ink hover:underline tabular-nums"
                 >
@@ -136,6 +137,7 @@ export default async function HomePage() {
               ].map((item) => (
                 <Link
                   key={item.href}
+                  prefetch={false}
                   href={item.href}
                   className="min-h-[44px] inline-flex items-center text-[14px] font-semibold text-primary hover:text-ink hover:underline"
                 >
@@ -149,15 +151,15 @@ export default async function HomePage() {
         {/* Right Column: Compact "Jald Band Ho Rahi Hain" Urgency Feed (5 cols) */}
         <aside className="lg:col-span-5 bg-surface rounded-lg border border-outline-variant overflow-hidden flex flex-col">
           <div className="flex items-baseline justify-between gap-3 px-4 pt-4 pb-2">
-            <h2 className="text-[20px] font-bold text-on-surface">
-              Jald Band Ho Rahi Hain{" "}
-              <span className="text-[14px] font-semibold text-urgent-text tabular-nums whitespace-nowrap">
-                {stats.closing_in_7_days} is haftay
-              </span>
-            </h2>
+            <div>
+              <h2 className="text-[20px] font-bold text-on-surface">Jald Band Ho Rahi Hain</h2>
+              <p className="text-[14px] font-semibold text-urgent-text tabular-nums">
+                {stats.closing_in_7_days} listings is haftay band ho rahi hain
+              </p>
+            </div>
             <Link
               href="/jobs?sort=closing_soon"
-              className="text-[14px] font-semibold text-primary hover:underline flex items-center min-h-6 gap-1 shrink-0 whitespace-nowrap"
+              className="text-[14px] font-semibold text-primary hover:underline flex items-center min-h-11 gap-1 shrink-0 whitespace-nowrap"
             >
               <span>Sab Dekhein</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -165,7 +167,7 @@ export default async function HomePage() {
           </div>
 
           {urgent.items.length > 0 ? (
-            <div className="divide-y divide-[#EEF2F6]">
+            <div className="divide-y divide-outline-variant">
               {urgent.items.slice(0, 4).map((item) => {
                 const orgLabel =
                   item.org?.short_name || item.organization || item.source.toUpperCase();
@@ -177,6 +179,7 @@ export default async function HomePage() {
                 return (
                   <Link
                     key={item.id}
+                    prefetch={false}
                     href={listingHref(item)}
                     className="block px-4 py-3 hover:bg-surface-container-low transition-colors group"
                   >
@@ -235,7 +238,7 @@ export default async function HomePage() {
           </div>
           <Link
             href="/jobs?kind=job&sort=newest"
-            className="text-[14px] font-semibold text-primary hover:text-ink flex items-center min-h-6 gap-1 shrink-0 whitespace-nowrap"
+            className="text-[14px] font-semibold text-primary hover:text-ink flex items-center min-h-11 gap-1 shrink-0 whitespace-nowrap"
           >
             <span>Nayi Jobs Dekhein</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -275,15 +278,16 @@ export default async function HomePage() {
           <div>
             <div className="flex items-baseline justify-between gap-4 pb-2">
               <h3 className="text-[18px] font-semibold text-on-surface">Shehar ke Hisaab se</h3>
-              <Link href="/jobs" className="text-[14px] font-semibold text-primary hover:underline shrink-0">
+              <Link prefetch={false} href="/jobs" className="text-[14px] font-semibold text-primary hover:underline shrink-0">
                 Sab shehar
               </Link>
             </div>
             {cityHubs.length > 0 ? (
-              <ul className="divide-y divide-[#EEF2F6] border-t border-outline-variant">
+              <ul className="divide-y divide-outline-variant border-t border-outline-variant">
                 {cityHubs.map((c) => (
                   <li key={c.slug}>
                     <Link
+                      prefetch={false}
                       href={`/jobs?q=${encodeURIComponent(c.label)}`}
                       className="min-h-[44px] flex items-center justify-between gap-4 py-2 group"
                     >
@@ -303,16 +307,16 @@ export default async function HomePage() {
           <div id="commissions">
             <div className="flex items-baseline justify-between gap-4 pb-2">
               <h3 className="text-[18px] font-semibold text-on-surface">Testing Agencies &amp; Commissions</h3>
-              <Link href="/commissions" className="text-[14px] font-semibold text-primary hover:underline shrink-0">
+              <Link prefetch={false} href="/commissions" className="text-[14px] font-semibold text-primary hover:underline shrink-0">
                 Sab agencies
               </Link>
             </div>
-            <ul className="divide-y divide-[#EEF2F6] border-t border-outline-variant">
+            <ul className="divide-y divide-outline-variant border-t border-outline-variant">
               {COMMISSIONS.map((c) => {
                 const count = hubCountBySlug.get(c.code.toLowerCase());
                 return (
                   <li key={c.slug}>
-                    <Link href={c.slug} className="min-h-[44px] flex items-center justify-between gap-4 py-2 group">
+                    <Link prefetch={false} href={c.slug} className="min-h-[44px] flex items-center justify-between gap-4 py-2 group">
                       <span className="text-[16px] font-medium text-on-surface group-hover:text-primary">
                         {c.code} <span className="text-on-surface-variant font-normal">· {c.region}</span>
                       </span>
@@ -329,14 +333,14 @@ export default async function HomePage() {
           <div>
             <div className="flex items-baseline justify-between gap-4 pb-2">
               <h3 className="text-[18px] font-semibold text-on-surface">Top Idare</h3>
-              <Link href="/jobs" className="text-[14px] font-semibold text-primary hover:underline shrink-0">
+              <Link prefetch={false} href="/jobs" className="text-[14px] font-semibold text-primary hover:underline shrink-0">
                 Sab idare
               </Link>
             </div>
-            <ul className="divide-y divide-[#EEF2F6] border-t border-outline-variant">
+            <ul className="divide-y divide-outline-variant border-t border-outline-variant">
               {POPULAR_AGENCIES.map((org) => (
                 <li key={org.slug}>
-                  <Link href={org.slug} className="min-h-[44px] flex items-center py-2 group">
+                  <Link prefetch={false} href={org.slug} className="min-h-[44px] flex items-center py-2 group">
                     <span className="text-[16px] font-medium text-on-surface group-hover:text-primary">{org.label}</span>
                   </Link>
                 </li>
@@ -347,15 +351,15 @@ export default async function HomePage() {
           <div>
             <div className="flex items-baseline justify-between gap-4 pb-2">
               <h3 className="text-[18px] font-semibold text-on-surface">Admissions &amp; Entry Tests</h3>
-              <Link href="/admissions" className="text-[14px] font-semibold text-primary hover:underline shrink-0">
+              <Link prefetch={false} href="/admissions" className="text-[14px] font-semibold text-primary hover:underline shrink-0">
                 Admissions hub
               </Link>
             </div>
             {admissions.items.length > 0 ? (
-              <ul className="divide-y divide-[#EEF2F6] border-t border-outline-variant">
+              <ul className="divide-y divide-outline-variant border-t border-outline-variant">
                 {admissions.items.map((adm) => (
                   <li key={adm.id}>
-                    <Link href={listingHref(adm)} className="min-h-[44px] flex items-center justify-between gap-4 py-2 group">
+                    <Link prefetch={false} href={listingHref(adm)} className="min-h-[44px] flex items-center justify-between gap-4 py-2 group">
                       <span className="min-w-0">
                         <span className="block text-[16px] font-medium text-on-surface group-hover:text-primary truncate">{adm.title}</span>
                         <span className="block text-[14px] text-on-surface-variant truncate">
@@ -419,7 +423,7 @@ export default async function HomePage() {
       {/* 5. CANDIDATE FAQS */}
       <section className="max-w-[65ch] w-full space-y-2">
         <h2 className="text-[20px] font-bold text-on-surface">Frequently Asked Questions</h2>
-        <div className="divide-y divide-[#EEF2F6] border-y border-outline-variant">
+        <div className="divide-y divide-outline-variant border-y border-outline-variant">
           {FAQS.map((item, idx) => (
             <details key={item.q} open={idx === 0} className="group py-1">
               <summary className="flex items-center justify-between gap-3 cursor-pointer list-none select-none min-h-[44px] py-2">

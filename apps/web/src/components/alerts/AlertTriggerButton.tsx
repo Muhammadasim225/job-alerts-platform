@@ -16,6 +16,7 @@ export function AlertTriggerButton({
 
   return (
     <button
+      aria-haspopup="dialog"
       onClick={() => openAlertModal(city)}
       type="button"
       className={
@@ -26,7 +27,7 @@ export function AlertTriggerButton({
             : "w-full md:w-auto md:px-6 h-11 bg-primary hover:bg-ink text-on-primary text-[14px] font-semibold rounded-lg flex items-center justify-center gap-2 transition-colors cursor-pointer"
       }
     >
-      <BellPlus className="w-5 h-5 text-tertiary-fixed-dim" />
+      <BellPlus aria-hidden="true" className="w-5 h-5 text-tertiary-fixed-dim" />
       <span>{label}</span>
     </button>
   );

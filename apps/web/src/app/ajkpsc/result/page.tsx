@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
 import {
   BellRing,
@@ -26,16 +27,18 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "AJKPSC & GBPSC Results 2026 – Roll No & CNIC",
   description:
-    "AJKPSC and GBPSC CCE, Assistant Commissioner, Section Officer, Tehsildar, SST and Medical Officer written test results, DMC and merit lists.",
+    "AJKPSC and GBPSC CCE written test results, DMC lookup and merit lists — check by roll number and CNIC on DeadlineBell.",
   alternates: { canonical: `${SITE_URL}/ajkpsc/result` },
   openGraph: {
     title: "AJKPSC & GBPSC Results 2026 – Roll No & CNIC",
     description: "AJKPSC & GBPSC CCE 2026 written test results, DMC lookup and District/Refugee quota merit lists on DeadlineBell.",
     url: `${SITE_URL}/ajkpsc/result`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "AJKPSC & GBPSC Results 2026 – Roll No & CNIC",
     description: "Official AJKPSC results and free WhatsApp callup alerts.",
   },
@@ -143,14 +146,14 @@ export default async function AjkpscGbpscResultPage() {
   };
 
   return (
-    <div className="w-full flex flex-col pb-28 md:pb-14">
+    <div className="w-full flex flex-col pb-8 md:pb-14">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
       />
 
       {/* Top Breadcrumb & Verification Strip */}
-      <div className="w-full bg-surface-container-low/60 border-b border-[#E2E8F0] py-3">
+      <div className="w-full bg-surface-container-low/60 border-b border-outline-variant py-3">
         <div className="max-w-[1140px] mx-auto px-4 md:px-8 flex flex-wrap items-center justify-between gap-2 text-[14px] font-semibold">
           <nav
             aria-label="Breadcrumb"
@@ -168,7 +171,7 @@ export default async function AjkpscGbpscResultPage() {
             <span className="text-primary font-bold">AJKPSC &amp; GBPSC Results 2026</span>
           </nav>
 
-          <div className="inline-flex items-center gap-2 bg-surface-container-lowest px-3 py-1 rounded-full text-secondary border border-[#E2E8F0] tabular-nums text-[14px]">
+          <div className="inline-flex items-center gap-2 bg-surface-container-lowest px-3 py-1 rounded-full text-secondary border border-outline-variant tabular-nums text-[14px]">
             <span>Official portal: ajkpsc.gov.pk. Result official website se confirm karein</span>
           </div>
         </div>
@@ -191,7 +194,7 @@ export default async function AjkpscGbpscResultPage() {
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="bg-surface-container-lowest p-4 rounded-lg border border-[#E2E8F0] flex items-start gap-3">
+            <div className="bg-surface-container-lowest p-4 rounded-lg border border-outline-variant flex items-start gap-3">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                 <FileText className="w-5 h-5 text-primary" />
               </div>
@@ -203,7 +206,7 @@ export default async function AjkpscGbpscResultPage() {
               </div>
             </div>
 
-            <div className="bg-surface-container-lowest p-4 rounded-lg border border-[#E2E8F0] flex items-start gap-3">
+            <div className="bg-surface-container-lowest p-4 rounded-lg border border-outline-variant flex items-start gap-3">
               <div className="w-10 h-10 rounded-lg bg-secondary/10 flex items-center justify-center shrink-0">
                 <Fingerprint className="w-5 h-5 text-secondary" />
               </div>
@@ -215,7 +218,7 @@ export default async function AjkpscGbpscResultPage() {
               </div>
             </div>
 
-            <div className="bg-surface-container-lowest p-4 rounded-lg border border-[#E2E8F0] flex items-start gap-3">
+            <div className="bg-surface-container-lowest p-4 rounded-lg border border-outline-variant flex items-start gap-3">
               <div className="w-10 h-10 rounded-lg bg-primary-container/15 flex items-center justify-center shrink-0">
                 <Map className="w-5 h-5 text-primary" />
               </div>
@@ -227,9 +230,9 @@ export default async function AjkpscGbpscResultPage() {
               </div>
             </div>
 
-            <div className="bg-surface-container-lowest p-4 rounded-lg border border-[#E2E8F0] flex items-start gap-3">
+            <div className="bg-surface-container-lowest p-4 rounded-lg border border-outline-variant flex items-start gap-3">
               <div className="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center shrink-0">
-                <BellRing className="w-5 h-5 text-[#F59E0B]" />
+                <BellRing className="w-5 h-5 text-tertiary-fixed-dim" />
               </div>
               <div>
                 <div className="text-[16px] text-on-surface font-bold">WhatsApp / SMS</div>
@@ -250,7 +253,7 @@ export default async function AjkpscGbpscResultPage() {
 
           {/* Retention Alert Card */}
           <section className="bg-surface-container-lowest border border-surface-container rounded-lg p-5 md:p-6 flex items-start gap-4">
-            <div className="w-11 h-11 rounded-lg bg-surface-container-low flex items-center justify-center shrink-0 text-[#F59E0B]">
+            <div className="w-11 h-11 rounded-lg bg-surface-container-low flex items-center justify-center shrink-0 text-tertiary-fixed-dim">
               <BellRing className="w-6 h-6" />
             </div>
             <div className="flex-1 flex flex-col gap-2">
@@ -268,7 +271,7 @@ export default async function AjkpscGbpscResultPage() {
           </section>
 
           {/* 5-Step Verification Guide */}
-          <section className="bg-surface-container-lowest rounded-lg border border-[#E2E8F0] p-5 md:p-6 flex flex-col gap-4">
+          <section className="bg-surface-container-lowest rounded-lg border border-outline-variant p-5 md:p-6 flex flex-col gap-4">
             <h2 className="text-[20px] text-on-surface font-bold flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-primary" />
               <span>AJKPSC Result Check Karne Ka Tareeqa</span>
@@ -291,7 +294,7 @@ export default async function AjkpscGbpscResultPage() {
 
 
           {/* FAQs */}
-          <section className="bg-surface-container-lowest rounded-lg border border-[#E2E8F0] p-5 md:p-6 flex flex-col gap-3">
+          <section className="bg-surface-container-lowest rounded-lg border border-outline-variant p-5 md:p-6 flex flex-col gap-3">
             <h2 className="text-[20px] text-on-surface font-bold flex items-center gap-2">
               <HelpCircle className="w-5 h-5 text-primary" />
               <span>Regional Candidates Frequently Asked Questions (FAQs)</span>
@@ -301,7 +304,7 @@ export default async function AjkpscGbpscResultPage() {
                 <details
                   key={faq.q}
                   open={idx === 0}
-                  className="group border border-[#E2E8F0] rounded-lg p-4"
+                  className="group border border-outline-variant rounded-lg p-4"
                 >
                   <summary className="text-left text-[14px] font-semibold text-on-surface flex justify-between items-center cursor-pointer list-none gap-2">
                     <span>{faq.q}</span>
@@ -319,8 +322,8 @@ export default async function AjkpscGbpscResultPage() {
         {/* Right Sticky Sidebar (4 cols) */}
         <aside className="lg:col-span-4 flex flex-col gap-4 lg:sticky lg:top-20">
           {/* AJKPSC Secretariat */}
-          <div className="bg-surface-container-lowest rounded-lg border border-[#E2E8F0] p-5 flex flex-col gap-3">
-            <div className="flex items-center gap-3 pb-3 border-b border-[#E2E8F0]">
+          <div className="bg-surface-container-lowest rounded-lg border border-outline-variant p-5 flex flex-col gap-3">
+            <div className="flex items-center gap-3 pb-3 border-b border-outline-variant">
               <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                 <Building2 className="w-5 h-5 text-primary" />
               </div>
@@ -346,7 +349,7 @@ export default async function AjkpscGbpscResultPage() {
                     <SidebarAlertBox orgLabel="AJKPSC" cityLabel="Muzaffarabad" />
 
           {/* Study Circles Share */}
-          <div className="bg-surface-container-lowest rounded-lg border border-[#E2E8F0] p-5 flex flex-col gap-3">
+          <div className="bg-surface-container-lowest rounded-lg border border-outline-variant p-5 flex flex-col gap-3">
             <h3 className="text-[16px] text-on-surface font-semibold">Study Circles Alert</h3>
             <p className="text-[14px] text-on-surface-variant">
               CCE, PMS, aur regional education aspirants ke study WhatsApp groups me verified
@@ -364,8 +367,8 @@ export default async function AjkpscGbpscResultPage() {
           </div>
 
           {/* Other Commissions Portals */}
-          <div className="bg-surface-container-lowest rounded-lg border border-[#E2E8F0] p-5 flex flex-col gap-2">
-            <h3 className="text-[14px] text-primary uppercase tracking-wide font-bold">
+          <div className="bg-surface-container-lowest rounded-lg border border-outline-variant p-5 flex flex-col gap-2">
+            <h3 className="text-[14px] text-primary font-bold">
               Other Commissions Portals
             </h3>
             <div className="flex flex-col gap-1 text-[14px] text-on-surface-variant">
@@ -390,7 +393,7 @@ export default async function AjkpscGbpscResultPage() {
           </div>
 
           {/* Civic Integrity */}
-          <div className="bg-surface-container rounded-lg p-4 border border-[#E2E8F0] flex items-start gap-3 text-on-surface-variant text-[14px]">
+          <div className="bg-surface-container rounded-lg p-4 border border-outline-variant flex items-start gap-3 text-on-surface-variant text-[14px]">
             <ShieldCheck className="w-5 h-5 text-primary shrink-0 mt-1" />
             <div>
               <strong className="text-on-surface block mb-1">
@@ -407,14 +410,14 @@ export default async function AjkpscGbpscResultPage() {
       </p>
 
       {/* Mobile Sticky Bottom Alert Bar */}
-      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 px-4 py-3 bg-surface border-t border-outline-variant flex items-center justify-between gap-3">
+      <div className="md:hidden mx-4 mt-6 px-4 py-3 bg-surface border border-outline-variant rounded-lg flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <BellRing className="w-5 h-5 text-tertiary-fixed-dim shrink-0" />
           <div className="min-w-0">
             <p className="text-[14px] font-semibold text-on-surface leading-tight truncate">
               AJKPSC &amp; GBPSC Alert
             </p>
-            <p className="text-[14px] text-on-surface-variant truncate">Email aur push alert, bilkul muft</p>
+            <p className="text-[14px] text-on-surface-variant truncate">Email alert, bilkul muft</p>
           </div>
         </div>
         <AlertTriggerButton label="Alert Lagayein" variant="bar" />

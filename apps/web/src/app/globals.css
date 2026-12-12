@@ -32,6 +32,9 @@
   --color-on-tertiary-fixed-variant: #92400e;
 
   --color-error: #dc2626;
+  /* Error TEXT on tinted backgrounds: #DC2626 on #FEF2F2 is 4.41:1 (under AA);
+     #991B1B clears it. Use text-error-text for words, error for fills/icons. */
+  --color-error-text: #991b1b;
   --color-error-container: #fef2f2;
   --color-on-error: #ffffff;
   --color-on-error-container: #991b1b;
@@ -158,4 +161,28 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+/* Focus must never hide under the fixed header or the single mobile
+   bottom layer (WCAG 2.4.11). */
+html {
+  scroll-padding-top: 4.5rem;
+  scroll-padding-bottom: calc(64px + 1rem + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 768px) {
+  html {
+    scroll-padding-bottom: 1rem;
+  }
+}
+
+/* Reduced motion: transitions/animations off, content in final state. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

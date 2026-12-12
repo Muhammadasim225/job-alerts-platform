@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
 import {
   BellRing,
@@ -24,16 +25,18 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "KPPSC Results 2026 – Check by Roll No & CNIC",
   description:
-    "Khyber Pakhtunkhwa Public Service Commission (KPPSC) PMS, Lecturer, Tehsildar, Medical Officer and General Recruitment written test results, DMC marks and interview schedules.",
+    "KPPSC PMS and General Recruitment written test results, DMC marks and interview schedules — check by roll number and CNIC.",
   alternates: { canonical: `${SITE_URL}/kppsc/result` },
   openGraph: {
     title: "KPPSC Results 2026 – Check by Roll No & CNIC",
     description: "KPPSC PMS 2026 & General Recruitment written test results, DMC lookup and Zone 1-5 merit schedules on DeadlineBell.",
     url: `${SITE_URL}/kppsc/result`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "KPPSC Results 2026 – Check by Roll No & CNIC",
     description: "Official KPPSC PMS & General Recruitment results, DMC lookup guide and free callup alerts.",
   },
@@ -128,7 +131,7 @@ export default async function KppscResultPage() {
   };
 
   return (
-    <div className="w-full flex flex-col pb-28 md:pb-14">
+    <div className="w-full flex flex-col pb-8 md:pb-14">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
@@ -260,7 +263,7 @@ export default async function KppscResultPage() {
             {/* Lifecycle Follow-up Alert Container */}
             <section className="bg-surface-container-lowest border border-surface-container rounded-lg p-5 md:p-6 flex flex-col gap-3">
               <div className="flex items-start gap-3">
-                <div className="w-11 h-11 rounded-lg bg-surface-container-low text-[#F59E0B] flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-lg bg-surface-container-low text-tertiary-fixed-dim flex items-center justify-center shrink-0">
                   <BellRing className="w-6 h-6" />
                 </div>
                 <div>
@@ -432,12 +435,12 @@ export default async function KppscResultPage() {
       </p>
 
       {/* Mobile Sticky Bottom Alert Bar */}
-      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 px-4 py-3 bg-surface border-t border-outline-variant flex items-center justify-between gap-3">
+      <div className="md:hidden mx-4 mt-6 px-4 py-3 bg-surface border border-outline-variant rounded-lg flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <BellRing className="w-5 h-5 text-tertiary-fixed-dim shrink-0" />
           <div className="min-w-0">
             <p className="text-[14px] font-semibold text-on-surface leading-tight truncate">KPPSC &amp; PMS Alert</p>
-            <p className="text-[14px] text-on-surface-variant truncate">Email aur push alert, bilkul muft</p>
+            <p className="text-[14px] text-on-surface-variant truncate">Email alert, bilkul muft</p>
           </div>
         </div>
         <AlertTriggerButton label="Alert Lagayein" variant="bar" />

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -24,16 +25,18 @@ export const revalidate = 300;
 export const metadata: Metadata = {
   title: "PPSC Results 2026 – Check by Roll No & CNIC",
   description:
-    "Punjab Public Service Commission (PPSC) written test results, qualified candidate shortlists, Detailed Marks Certificates (DMC) and interview schedules — check by roll number and CNIC.",
+    "PPSC written test results, qualified shortlists, DMC and interview schedules — check by roll number and CNIC on DeadlineBell.",
   alternates: { canonical: `${SITE_URL}/ppsc/result` },
   openGraph: {
     title: "PPSC Results 2026 – Check by Roll No & CNIC",
     description: "PPSC written test results, Single DMC by CNIC and interview schedules on DeadlineBell.",
     url: `${SITE_URL}/ppsc/result`,
     type: "website",
+    images: [OG_IMAGE],
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
+    images: [OG_IMAGE_URL],
     title: "PPSC Results 2026 – Check by Roll No & CNIC",
     description: "Official PPSC written test results, Single DMC lookup guide and free interview alerts.",
   },
@@ -139,7 +142,7 @@ export default async function PpscResultPage() {
   };
 
   return (
-    <div className="w-full flex flex-col pb-28 md:pb-14">
+    <div className="w-full flex flex-col pb-8 md:pb-14">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
@@ -167,7 +170,7 @@ export default async function PpscResultPage() {
             <span className="text-primary font-bold">Written Test Results 2026</span>
           </nav>
 
-          <div className="inline-flex items-center gap-2 bg-surface-container-lowest px-3 py-1 rounded-full border border-[#E2E8F0] self-start lg:self-auto">
+          <div className="inline-flex items-center gap-2 bg-surface-container-lowest px-3 py-1 rounded-full border border-outline-variant self-start lg:self-auto">
             <span className="tabular-nums text-[14px] text-on-surface">
               Official portal: ppsc.gop.pk. Result official website se confirm karein
             </span>
@@ -254,7 +257,7 @@ export default async function PpscResultPage() {
       {/* Lifecycle Navigation Bar */}
       <nav
         aria-label="PPSC Lifecycle Navigation"
-        className="w-full bg-surface-container-lowest border-b border-surface-container sticky top-16 z-30"
+        className="w-full bg-surface-container-lowest border-b border-surface-container md:sticky md:top-16 z-30"
       >
         <div className="max-w-[1140px] mx-auto px-4 md:px-8 flex items-center overflow-x-auto no-scrollbar gap-2 py-2 text-[14px] font-semibold">
           <Link
@@ -285,7 +288,7 @@ export default async function PpscResultPage() {
           {/* Retention & Lifecycle Alert Card */}
           <section className="bg-surface-container-lowest border border-surface-container rounded-lg p-5 md:p-6 flex flex-col gap-3">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-full bg-surface-container-low text-[#F59E0B] flex items-center justify-center shrink-0 mt-1">
+              <div className="w-10 h-10 rounded-full bg-surface-container-low text-tertiary-fixed-dim flex items-center justify-center shrink-0 mt-1">
                 <BellRing className="w-5 h-5" />
               </div>
               <div>
@@ -306,7 +309,7 @@ export default async function PpscResultPage() {
           {/* Step-by-Step Practical Checking Guide */}
           <section className="bg-surface-container-lowest rounded-lg border border-surface-container p-5 md:p-6 flex flex-col gap-4">
             <div>
-              <span className="text-[14px] text-primary font-bold uppercase tracking-wider">
+              <span className="text-[14px] text-primary font-bold ">
                 Official Procedure
               </span>
               <h2 className="text-[20px] font-bold text-on-surface mt-1">
@@ -453,13 +456,13 @@ export default async function PpscResultPage() {
         DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha official advert se confirm karein.
       </p>
 
-      {/* Mobile Sticky Bottom Quick Alert Bar */}
-      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 px-4 py-3 bg-surface border-t border-outline-variant flex items-center justify-between gap-3">
+      {/* End-of-page alert CTA (in flow; bottom nav is the only fixed layer) */}
+      <div className="md:hidden mx-4 mt-6 px-4 py-3 bg-surface border border-outline-variant rounded-lg flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
           <BellRing className="w-5 h-5 text-tertiary-fixed-dim shrink-0" />
           <div className="min-w-0">
             <p className="text-[14px] font-semibold text-on-surface leading-tight truncate">PPSC Result Alert</p>
-            <p className="text-[14px] text-on-surface-variant truncate">Email aur push alert, bilkul muft</p>
+            <p className="text-[14px] text-on-surface-variant truncate">Email alert, bilkul muft</p>
           </div>
         </div>
         <AlertTriggerButton label="Alert Lagayein" variant="bar" />

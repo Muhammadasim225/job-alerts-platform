@@ -185,7 +185,7 @@ export function FederalOrgsHubView({
   };
 
   return (
-    <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 pb-28 md:pb-14 flex flex-col gap-6">
+    <div className="w-full max-w-[1140px] mx-auto px-4 md:px-8 pb-8 md:pb-14 flex flex-col gap-6">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         type="application/ld+json"
@@ -219,7 +219,7 @@ export function FederalOrgsHubView({
 
       {/* Header */}
       <header className="flex flex-col gap-2">
-        <h1 className="text-[24px] md:text-[30px] font-bold text-[#0B3F5C] tracking-tight leading-tight">
+        <h1 className="text-[24px] md:text-[30px] font-bold text-ink tracking-tight leading-tight">
           Federal Organizations Jobs 2026 – NADRA, FIA &amp; Pak Army Online Registration &amp;
           Recruitment
         </h1>
@@ -271,8 +271,9 @@ export function FederalOrgsHubView({
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
+                  aria-label="Idara ya post talash karein"
                   placeholder="Idara ya post talash karein (e.g. NADRA Junior Executive, PMA, FIA ASI, WAPDA)..."
-                  className="w-full h-11 pl-10 pr-4 rounded-lg bg-surface-container-low text-on-surface text-[14px] placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary-container transition-all"
+                  className="w-full h-11 pl-10 pr-4 rounded-lg bg-surface-container-low text-on-surface text-[16px] placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary-container transition-all"
                 />
               </div>
               <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -429,7 +430,7 @@ export function FederalOrgsHubView({
       </div>
 
       {/* Disclaimer */}
-      <p className="pt-3 mt-1 border-t border-[#E2E8F0] text-[14px] text-on-surface-variant leading-relaxed flex items-start gap-2">
+      <p className="pt-3 mt-1 border-t border-outline-variant text-[14px] text-on-surface-variant leading-relaxed flex items-start gap-2">
         <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-1" />
         <span>
           DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
@@ -438,9 +439,9 @@ export function FederalOrgsHubView({
       </p>
 
       {/* Mobile Sticky Bottom Alert Hook Bar */}
-      <aside className="md:hidden fixed bottom-16 left-0 right-0 z-30 bg-surface border-t border-outline-variant px-4 py-3 flex items-center justify-between gap-2">
+      <aside className="md:hidden bg-surface border border-outline-variant rounded-lg px-4 py-3 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
-          <BellRing className="w-4 h-4 text-[#F59E0B] shrink-0" />
+          <BellRing className="w-4 h-4 text-tertiary-fixed-dim shrink-0" />
           <span className="text-[14px] text-on-surface truncate">
             Bharti aate hi alert payein
           </span>

@@ -98,8 +98,9 @@ export function RegionalResultFeed({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              aria-label="Results talash karein"
               placeholder="Search Post, Dept, CCE, SST..."
-              className="w-full h-11 pl-9 pr-3 rounded-lg border border-outline-variant bg-surface text-[14px] text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary"
+              className="w-full h-11 pl-9 pr-3 rounded-lg border border-outline-variant bg-surface text-[16px] text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:border-primary"
             />
           </div>
         </div>

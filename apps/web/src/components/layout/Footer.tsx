@@ -12,15 +12,16 @@ export function Footer() {
           </p>
         </div>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-left">
-          <div className="flex flex-col gap-1">
-            <span className="text-[14px] font-semibold text-on-primary-container uppercase tracking-wider">
+          <div className="flex flex-col">
+            <span className="text-[14px] font-semibold text-on-primary-container ">
               Shehar
             </span>
             {["Karachi", "Lahore", "Islamabad", "Rawalpindi", "Multan", "Peshawar", "Quetta"].map(
               (city) => (
                 <Link
+                  prefetch={false}
                   key={city}
-                  className="text-[14px] text-on-primary hover:text-white min-h-6 inline-flex items-center"
+                  className="text-[14px] text-on-primary hover:text-white min-h-11 inline-flex items-center"
                   href={`/jobs?q=${encodeURIComponent(city)}`}
                 >
                   {city}
@@ -28,7 +29,8 @@ export function Footer() {
               )
             )}
             <Link
-              className="text-[14px] font-semibold text-on-primary-container hover:underline min-h-6 inline-flex items-center gap-1"
+              prefetch={false}
+              className="text-[14px] font-semibold text-on-primary-container hover:underline min-h-11 inline-flex items-center gap-1"
               href="/#browse-section"
             >
               <span>Sab shehar</span>
@@ -36,8 +38,8 @@ export function Footer() {
             </Link>
           </div>
 
-          <div className="flex flex-col gap-1">
-            <span className="text-[14px] font-semibold text-on-primary-container uppercase tracking-wider">
+          <div className="flex flex-col">
+            <span className="text-[14px] font-semibold text-on-primary-container ">
               Commission
             </span>
             {[
@@ -48,8 +50,9 @@ export function Footer() {
               { label: "KPPSC Khyber", href: "/org/kppsc" },
             ].map((item) => (
               <Link
+                prefetch={false}
                 key={item.label}
-                className="text-[14px] text-on-primary hover:text-white min-h-6 inline-flex items-center"
+                className="text-[14px] text-on-primary hover:text-white min-h-11 inline-flex items-center"
                 href={item.href}
               >
                 {item.label}
@@ -57,8 +60,8 @@ export function Footer() {
             ))}
           </div>
 
-          <div className="flex flex-col gap-1">
-            <span className="text-[14px] font-semibold text-on-primary-container uppercase tracking-wider">
+          <div className="flex flex-col">
+            <span className="text-[14px] font-semibold text-on-primary-container ">
               Idare
             </span>
             {[
@@ -71,8 +74,9 @@ export function Footer() {
               { label: "MoD", href: "/org/ministry-of-defence" },
             ].map((item) => (
               <Link
+                prefetch={false}
                 key={item.label}
-                className="text-[14px] text-on-primary hover:text-white min-h-6 inline-flex items-center"
+                className="text-[14px] text-on-primary hover:text-white min-h-11 inline-flex items-center"
                 href={item.href}
               >
                 {item.label}
@@ -80,36 +84,41 @@ export function Footer() {
             ))}
           </div>
 
-          <div className="flex flex-col gap-1">
-            <span className="text-[14px] font-semibold text-on-primary-container uppercase tracking-wider">
+          <div className="flex flex-col">
+            <span className="text-[14px] font-semibold text-on-primary-container ">
               Admissions
             </span>
             <Link
-              className="text-[14px] text-on-primary hover:text-white min-h-6 inline-flex items-center"
+              prefetch={false}
+              className="text-[14px] text-on-primary hover:text-white min-h-11 inline-flex items-center"
               href="/org/aiou"
             >
               AIOU Matric/MA
             </Link>
             <Link
-              className="text-[14px] text-on-primary hover:text-white min-h-6 inline-flex items-center"
+              prefetch={false}
+              className="text-[14px] text-on-primary hover:text-white min-h-11 inline-flex items-center"
               href="/admissions?track=bsn"
             >
               Nursing / BSN
             </Link>
             <Link
-              className="text-[14px] text-on-primary hover:text-white min-h-6 inline-flex items-center"
+              prefetch={false}
+              className="text-[14px] text-on-primary hover:text-white min-h-11 inline-flex items-center"
               href="/admissions?track=medical"
             >
               Medical / MDCAT
             </Link>
             <Link
-              className="text-[14px] text-on-primary hover:text-white min-h-6 inline-flex items-center"
+              prefetch={false}
+              className="text-[14px] text-on-primary hover:text-white min-h-11 inline-flex items-center"
               href="/admissions?track=postgrad"
             >
               Postgraduate
             </Link>
             <Link
-              className="text-[14px] font-semibold text-on-primary-container hover:underline min-h-6 inline-flex items-center gap-1"
+              prefetch={false}
+              className="text-[14px] font-semibold text-on-primary-container hover:underline min-h-11 inline-flex items-center gap-1"
               href="/admissions"
             >
               <span>Sab admissions</span>
@@ -119,31 +128,31 @@ export function Footer() {
         </div>
 
         <div className="flex flex-wrap gap-x-3 gap-y-1 text-[14px] font-semibold text-on-primary">
-          <Link className="hover:text-white min-h-6 inline-flex items-center" href="/about">
+          <Link prefetch={false} className="hover:text-white min-h-11 inline-flex items-center" href="/about">
             About Us
           </Link>
           <span>•</span>
-          <Link className="hover:text-white min-h-6 inline-flex items-center" href="/how-it-works">
+          <Link prefetch={false} className="hover:text-white min-h-11 inline-flex items-center" href="/how-it-works">
             How it Works
           </Link>
           <span>•</span>
-          <Link className="hover:text-white min-h-6 inline-flex items-center" href="/privacy">
+          <Link prefetch={false} className="hover:text-white min-h-11 inline-flex items-center" href="/privacy">
             Privacy Policy
           </Link>
           <span>•</span>
-          <Link className="hover:text-white min-h-6 inline-flex items-center" href="/terms">
+          <Link prefetch={false} className="hover:text-white min-h-11 inline-flex items-center" href="/terms">
             Terms
           </Link>
           <span>•</span>
-          <Link className="hover:text-white min-h-6 inline-flex items-center" href="/closing-soon">
+          <Link prefetch={false} className="hover:text-white min-h-11 inline-flex items-center" href="/closing-soon">
             Jobs Closing Soon
           </Link>
           <span>•</span>
-          <Link className="hover:text-white min-h-6 inline-flex items-center" href="/police">
+          <Link prefetch={false} className="hover:text-white min-h-11 inline-flex items-center" href="/police">
             Police Jobs 2026
           </Link>
           <span>•</span>
-          <Link className="hover:text-white text-on-primary-container min-h-6 inline-flex items-center" href="/report-error">
+          <Link prefetch={false} className="hover:text-white text-on-primary-container min-h-11 inline-flex items-center" href="/report-error">
             Report Error (Ghalti batayein)
           </Link>
         </div>

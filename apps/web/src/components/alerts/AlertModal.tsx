@@ -15,35 +15,40 @@ import {
   Minus,
   Plus,
   ShieldCheck,
-  User,
-  Users,
   X,
 } from "lucide-react";
 import { z } from "zod";
+import { useDialog } from "@/lib/use-dialog";
+import { OtpInput } from "@/components/auth/OtpInput";
+import { pushConfigured, subscribeToPush, type PushResult } from "@/lib/push";
 import type { ListingSummary } from "@/lib/api/types";
 import { formatShortDate, listingHref } from "@/lib/domain/dates";
 import { useUIStore } from "@/lib/store/ui";
 
-const QUICK_LOCATIONS = [
-  "Karachi",
-  "Lahore",
-  "Islamabad",
-  "Rawalpindi",
-  "Multan",
+// Only provinces persist (backend PreferenceIn). City, education, agency
+// and gender pickers were removed in pass 3: they looked saved but were
+// silently dropped. A city prefill maps to its province.
+const PROVINCES = [
   "Punjab",
   "Sindh",
-  "KPK",
+  "Khyber Pakhtunkhwa",
   "Balochistan",
+  "Islamabad",
+  "Gilgit-Baltistan",
+  "Azad Kashmir",
 ] as const;
 
-const EDUCATION_BOXES = [
-  { value: "matric", label: "Matric", sub: "10 Years" },
-  { value: "inter", label: "Intermediate (FA / FSc)", sub: "12 Years" },
-  { value: "bachelor", label: "Bachelor", sub: "14 / 16 Years" },
-  { value: "master", label: "Master / M.Phil", sub: "16 / 18 Years" },
-  { value: "diploma", label: "Diploma / DAE / Tech", sub: "Technical" },
-  { value: "phd", label: "Ph.D / Research", sub: "Doctorate" },
-] as const;
+const CITY_TO_PROVINCE: Record<string, string> = {
+  Lahore: "Punjab",
+  Multan: "Punjab",
+  Rawalpindi: "Punjab",
+  Faisalabad: "Punjab",
+  Karachi: "Sindh",
+  Hyderabad: "Sindh",
+  Peshawar: "Khyber Pakhtunkhwa",
+  Quetta: "Balochistan",
+  Islamabad: "Islamabad",
+};
 
 const FIELD_CHIPS = [
   "Health / Medical",
@@ -55,12 +60,9 @@ const FIELD_CHIPS = [
   "Any / Sab Fields",
 ] as const;
 
-const AGENCY_CHIPS = ["NTS", "PPSC", "FPSC", "Direct / Any"] as const;
-
 const EmailSchema = z.string().trim().email("Valid email address darj karein");
 
-// Backend PreferenceIn enums (apps/api/app/schemas_internal.py). Only these
-// literal values may be sent; cities and "KPK" are not valid provinces.
+// Backend PreferenceIn enums (apps/api/app/schemas_internal.py).
 const FIELD_VALUE_MAP: Record<string, string> = {
   "IT & Computer": "it",
   "Health / Medical": "health",
@@ -68,13 +70,6 @@ const FIELD_VALUE_MAP: Record<string, string> = {
   "Police & Forces": "security",
   Engineering: "engineering",
   "Clerical / Admin": "clerical",
-};
-
-const PROVINCE_VALUE_MAP: Record<string, string> = {
-  Punjab: "Punjab",
-  Sindh: "Sindh",
-  KPK: "Khyber Pakhtunkhwa",
-  Balochistan: "Balochistan",
 };
 
 export function AlertModal() {
@@ -85,27 +80,23 @@ export function AlertModal() {
   const pushToast = useUIStore((s) => s.pushToast);
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [locations, setLocations] = useState<string[]>(() =>
-    prefillCity ? [prefillCity] : []
-  );
-  const [locationQuery, setLocationQuery] = useState("");
-  const [education, setEducation] = useState<string>("");
+  const [locations, setLocations] = useState<string[]>(() => {
+    const province = prefillCity ? CITY_TO_PROVINCE[prefillCity] : undefined;
+    return province ? [province] : [];
+  });
   const [fields, setFields] = useState<string[]>([]);
-  const [agencies, setAgencies] = useState<string[]>([]);
   const [age, setAge] = useState("");
   const [experience, setExperience] = useState("0");
-  const [genderQuota, setGenderQuota] = useState("any");
   const [email, setEmail] = useState("");
-  const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
+  const [otp, setOtp] = useState("");
   const [cooldown, setCooldown] = useState(0);
-  const [webPushEnabled, setWebPushEnabled] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
   const [verified, setVerified] = useState(false);
   const [matches, setMatches] = useState<ListingSummary[]>([]);
-  const [pushStatus, setPushStatus] = useState<"idle" | "granted" | "denied">("idle");
+  const [pushStatus, setPushStatus] = useState<PushResult | "idle">("idle");
   const [isPending, startTransition] = useTransition();
-  const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const otpRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -114,6 +105,8 @@ export function AlertModal() {
     }, 1000);
     return () => clearInterval(id);
   }, [cooldown]);
+
+  const dialogRef = useDialog<HTMLDivElement>(open, () => handleClose());
 
   if (!open) return null;
 
@@ -126,7 +119,7 @@ export function AlertModal() {
     setError(null);
     setSent(false);
     setVerified(false);
-    setOtp(["", "", "", "", "", ""]);
+    setOtp("");
     setCooldown(0);
     close();
   }
@@ -152,6 +145,7 @@ export function AlertModal() {
         }
         setSent(true);
         setCooldown(45);
+        requestAnimationFrame(() => otpRef.current?.focus());
         pushToast("OTP Code Bhej Diya Gaya!", "Apna email inbox check karein.");
       } catch {
         setError("Network error. Dobara koshish karein.");
@@ -166,7 +160,7 @@ export function AlertModal() {
       return;
     }
 
-    const code = otp.join("").trim();
+    const code = otp.trim();
     if (code.length !== 6) {
       setError("6-digit verification code mukammal darj karein.");
       return;
@@ -175,13 +169,9 @@ export function AlertModal() {
 
     startTransition(async () => {
       try {
-        // Save the preferences chosen in steps 1–2 with the sign-in, so the
-        // alert is actually set up. Only backend-valid enum values are sent;
-        // cities, education and agencies have no PreferenceIn field and are
-        // not saved (backend gap. See handfix log).
-        const provinces = locations
-          .map((l) => PROVINCE_VALUE_MAP[l])
-          .filter((v): v is string => Boolean(v));
+        // Save the preferences chosen in steps 1-2 with the sign-in, so the
+        // alert is actually set up. Only backend-valid enum values are sent.
+        const provinces = locations;
         const fieldValues = fields
           .map((f) => FIELD_VALUE_MAP[f])
           .filter((v): v is string => Boolean(v));
@@ -190,7 +180,8 @@ export function AlertModal() {
           "0": 0,
           "1-2": 2,
           "3-5": 5,
-          "5+": null,
+          // 40 = backend cap: "5+ saal" is saved explicitly, never as null.
+          "5+": 40,
         };
         const res = await fetch("/api/auth/verify", {
           method: "POST",
@@ -221,11 +212,7 @@ export function AlertModal() {
           "Alert Activate Ho Gaya!",
           "Ab har nayi matching job aur deadline reminder milega."
         );
-        if (webPushEnabled) {
-          void requestBrowserPush();
-        }
-        const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
-        fetch(`${apiBase}/v1/listings?limit=3&sort=closing_soon`)
+        fetch(`/api/listings?limit=3&sort=closing_soon`)
           .then((r) => (r.ok ? r.json() : null))
           .then((data: { items?: ListingSummary[] } | null) => {
             if (data?.items) setMatches(data.items.slice(0, 3));
@@ -239,54 +226,23 @@ export function AlertModal() {
   }
 
   async function requestBrowserPush() {
-    if (typeof window === "undefined" || !("Notification" in window)) {
-      setPushStatus("denied");
-      return;
-    }
-    const perm = await Notification.requestPermission();
-    setPushStatus(perm === "granted" ? "granted" : "denied");
+    setPushStatus(await subscribeToPush());
   }
-
-  function handleOtpChange(idx: number, val: string) {
-    const digit = val.replace(/\D/g, "").slice(-1);
-    setOtp((prev) => {
-      const next = [...prev];
-      next[idx] = digit;
-      return next;
-    });
-    if (digit && idx < 5) {
-      otpRefs.current[idx + 1]?.focus();
-    }
-  }
-
-  function handleOtpKeyDown(idx: number, e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Backspace" && !otp[idx] && idx > 0) {
-      otpRefs.current[idx - 1]?.focus();
-    }
-  }
-
-  function handleOtpPaste(e: React.ClipboardEvent<HTMLInputElement>) {
-    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
-    if (!pasted) return;
-    e.preventDefault();
-    const next = ["", "", "", "", "", ""];
-    for (let i = 0; i < pasted.length; i++) next[i] = pasted[i];
-    setOtp(next);
-    otpRefs.current[Math.min(pasted.length, 5)]?.focus();
-  }
-
-  const filteredLocations = locationQuery.trim()
-    ? QUICK_LOCATIONS.filter((l) => l.toLowerCase().includes(locationQuery.toLowerCase()))
-    : QUICK_LOCATIONS;
 
   return (
     <div
-      aria-labelledby="alert-modal-heading"
-      aria-modal="true"
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-2 sm:p-6 bg-inverse-surface/60"
-      role="dialog"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
     >
-      <div className="w-full max-w-[480px] bg-surface-container-lowest rounded-lg shadow-2xl flex flex-col max-h-[90vh] overflow-hidden border border-outline-variant">
+      <div
+        ref={dialogRef}
+        aria-labelledby="alert-modal-heading"
+        aria-modal="true"
+        role="dialog"
+        className="w-full max-w-[480px] bg-surface-container-lowest rounded-lg shadow-2xl flex flex-col max-h-[90dvh] overflow-hidden border border-outline-variant"
+      >
         {/* Top Step & Progress Header */}
         <div className="bg-surface-container-lowest px-5 pt-5 pb-3 shrink-0 border-b border-surface-container">
           <div className="flex items-center justify-between gap-2 mb-3">
@@ -309,7 +265,7 @@ export function AlertModal() {
                 {step === 1
                   ? "Alert Preferences"
                   : step === 2
-                    ? "Umar & Quota"
+                    ? "Umar & Tajurba"
                     : "Email Verification"}
               </span>
             </span>
@@ -337,7 +293,7 @@ export function AlertModal() {
             </h2>
             <p className="text-[14px] text-on-surface-variant mt-1">
               {step === 1
-                ? "Apni pasand ke mutabiq shehar, taleem aur field select karein."
+                ? "Apna sooba aur field select karein. Khali chhorein to sab jobs."
                 : step === 2
                   ? "(Optional) Apni umar aur experience darj karein taake over-age jobs filter ho jayein."
                   : "Sirf 6-digit email OTP code. Koi password ya CNIC nahi."}
@@ -349,81 +305,32 @@ export function AlertModal() {
         <div className="px-5 py-4 space-y-5 overflow-y-auto flex-1">
           {step === 1 && (
             <>
-              {/* Field Group 1: Shehar / Sooba */}
+              {/* Sooba (province) — the only location the backend saves */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-[14px] font-bold text-on-surface">
-                    Shehar / Sooba{" "}
-                    <span className="text-on-surface-variant font-normal text-[14px]">
-                      (Province &amp; City)
-                    </span>
-                  </label>
-                  <span className="text-[14px] font-semibold text-primary-container">
+                  <span className="text-[14px] font-bold text-on-surface" id="modal-province-label">
+                    Sooba <span className="text-on-surface-variant font-normal">(Province)</span>
+                  </span>
+                  <span className="text-[14px] font-semibold text-primary">
                     {locations.length} Muntakhib
                   </span>
                 </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {filteredLocations.map((loc) => {
+                <div aria-labelledby="modal-province-label" className="flex flex-wrap gap-2" role="group">
+                  {PROVINCES.map((loc) => {
                     const active = locations.includes(loc);
                     return (
                       <button
                         key={loc}
+                        aria-pressed={active}
                         type="button"
                         onClick={() => toggleList(locations, loc, setLocations)}
-                        className={`cursor-pointer inline-flex items-center gap-1 px-3 py-2 rounded-full text-[14px] font-semibold transition-all ${active
+                        className={`cursor-pointer inline-flex items-center gap-1 px-3 min-h-[44px] rounded-full text-[14px] font-semibold transition-colors ${active
                           ? "bg-primary text-on-primary"
                           : "bg-surface-container text-on-surface hover:bg-surface-container-low"
                           }`}
                       >
-                        {active && <Check className="w-3.5 h-3.5" />}
+                        {active && <Check aria-hidden="true" className="w-3.5 h-3.5" />}
                         <span>{loc}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="relative">
-                  <MapPin className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={locationQuery}
-                    onChange={(e) => setLocationQuery(e.target.value)}
-                    placeholder="Shehar talash karein (e.g. Multan, Lahore)..."
-                    className="w-full h-10 pl-9 pr-3 rounded-lg bg-surface-container-low text-on-surface text-[14px] placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary-container"
-                  />
-                </div>
-              </div>
-
-              {/* Field Group 2: Taleem */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-[14px] font-bold text-on-surface">
-                    Taleem{" "}
-                    <span className="text-on-surface-variant font-normal text-[14px]">
-                      (Minimum Education)
-                    </span>
-                  </label>
-                  <span className="text-[14px] text-on-surface-variant font-medium">Optional</span>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  {EDUCATION_BOXES.map((ed) => {
-                    const active = education === ed.value;
-                    return (
-                      <button
-                        key={ed.value}
-                        type="button"
-                        onClick={() => setEducation(ed.value)}
-                        className={`cursor-pointer text-left px-3 py-2 rounded-lg text-[14px] font-semibold flex items-center justify-between transition-colors ${active
-                          ? "bg-primary text-on-primary"
-                          : "bg-surface-container text-on-surface hover:bg-surface-container-low"
-                          }`}
-                      >
-                        <div>
-                          <p className="leading-tight">{ed.label}</p>
-                          <span className="text-[14px] opacity-80 font-normal">{ed.sub}</span>
-                        </div>
-                        {active && <Check className="w-4 h-4 shrink-0" />}
                       </button>
                     );
                   })}
@@ -441,9 +348,10 @@ export function AlertModal() {
                     return (
                       <button
                         key={f}
+                        aria-pressed={active}
                         type="button"
                         onClick={() => toggleList(fields, f, setFields)}
-                        className={`cursor-pointer inline-flex items-center gap-1 px-3 py-2 rounded-full text-[14px] font-semibold transition-colors ${active
+                        className={`cursor-pointer inline-flex items-center gap-1 px-3 min-h-[44px] rounded-full text-[14px] font-semibold transition-colors ${active
                           ? "bg-primary text-on-primary"
                           : "bg-surface-container text-on-surface hover:bg-surface-container-low"
                           }`}
@@ -456,34 +364,6 @@ export function AlertModal() {
                 </div>
               </div>
 
-              {/* Field Group 4: Testing Agency */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-[14px] font-bold text-on-surface">
-                    Testing Agency / Commission
-                  </label>
-                  <span className="text-[14px] text-on-surface-variant">Optional</span>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  {AGENCY_CHIPS.map((a) => {
-                    const active = agencies.includes(a);
-                    return (
-                      <button
-                        key={a}
-                        type="button"
-                        onClick={() => toggleList(agencies, a, setAgencies)}
-                        className={`cursor-pointer inline-flex items-center gap-1 px-3 py-2 rounded-full text-[14px] font-semibold transition-colors ${active
-                          ? "bg-primary text-on-primary"
-                          : "bg-surface-container text-on-surface hover:bg-surface-container-low"
-                          }`}
-                      >
-                        {active && <Check className="w-3.5 h-3.5" />}
-                        <span>{a}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
             </>
           )}
 
@@ -596,37 +476,6 @@ export function AlertModal() {
                 </div>
               </div>
 
-              {/* Gender Quota */}
-              <div className="space-y-2">
-                <span className="text-[14px] font-bold text-on-surface block">
-                  Jins <span className="font-normal text-on-surface-variant">(Gender Quota)</span>
-                </span>
-                <div className="grid grid-cols-3 gap-2">
-                  {[
-                    { value: "male", label: "Male", icon: User },
-                    { value: "female", label: "Female", icon: User },
-                    { value: "any", label: "Both / Any", icon: Users },
-                  ].map((g) => {
-                    const Icon = g.icon;
-                    const active = genderQuota === g.value;
-                    return (
-                      <button
-                        key={g.value}
-                        type="button"
-                        onClick={() => setGenderQuota(g.value)}
-                        className={`relative flex flex-col items-center justify-center p-3 rounded-lg cursor-pointer transition-colors ${active
-                          ? "bg-primary text-on-primary"
-                          : "bg-surface-container hover:bg-surface-container-low text-on-surface"
-                          }`}
-                      >
-                        <Icon className="w-4 h-4 mb-1" />
-                        <span className="text-[14px] font-semibold">{g.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
               {/* Domicile Confirmation Card */}
               <div className="p-3 rounded-lg bg-surface-container-low flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
@@ -634,7 +483,7 @@ export function AlertModal() {
                     <MapPin className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[14px] text-on-surface-variant">Domicile Status (Step 1 Se)</p>
+                    <p className="text-[14px] text-on-surface-variant">Sooba (Step 1 Se)</p>
                     <p className="text-[14px] font-semibold text-on-surface truncate">
                       {locations.length > 0 ? locations.join(", ") : "All Pakistan"}
                     </p>
@@ -652,7 +501,7 @@ export function AlertModal() {
           )}
 
           {step === 3 && (
-            <form id="modal-otp-form" onSubmit={handleSendOtp} className="space-y-4">
+            <form id="modal-otp-form" noValidate onSubmit={handleSendOtp} className="space-y-4">
               {verified ? (
                 <div className="space-y-4">
                   {/* Celebration Header */}
@@ -669,7 +518,6 @@ export function AlertModal() {
                     <div className="mt-3 inline-flex flex-wrap items-center justify-center gap-2 px-3 py-1 rounded-full bg-surface-container text-on-surface-variant text-[14px] font-semibold">
                       {[
                         locations.length > 0 ? locations.join(", ") : "All Pakistan",
-                        EDUCATION_BOXES.find((x) => x.value === education)?.label,
                         age ? `${age} Saal` : null,
                       ]
                         .filter(Boolean)
@@ -682,40 +530,43 @@ export function AlertModal() {
                     </div>
                   </div>
 
-                  {/* Browser Push Opt-in Card */}
+                  {/* Browser push: only claimed when a real subscription exists */}
                   <div className="bg-surface-container-low rounded-lg p-4 text-left space-y-3">
                     <div className="flex items-start gap-3">
                       <div className="w-8 h-8 rounded-lg bg-primary-fixed flex items-center justify-center shrink-0">
-                        <BellRing className="w-4 h-4 text-primary" />
+                        <BellRing aria-hidden="true" className="w-4 h-4 text-primary" />
                       </div>
                       <div>
                         <h4 className="text-[14px] font-bold text-on-surface">
-                          Browser notifications on karein
+                          Browser notifications
                         </h4>
                         <p className="text-[14px] text-on-surface-variant mt-1 leading-snug">
-                          Job aate hi seedha phone aur computer par notification milegi.
+                          {pushStatus === "subscribed"
+                            ? "Is browser par push notifications on hain. Email alerts bhi jaari rahenge."
+                            : pushConfigured()
+                              ? "Job aate hi seedha phone aur computer par notification milegi."
+                              : "Push notifications jald aa rahi hain. Abhi tamam alerts aap ke email par milenge."}
                         </p>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={requestBrowserPush}
-                      disabled={pushStatus === "granted"}
-                      className={`w-full h-10 rounded-lg text-[14px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
-                        pushStatus === "granted"
-                          ? "bg-primary text-on-primary"
-                          : "bg-primary hover:bg-ink text-on-primary"
-                      }`}
-                    >
-                      <BellRing className="w-4 h-4" />
-                      <span>
-                        {pushStatus === "granted"
-                          ? "Push Notifications Enabled"
-                          : pushStatus === "denied"
+                    {pushConfigured() && pushStatus !== "subscribed" && (
+                      <button
+                        type="button"
+                        onClick={requestBrowserPush}
+                        className="w-full h-11 rounded-lg text-[14px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer bg-primary hover:bg-ink text-on-primary"
+                      >
+                        <BellRing aria-hidden="true" className="w-4 h-4" />
+                        <span>
+                          {pushStatus === "denied"
                             ? "Browser Settings se Allow Karein"
-                            : "Browser Notifications On Karein"}
-                      </span>
-                    </button>
+                            : pushStatus === "unsupported"
+                              ? "Is Browser Mein Push Nahi"
+                              : pushStatus === "error"
+                                ? "Dobara Koshish Karein"
+                                : "Browser Notifications On Karein"}
+                        </span>
+                      </button>
+                    )}
                   </div>
 
                   {/* 3 Instant Matched Listings Preview */}
@@ -801,14 +652,21 @@ export function AlertModal() {
                       <input
                         id="modal-email-input"
                         type="email"
-                        required
+                        autoComplete="email"
+                        inputMode="email"
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="name@example.com"
-                        className="w-full h-11 pl-9 pr-3 rounded-lg bg-surface-container-low text-on-surface text-[14px] placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary-container/30"
+                        aria-invalid={error ? true : undefined}
+                        aria-describedby={error ? "modal-form-error" : undefined}
+                        className="w-full h-11 pl-9 pr-3 rounded-lg bg-surface-container-low text-on-surface text-[16px] placeholder:text-on-surface-variant focus:outline-none"
                       />
                     </div>
-                    {error && <p className="text-[14px] font-semibold text-error">{error}</p>}
+                    {error && (
+                      <p id="modal-form-error" role="alert" className="text-[14px] font-semibold text-error-text">
+                        {error}
+                      </p>
+                    )}
                   </div>
                 </>
               ) : (
@@ -834,36 +692,27 @@ export function AlertModal() {
                     </button>
                   </div>
 
-                  {/* 6-Box OTP */}
                   <div className="space-y-2">
-                    <label className="text-[14px] font-bold text-on-surface flex items-center gap-2">
-                      <ShieldCheck className="w-4 h-4 text-primary" />
+                    <label htmlFor="modal-otp-input" className="text-[14px] font-bold text-on-surface flex items-center gap-2">
+                      <ShieldCheck aria-hidden="true" className="w-4 h-4 text-primary" />
                       <span>Aap ke email par 6-digit code bheja gaya hai</span>
                     </label>
-                    <div className="grid grid-cols-6 gap-2">
-                      {otp.map((digit, idx) => (
-                        <input
-                          key={idx}
-                          ref={(el) => {
-                            otpRefs.current[idx] = el;
-                          }}
-                          type="text"
-                          inputMode="numeric"
-                          maxLength={1}
-                          value={digit}
-                          onChange={(e) => handleOtpChange(idx, e.target.value)}
-                          onKeyDown={(e) => handleOtpKeyDown(idx, e)}
-                          onPaste={idx === 0 ? handleOtpPaste : undefined}
-                          aria-label={`OTP digit ${idx + 1}`}
-                          className="w-full h-12 text-center tabular-nums text-[20px] font-bold text-primary bg-surface-container-low rounded-lg border border-outline-variant focus:outline-none focus:ring-2 focus:ring-primary-container"
-                        />
-                      ))}
-                    </div>
-                    {error && <p className="text-[14px] font-semibold text-error">{error}</p>}
-
+                    <OtpInput
+                      ref={otpRef}
+                      id="modal-otp-input"
+                      value={otp}
+                      onChange={setOtp}
+                      error={Boolean(error)}
+                      describedBy={error ? "modal-form-error" : undefined}
+                    />
+                    {error && (
+                      <p id="modal-form-error" role="alert" className="text-[14px] font-semibold text-error-text">
+                        {error}
+                      </p>
+                    )}
                     <div className="flex items-center justify-between text-[14px] pt-1">
                       <span className="text-on-surface-variant flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5 text-on-surface-variant" />
+                        <Clock aria-hidden="true" className="w-3.5 h-3.5 text-on-surface-variant" />
                         <span>Code nahi mila?</span>
                       </span>
                       <div className="flex items-center gap-2">
@@ -876,7 +725,7 @@ export function AlertModal() {
                           type="button"
                           disabled={cooldown > 0 || isPending}
                           onClick={sendCodeRequest}
-                          className="font-semibold text-primary-container hover:underline cursor-pointer disabled:opacity-50"
+                          className="font-semibold text-primary hover:underline cursor-pointer disabled:opacity-50 min-h-[44px] px-2"
                         >
                           Resend
                         </button>
@@ -886,66 +735,31 @@ export function AlertModal() {
                 </>
               )}
 
-              {/* 5-Point Promise Box */}
               <div className="bg-surface-container-low rounded-lg p-3 space-y-2">
-                <div className="text-[14px] font-bold uppercase tracking-wider text-on-surface">
-                  DeadlineBell Alert Mein Kya Milta Hai
-                </div>
+                <p className="text-[14px] font-bold text-on-surface">
+                  Alert mein kya milta hai
+                </p>
                 <ul className="space-y-1 text-[14px] text-on-surface-variant leading-snug">
                   <li className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                    <span>Nayi job ka alert. Sirf aap ke shehar aur taleem ki</span>
+                    <Check aria-hidden="true" className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <span>Nayi matching job ka email alert, official link ke sath</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <Check aria-hidden="true" className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                     <span>Last date se pehle reminder</span>
                   </li>
                   <li className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                    <span>Aap ki pasand ke mutabiq posts</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <Check aria-hidden="true" className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                     <span>Roll number slip, test date aur result updates</span>
-                  </li>
-                  <li className="flex items-start gap-2">
-                    <Check className="w-4 h-4 text-primary shrink-0 mt-0.5" />
-                    <span>Har job ka official link</span>
                   </li>
                 </ul>
               </div>
-
-              {/* Web Push Optional Toggle */}
-              {!verified && (
-                <label className="flex items-start gap-3 p-3 rounded-lg bg-surface-container-low cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={webPushEnabled}
-                    onChange={(e) => setWebPushEnabled(e.target.checked)}
-                    className="mt-1 w-4 h-4 rounded accent-primary-container cursor-pointer"
-                  />
-                  <div>
-                    <span className="text-[14px] font-semibold text-on-surface flex items-center gap-2">
-                      <BellRing className="w-3.5 h-3.5 text-primary" />
-                      Browser Push Notification bhi enable karein (Optional)
-                    </span>
-                    <p className="text-[14px] text-on-surface-variant mt-1">
-                      Sirf aakhri tareekh aur roll slip alerts.
-                    </p>
-                  </div>
-                </label>
-              )}
             </form>
           )}
         </div>
 
         {/* Footer Action Strip */}
         <div className="px-5 py-4 bg-surface-container-lowest shrink-0 space-y-3 border-t border-surface-container">
-          <div className="flex items-center justify-center gap-2 text-[14px] font-semibold text-primary bg-surface-container px-3 py-2 rounded-full">
-            <ShieldCheck className="w-4 h-4" />
-            <span>Muft · No spam · Last-date reminder</span>
-          </div>
-
           <div className="flex items-center gap-2">
             {step === 1 ? (
               <button
@@ -1018,35 +832,3 @@ export function AlertModal() {
   );
 }
 
-export function ToastHost() {
-  const toasts = useUIStore((s) => s.toasts);
-  const dismiss = useUIStore((s) => s.dismissToast);
-  if (toasts.length === 0) return null;
-
-  return (
-    <div className="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-sm">
-      {toasts.map((t) => (
-        <div
-          key={t.id}
-          className="bg-on-surface text-surface rounded-lg px-4 py-3 shadow-lg flex items-start gap-3"
-        >
-          <CheckCircle2 className="w-5 h-5 text-tertiary-fixed-dim flex-shrink-0 mt-1" />
-          <div className="flex-1 min-w-0">
-            <p className="text-[14px] font-semibold">{t.title}</p>
-            {t.description && (
-              <p className="text-[14px] text-surface/80 mt-1">{t.description}</p>
-            )}
-          </div>
-          <button
-            aria-label="Close"
-            className="text-surface/60 hover:text-surface cursor-pointer"
-            onClick={() => dismiss(t.id)}
-            type="button"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      ))}
-    </div>
-  );
-}

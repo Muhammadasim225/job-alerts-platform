@@ -66,8 +66,9 @@ export function NtsResultFeed({ listings }: { listings: ListingSummary[] }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label="NTS results talash karein"
             placeholder="Apna project name, post, department ya test date darj karein (e.g. WAPDA, DRAP, NAT, Rescue 1122)..."
-            className="w-full h-12 pl-10 pr-4 rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant text-[14px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+            className="w-full h-12 pl-10 pr-4 rounded-lg bg-surface-container-low text-on-surface placeholder:text-on-surface-variant text-[16px] focus:bg-surface-container-lowest focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
           />
         </div>
 
@@ -105,11 +106,11 @@ export function NtsResultFeed({ listings }: { listings: ListingSummary[] }) {
                 className="bg-surface-container-lowest p-5 rounded-lg border border-outline-variant transition- flex flex-col gap-3"
               >
                 <div className="flex items-start justify-between gap-2 flex-wrap">
-                  <span className="text-[14px] font-semibold text-secondary uppercase tracking-wide">
+                  <span className="text-[14px] font-semibold text-secondary ">
                     {orgLabel}
                   </span>
-                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[14px] font-semibold bg-emerald-100 text-emerald-800">
-                    <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[14px] font-semibold bg-open-bg text-open-text">
+                    <span className="w-2 h-2 rounded-full bg-open-text" />
                     <span>Official Portal Synced</span>
                   </span>
                 </div>

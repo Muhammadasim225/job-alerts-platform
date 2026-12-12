@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OG_IMAGE, OG_IMAGE_URL } from "@/lib/seo";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import {
@@ -25,6 +26,7 @@ import { PrintButton } from "@/components/listing/PrintButton";
 import { ReminderButton } from "@/components/listing/ReminderButton";
 import { ReportErrorButton } from "@/components/listing/ReportErrorModal";
 import { SidebarAlertBox } from "@/components/listing/SidebarAlertBox";
+import { DETAIL_ACTION_BAR_CLASS } from "@/lib/bottom-layer";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://lastbell.pk";
 
@@ -68,10 +70,11 @@ export async function generateMetadata({
     const isAdmission =
       listing.kind === "admission" ||
       (listing.programs.length > 0 && listing.vacancies.length === 0);
-    const title = lastDate ? `${listing.title} – Last Date ${lastDate}` : listing.title;
+    const rawTitle = lastDate ? `${listing.title} – Last Date ${lastDate}` : listing.title;
+    const title = rawTitle.length > 70 ? `${rawTitle.slice(0, 67).trimEnd()}…` : rawTitle;
     const description = isAdmission
       ? `${orgLabel}. ${listing.programs.length > 0 ? `${listing.programs.length} programs announced.` : "Admissions open."} Official portal link, fee challan guide and deadline reminder on DeadlineBell.`
-      : `${orgLabel}. ${listing.posts_count} posts. Official apply link and deadline reminder on DeadlineBell.`;
+      : `${orgLabel}. ${listing.posts_count} ${listing.posts_count === 1 ? "post" : "posts"}. Official apply link and deadline reminder on DeadlineBell.`;
     const canonical = `${SITE_URL}/jobs/${listing.slug || slug}`;
     return {
       title,
@@ -84,7 +87,7 @@ export async function generateMetadata({
         type: "article",
       },
       twitter: {
-        card: "summary",
+        card: "summary_large_image",
         title,
         description,
       },
@@ -96,7 +99,7 @@ export async function generateMetadata({
   if (!hubData)
     return { title: "Hub Not Found", robots: { index: false, follow: false } };
   const hubTitle = `Latest Govt Jobs in ${hubData.hub.label} 2026 – ${hubData.hub.open_count} Open`;
-  const hubDescription = `${hubData.hub.label} government jobs, last dates and official apply links.`;
+  const hubDescription = `Latest ${hubData.hub.label} government jobs 2026 with last dates, BPS scales, eligibility and official apply links — verified on DeadlineBell with free deadline reminders.`;
   const hubCanonical = `${SITE_URL}/jobs/${hubData.hub.slug}`;
   return {
     title: hubTitle,
@@ -107,9 +110,11 @@ export async function generateMetadata({
       description: hubDescription,
       url: hubCanonical,
       type: "website",
+      images: [OG_IMAGE],
     },
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
+      images: [OG_IMAGE_URL],
       title: hubTitle,
       description: hubDescription,
     },
@@ -262,7 +267,7 @@ export default async function JobsSlugPage({
         : "Advert dekhein";
 
   return (
-    <div className="w-full flex flex-col pb-24 md:pb-10">
+    <div className="w-full flex flex-col pb-8 md:pb-10">
       <script
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
         type="application/ld+json"
@@ -278,20 +283,20 @@ export default async function JobsSlugPage({
           aria-label="Breadcrumbs"
           className="flex items-center gap-2 text-on-surface-variant text-[14px] font-semibold overflow-x-auto whitespace-nowrap no-scrollbar"
         >
-          <Link className="hover:text-primary transition-colors flex items-center gap-1" href="/">
+          <Link className="hover:text-primary transition-colors flex items-center gap-1 min-h-[44px]" href="/">
             <Home className="w-3.5 h-3.5" />
             <span>Home</span>
           </Link>
           <span className="text-on-surface-variant">›</span>
-          <Link className="hover:text-primary transition-colors" href="/jobs">
+          <Link className="hover:text-primary transition-colors min-h-[44px] inline-flex items-center" href="/jobs">
             Jobs
           </Link>
           {listing.provinces[0] && (
             <>
               <span className="text-on-surface-variant">›</span>
               <Link
-                className="hover:text-primary transition-colors"
-                href={`/jobs?q=${encodeURIComponent(listing.provinces[0])}`}
+                className="hover:text-primary transition-colors min-h-[44px] inline-flex items-center"
+                href={`/jobs/${listing.provinces[0].toLowerCase().replace(/\s+/g, "-")}`}
               >
                 {listing.provinces[0]}
               </Link>
@@ -319,7 +324,7 @@ export default async function JobsSlugPage({
             </p>
           </div>
 
-          <h1 className="text-[24px] md:text-[30px] leading-tight font-bold text-[#0B3F5C] tracking-tight">
+          <h1 className="text-[24px] md:text-[30px] leading-tight font-bold text-ink tracking-tight">
             {listing.title}
             {listing.total_seats ? `: ${listing.total_seats} Posts` : ""}
             {shortLastDate ? `, Last Date ${shortLastDate}` : ""}
@@ -413,7 +418,7 @@ export default async function JobsSlugPage({
             </div>
             <div>
               <dt className="text-[14px] font-medium text-on-surface-variant">Domicile / Quota</dt>
-              <dd className="text-[16px] font-semibold text-on-surface">{locationText}</dd>
+              <dd className="text-[16px] font-semibold text-on-surface break-words">{locationText}</dd>
             </div>
             <div>
               <dt className="text-[14px] font-medium text-on-surface-variant">Eligibility Gender</dt>
@@ -433,16 +438,16 @@ export default async function JobsSlugPage({
               <h2 className="text-[20px] font-bold text-on-surface">Ahem Tareekhein</h2>
               <div className="space-y-2 pt-1 text-[14px]">
                 {listing.announce_date && (
-                  <div className="flex items-center justify-between py-2 border-b border-[#EEF2F6]">
+                  <div className="flex items-center justify-between py-2 border-b border-outline-variant">
                     <span className="text-on-surface-variant">Ishtihar Jari Tareekh</span>
                     <span className="tabular-nums font-semibold text-on-surface">
                       {formatFullDate(listing.announce_date)}
                     </span>
                   </div>
                 )}
-                <div className="flex items-center justify-between py-2 border-b border-[#EEF2F6]">
-                  <span className="font-bold text-[#991B1B]">Apply Ki Aakhri Tareekh</span>
-                  <span className="tabular-nums text-[#991B1B] font-bold">
+                <div className="flex items-center justify-between py-2 border-b border-outline-variant">
+                  <span className="font-bold text-urgent-text">Apply Ki Aakhri Tareekh</span>
+                  <span className="tabular-nums text-urgent-text font-bold">
                     {fullLastDate ?? "Official advert dekhein"}
                   </span>
                 </div>
@@ -460,7 +465,7 @@ export default async function JobsSlugPage({
             <div className="border-t border-outline-variant pt-4 flex flex-col gap-2">
               <h2 className="text-[20px] font-bold text-on-surface">Challan &amp; Fee</h2>
               <div className="space-y-2 pt-1 text-[14px]">
-                <div className="flex items-center justify-between py-2 border-b border-[#EEF2F6]">
+                <div className="flex items-center justify-between py-2 border-b border-outline-variant">
                   <span className="text-on-surface-variant">Test Fee (Challan)</span>
                   <span className="tabular-nums text-primary font-bold">
                     {primaryFee !== null ? `Rs. ${primaryFee}/-` : "Official portal par dekhein"}
@@ -498,7 +503,7 @@ export default async function JobsSlugPage({
               </div>
 
               {/* Desktop High-Density Table */}
-              <div className="overflow-x-auto rounded-lg border border-outline-variant bg-surface">
+              <div aria-label="Vacancies table, horizontally scrollable" className="overflow-x-auto rounded-lg border border-outline-variant bg-surface" tabIndex={0}>
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-outline-variant text-[14px] font-semibold text-on-surface-variant">
@@ -589,7 +594,7 @@ export default async function JobsSlugPage({
                 {syllabus.map((s) => (
                   <div
                     key={s.subject}
-                    className="flex items-center justify-between gap-4 py-3 border-b border-[#EEF2F6] last:border-b-0"
+                    className="flex items-center justify-between gap-4 py-3 border-b border-outline-variant last:border-b-0"
                   >
                     <span className="text-[14px] text-on-surface font-semibold">{s.subject}</span>
                     <span className="tabular-nums text-[14px] text-primary font-bold">
@@ -669,7 +674,7 @@ export default async function JobsSlugPage({
           {/* Official Links & Attachments */}
           <section className="flex flex-col gap-3">
             <h2 className="text-[20px] font-bold text-on-surface">Official Links</h2>
-            <div className="divide-y divide-[#EEF2F6] border-y border-outline-variant">
+            <div className="divide-y divide-outline-variant border-y border-outline-variant">
               <a
                 href={applyHref}
                 rel="noopener"
@@ -785,7 +790,7 @@ export default async function JobsSlugPage({
           {(listing.cities[0] || listing.org?.slug) && (
             <section className="flex flex-col gap-2">
               <h2 className="text-[20px] font-bold text-on-surface">Mazeed Mutaluqa Vacancies</h2>
-              <div className="divide-y divide-[#EEF2F6] border-y border-outline-variant">
+              <div className="divide-y divide-outline-variant border-y border-outline-variant">
                 {listing.cities[0] && (
                   <Link
                     href={`/jobs?q=${encodeURIComponent(listing.cities[0])}`}
@@ -813,7 +818,7 @@ export default async function JobsSlugPage({
           )}
 
           {/* Mobile-only Civic Disclaimer + Report Error */}
-          <div className="lg:hidden text-on-surface-variant text-[14px] leading-relaxed flex flex-col gap-2">
+          <div className="md:hidden text-on-surface-variant text-[14px] leading-relaxed flex flex-col gap-2">
             <p>
                 DeadlineBell ek independent website hai, kisi sarkari idare se taaluq nahi. Hamesha
                 official advert se confirm karein.
@@ -846,7 +851,7 @@ export default async function JobsSlugPage({
               target="_blank"
               className="h-12 px-4 rounded-lg bg-primary hover:bg-ink text-on-primary text-[14px] font-bold flex items-center justify-center gap-2 transition-colors"
             >
-              <span>Apply Online{applyHost ? ` — ${applyHost}` : ` (${listing.source.toUpperCase()})`}</span>
+              <span className="truncate">Apply Online{applyHost ? ` — ${applyHost}` : ` (${listing.source.toUpperCase()})`}</span>
               <ExternalLink className="w-[18px] h-[18px]" />
             </a>
 
@@ -862,7 +867,7 @@ export default async function JobsSlugPage({
               <span>WhatsApp Par Share Karein</span>
             </a>
 
-            <ul className="mt-1 space-y-2 border-t border-[#EEF2F6] pt-3 text-[14px] text-on-surface-variant">
+            <ul className="mt-1 space-y-2 border-t border-outline-variant pt-3 text-[14px] text-on-surface-variant">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="w-3.5 h-3.5 text-primary flex-shrink-0" />
                 <span>Direct {listing.source.toUpperCase()} official portal link</span>
@@ -902,15 +907,16 @@ export default async function JobsSlugPage({
         </aside>
       </div>
 
-      {/* Sticky Mobile Bottom Bar */}
-      <div className="md:hidden fixed bottom-16 inset-x-0 z-30 bg-surface border-t border-outline-variant px-4 py-3 flex items-center gap-2">
+      {/* Detail action bar: the ONLY mobile bottom layer on this route
+          (bottom nav unmounts here). Apply names its destination host. */}
+      <div className={DETAIL_ACTION_BAR_CLASS}>
         <a
           href={applyHref}
           rel="noopener"
           target="_blank"
-          className="flex-1 h-12 bg-primary hover:bg-ink text-on-primary rounded-lg flex items-center justify-center gap-2 text-[14px] font-semibold min-h-[48px]"
+          className="flex-1 min-w-0 h-11 bg-primary hover:bg-ink text-on-primary rounded-lg flex items-center justify-center gap-2 text-[14px] font-semibold"
         >
-          <span>Apply Online{applyHost ? ` — ${applyHost}` : ` (${listing.source.toUpperCase()})`}</span>
+          <span className="truncate">Apply{applyHost ? ` — ${applyHost}` : ` Online (${listing.source.toUpperCase()})`}</span>
           <ExternalLink className="w-[18px] h-[18px]" />
         </a>
         <ReminderButton city={listing.cities[0]} label="Alert" variant="sticky" />

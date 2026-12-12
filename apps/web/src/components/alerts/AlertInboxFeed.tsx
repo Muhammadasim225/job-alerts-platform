@@ -238,7 +238,7 @@ export function AlertInboxFeed({
                     </Link>
 
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-on-surface-variant">
-                      <span className="tabular-nums font-bold text-[#991B1B]">
+                      <span className="tabular-nums font-bold text-urgent-text">
                         Last Date: {formatShortDate(a.listing.last_date) ?? "Open"}
                       </span>
                       <span>•</span>

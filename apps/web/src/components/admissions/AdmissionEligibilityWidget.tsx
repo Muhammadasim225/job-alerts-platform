@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { CheckCircle2, ClipboardCheck, Info } from "lucide-react";
 
 const QUALIFICATIONS = [
@@ -25,6 +25,9 @@ const PROVINCES = [
  * prospectus, where the real minimum marks, age and domicile rules live.
  */
 export function AdmissionEligibilityWidget() {
+  // Rendered twice on /admissions (mobile + desktop sidebar): ids must be
+  // unique per instance.
+  const uid = useId().replace(/:/g, "");
   const [qual, setQual] = useState<string>("");
   const [marksStr, setMarksStr] = useState<string>("");
   const [province, setProvince] = useState<string>("");
@@ -75,13 +78,13 @@ export function AdmissionEligibilityWidget() {
       <div className="mt-4 flex flex-col gap-3">
         <div>
           <label
-            htmlFor="widget-adm-qual"
+            htmlFor={`widget-adm-qual-${uid}`}
             className="block text-[14px] text-on-surface font-semibold mb-1"
           >
             Current Qualification
           </label>
           <select
-            id="widget-adm-qual"
+            id={`widget-adm-qual-${uid}`}
             value={qual}
             onChange={(e) => setQual(e.target.value)}
             className="w-full h-11 px-3 rounded-lg bg-surface-container-low text-on-surface text-[14px] focus:outline-none focus:ring-2 focus:ring-primary"
@@ -98,13 +101,13 @@ export function AdmissionEligibilityWidget() {
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label
-              htmlFor="widget-adm-marks"
+              htmlFor={`widget-adm-marks-${uid}`}
               className="block text-[14px] text-on-surface font-semibold mb-1"
             >
               Marks / % Percentage
             </label>
             <input
-              id="widget-adm-marks"
+              id={`widget-adm-marks-${uid}`}
               type="number"
               min={33}
               max={100}
@@ -116,13 +119,13 @@ export function AdmissionEligibilityWidget() {
           </div>
           <div>
             <label
-              htmlFor="widget-adm-prov"
+              htmlFor={`widget-adm-prov-${uid}`}
               className="block text-[14px] text-on-surface font-semibold mb-1"
             >
               Domicile Province
             </label>
             <select
-              id="widget-adm-prov"
+              id={`widget-adm-prov-${uid}`}
               value={province}
               onChange={(e) => setProvince(e.target.value)}
               className="w-full h-11 px-3 rounded-lg bg-surface-container-low text-on-surface text-[14px] focus:outline-none focus:ring-2 focus:ring-primary"

@@ -59,8 +59,9 @@ export function PpscResultFeed({ listings }: { listings: ListingSummary[] }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label="PPSC results talash karein"
             placeholder="Search by Post title, Department, Case Number (e.g. Tehsildar, Sub-Inspector, Lecturer)..."
-            className="w-full h-12 pl-10 pr-4 bg-surface-container-low text-on-surface placeholder:text-on-surface-variant text-[14px] rounded-lg border border-surface-container focus:outline-none focus:border-primary-container focus:bg-surface-container-lowest transition-all"
+            className="w-full h-12 pl-10 pr-4 bg-surface-container-low text-on-surface placeholder:text-on-surface-variant text-[16px] rounded-lg border border-surface-container focus:outline-none focus:border-primary-container focus:bg-surface-container-lowest transition-all"
           />
         </div>
 
@@ -98,20 +99,20 @@ export function PpscResultFeed({ listings }: { listings: ListingSummary[] }) {
                 className="bg-surface-container-lowest rounded-lg border border-surface-container p-5 hover:border-primary-container transition-all flex flex-col gap-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[14px] font-bold text-primary tracking-wide uppercase">
+                  <span className="text-[14px] font-bold text-primary ">
                     {orgLabel}
                   </span>
-                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-[14px] font-semibold border border-emerald-200">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" />
+                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-open-bg text-open-text text-[14px] font-semibold border border-open-border">
+                    <span className="w-1.5 h-1.5 rounded-full bg-open-text" />
                     <span>Official PPSC Portal</span>
                   </span>
                 </div>
 
-                <h3 className="text-[18px] font-bold text-on-surface leading-snug">
+                <h2 className="text-[18px] font-bold text-on-surface leading-snug">
                   <Link href={listingHref(item)} className="hover:text-primary transition-colors">
                     {item.title}
                   </Link>
-                </h3>
+                </h2>
 
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-on-surface-variant pb-2 border-b border-surface-container">
                   <span className="tabular-nums text-on-surface inline-flex items-center gap-1">

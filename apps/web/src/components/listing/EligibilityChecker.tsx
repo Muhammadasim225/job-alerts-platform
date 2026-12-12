@@ -112,7 +112,7 @@ export function EligibilityChecker({ vacancies }: { vacancies: VacancyOut[] }) {
       </div>
 
       {!hasInput ? (
-        <div className="p-3 rounded-lg bg-surface-container-lowest border border-[#E2E8F0] flex items-start gap-2">
+        <div className="p-3 rounded-lg bg-surface-container-lowest border border-outline-variant flex items-start gap-2">
           <AlertCircle className="w-5 h-5 flex-shrink-0 mt-1 text-on-surface-variant" />
           <div className="flex flex-col">
             <span className="text-[14px] font-bold text-on-surface">
@@ -137,8 +137,10 @@ export function EligibilityChecker({ vacancies }: { vacancies: VacancyOut[] }) {
                 .slice(0, 4)
                 .map((m) => (m.bps_min ? `${m.post_name} (BPS-${m.bps_min})` : m.post_name))
                 .join(", ")}
-              {matched.length > 4 ? ` aur ${matched.length - 4} mazeed` : ""}. Ye sirf aik andaza
-              hai, final eligibility official prospectus/advert se tasdeeq karein.
+              {matched.length > 4 ? ` aur ${matched.length - 4} mazeed` : ""}. Gender quota
+              check nahi hua — kuch posts sirf male ya female candidates ke liye ho sakti
+              hain. Ye sirf aik andaza hai, final eligibility official prospectus/advert se
+              tasdeeq karein.
             </span>
           </div>
         </div>

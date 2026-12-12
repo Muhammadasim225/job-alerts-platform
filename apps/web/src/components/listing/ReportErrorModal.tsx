@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Flag, X } from "lucide-react";
 import { z } from "zod";
 import { useUIStore } from "@/lib/store/ui";
+import { useDialog } from "@/lib/use-dialog";
 
 const reportSchema = z.object({
   reason: z.string().min(2),
@@ -27,6 +28,7 @@ export function ReportErrorButton({ listingId }: { listingId: number }) {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const pushToast = useUIStore((s) => s.pushToast);
+  const dialogRef = useDialog<HTMLFormElement>(open, () => setOpen(false));
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -38,8 +40,7 @@ export function ReportErrorButton({ listingId }: { listingId: number }) {
     setError(null);
     setSubmitting(true);
     try {
-      const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
-      const res = await fetch(`${apiBase}/v1/reports`, {
+      const res = await fetch(`/api/reports`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -66,6 +67,7 @@ export function ReportErrorButton({ listingId }: { listingId: number }) {
   return (
     <>
       <button
+        aria-haspopup="dialog"
         onClick={() => setOpen(true)}
         type="button"
         className="text-[14px] font-medium text-on-surface-variant hover:text-on-surface hover:underline min-h-[44px] inline-flex items-center gap-1 cursor-pointer"
@@ -76,16 +78,22 @@ export function ReportErrorButton({ listingId }: { listingId: number }) {
 
       {open && (
         <div
-          aria-modal="true"
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-inverse-surface/40 p-4"
-          role="dialog"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setOpen(false);
+          }}
         >
           <form
+            ref={dialogRef}
+            aria-labelledby="report-modal-heading"
+            aria-modal="true"
+            noValidate
+            role="dialog"
             onSubmit={submit}
             className="w-full max-w-sm bg-surface-container-lowest rounded-lg p-4 shadow-xl flex flex-col gap-3"
           >
             <div className="flex items-center justify-between">
-              <span className="text-[16px] font-semibold text-primary">Ghalti Batayein</span>
+              <h2 id="report-modal-heading" className="text-[16px] font-semibold text-primary">Ghalti Batayein</h2>
               <button
                 aria-label="Close"
                 onClick={() => setOpen(false)}
@@ -138,9 +146,16 @@ export function ReportErrorButton({ listingId }: { listingId: number }) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="aapka-email@example.com"
+                autoComplete="email"
+                aria-invalid={error ? true : undefined}
+                aria-describedby={error ? "report-form-error" : undefined}
                 className="placeholder:text-on-surface-variant h-11 px-3 bg-surface-container-low text-on-surface text-[14px] rounded-lg outline-none"
               />
-              {error && <span className="text-[14px] text-error">{error}</span>}
+              {error && (
+                <span id="report-form-error" role="alert" className="text-[14px] font-semibold text-error-text">
+                  {error}
+                </span>
+              )}
             </div>
 
             <button

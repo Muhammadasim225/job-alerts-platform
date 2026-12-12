@@ -23,6 +23,8 @@ import { z } from "zod";
 import type { ListingSummary } from "@/lib/api/types";
 import { formatFullDate, listingHref } from "@/lib/domain/dates";
 import { useUIStore } from "@/lib/store/ui";
+import { OtpInput } from "@/components/auth/OtpInput";
+import { pushConfigured, subscribeToPush, type PushResult } from "@/lib/push";
 
 const PROVINCES = ["Punjab", "Sindh", "Khyber Pakhtunkhwa", "Balochistan"] as const;
 const FIELDS = [
@@ -59,14 +61,14 @@ export function AlertWizard({
   const [email, setEmail] = useState("");
   const [codeSent, setCodeSent] = useState(false);
   const [cooldown, setCooldown] = useState(0);
-  const [otp, setOtp] = useState<string[]>(["", "", "", "", "", ""]);
+  const [otp, setOtp] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [sendingCode, setSendingCode] = useState(false);
   const [activated, setActivated] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [pushState, setPushState] = useState<"idle" | "granted" | "denied">("idle");
+  const [pushState, setPushState] = useState<PushResult | "idle">("idle");
 
-  const otpRefs = useRef<Array<HTMLInputElement | null>>([]);
+  const otpRef = useRef<HTMLInputElement | null>(null);
 
   // Resend countdown timer
   useEffect(() => {
@@ -80,7 +82,6 @@ export function AlertWizard({
     const controller = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const apiBase = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000";
         const qs = new URLSearchParams();
         qs.append("kind", "job");
         for (const p of selectedProvinces) qs.append("province", p);
@@ -89,7 +90,7 @@ export function AlertWizard({
         if (experience) qs.set("max_experience_years", experience);
         if (bpsMin) qs.set("bps_min", bpsMin);
         if (bpsMax) qs.set("bps_max", bpsMax);
-        const res = await fetch(`${apiBase}/v1/match-count?${qs.toString()}`, {
+        const res = await fetch(`/api/match-count?${qs.toString()}`, {
           signal: controller.signal,
         });
         if (res.ok) {
@@ -152,39 +153,9 @@ export function AlertWizard({
       setCodeSent(true);
       setCooldown(60);
       pushToast("Verification Code Bhej Diya!", `${parsed.data} par 6-digit code check karein.`);
-      otpRefs.current[0]?.focus();
+      requestAnimationFrame(() => otpRef.current?.focus());
     } finally {
       setSendingCode(false);
-    }
-  }
-
-  function handleOtpChange(idx: number, raw: string) {
-    const digits = raw.replace(/\D/g, "");
-    if (!digits) {
-      const next = [...otp];
-      next[idx] = "";
-      setOtp(next);
-      return;
-    }
-    if (digits.length > 1) {
-      const next = [...otp];
-      for (let i = 0; i < 6 && idx + i < 6; i++) {
-        next[idx + i] = digits[i] ?? "";
-      }
-      setOtp(next);
-      const focusIdx = Math.min(idx + digits.length, 5);
-      otpRefs.current[focusIdx]?.focus();
-      return;
-    }
-    const next = [...otp];
-    next[idx] = digits;
-    setOtp(next);
-    if (idx < 5) otpRefs.current[idx + 1]?.focus();
-  }
-
-  function handleOtpKeyDown(idx: number, e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Backspace" && !otp[idx] && idx > 0) {
-      otpRefs.current[idx - 1]?.focus();
     }
   }
 
@@ -194,7 +165,7 @@ export function AlertWizard({
       setError(parsedEmail.error.issues[0]?.message ?? "Sahi email likhein");
       return;
     }
-    const code = otp.join("");
+    const code = otp;
     if (!/^\d{6}$/.test(code)) {
       setError("Pehle 6-digit verification code darj karein (Send Code dabayein).");
       return;
@@ -238,14 +209,10 @@ export function AlertWizard({
   }
 
   async function handlePushPermission() {
-    if (typeof window === "undefined" || !("Notification" in window)) {
-      pushToast("Browser Push Supported Nahi", "Aapko email par tamam alerts milte rahenge.");
-      return;
-    }
-    const perm = await Notification.requestPermission();
-    setPushState(perm === "granted" ? "granted" : "denied");
-    if (perm === "granted") {
-      pushToast("Mobile Push Allowed!", "Nayi job aate hi notification milega.");
+    const result = await subscribeToPush();
+    setPushState(result);
+    if (result === "subscribed") {
+      pushToast("Push Notifications On!", "Is browser par notification milegi. Email alerts bhi jaari hain.");
     }
   }
 
@@ -367,9 +334,10 @@ export function AlertWizard({
                 return (
                   <button
                     key={p}
+                    aria-pressed={active}
                     onClick={() => toggleItem(selectedProvinces, p, setSelectedProvinces)}
                     type="button"
-                    className={`px-3 py-2 rounded-full text-[14px] font-semibold cursor-pointer transition-colors ${
+                    className={`px-3 min-h-[44px] rounded-full text-[14px] font-semibold cursor-pointer transition-colors ${
                       active
                         ? "bg-primary text-on-primary"
                         : "bg-surface-container text-on-surface hover:bg-surface-container-low"
@@ -392,9 +360,10 @@ export function AlertWizard({
                 return (
                   <button
                     key={f.value}
+                    aria-pressed={active}
                     onClick={() => toggleItem(selectedFields, f.value, setSelectedFields)}
                     type="button"
-                    className={`px-3 py-2 rounded-full text-[14px] font-semibold cursor-pointer transition-colors ${
+                    className={`px-3 min-h-[44px] rounded-full text-[14px] font-semibold cursor-pointer transition-colors ${
                       active
                         ? "bg-primary text-on-primary"
                         : "bg-surface-container text-on-surface hover:bg-surface-container-low"
@@ -530,10 +499,14 @@ export function AlertWizard({
                 <input
                   id="subscriber-email"
                   type="email"
+                  autoComplete="email"
+                  inputMode="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@example.com"
-                  className="placeholder:text-on-surface-variant w-full h-12 pl-10 pr-3 rounded-lg bg-surface-container-low text-on-surface text-[14px] focus:outline-none focus:ring-2 focus:ring-primary/20"
+                  aria-invalid={error ? true : undefined}
+                  aria-describedby={error ? "wizard-form-error" : undefined}
+                  className="placeholder:text-on-surface-variant w-full h-12 pl-10 pr-3 rounded-lg bg-surface-container-low text-on-surface text-[16px] focus:outline-none"
                 />
               </div>
               <button
@@ -560,57 +533,49 @@ export function AlertWizard({
             </div>
           </div>
 
-          {/* 6-Digit OTP Boxes */}
-          <div className="bg-surface-container-low p-4 rounded-lg flex flex-col gap-3">
-            <div className="flex flex-col gap-1">
-              <label className="text-[14px] font-semibold text-on-surface">
-                6-Digit Verification Code
-              </label>
-              <p className="text-[14px] text-on-surface-variant">
-                {codeSent
-                  ? `Aap ke email ${email} par code bheja gaya hai.`
-                  : "Email likh kar 'Send Code' dabayein, phir 6-digit code yahan darj karein."}
-              </p>
+          {codeSent && (
+            <div className="bg-surface-container-low p-4 rounded-lg flex flex-col gap-3">
+              <div className="flex flex-col gap-1">
+                <label htmlFor="wizard-otp-input" className="text-[14px] font-semibold text-on-surface">
+                  6-Digit Verification Code
+                </label>
+                <p className="text-[14px] text-on-surface-variant">
+                  Aap ke email {email} par code bheja gaya hai.
+                </p>
+              </div>
+              <OtpInput
+                ref={otpRef}
+                id="wizard-otp-input"
+                value={otp}
+                onChange={setOtp}
+                error={Boolean(error)}
+                describedBy={error ? "wizard-form-error" : undefined}
+              />
+              <div className="flex items-center justify-between text-[14px]">
+                <span className="text-on-surface-variant">Code nahi mila?</span>
+                <button
+                  disabled={cooldown > 0 || sendingCode}
+                  onClick={requestOtp}
+                  type="button"
+                  className="text-[14px] font-semibold text-primary disabled:opacity-60 flex items-center gap-1 hover:underline cursor-pointer min-h-[44px] px-2"
+                >
+                  <RefreshCw aria-hidden="true" className="w-3.5 h-3.5" />
+                  <span>
+                    {cooldown > 0 ? `Dobara bhejein (0:${String(cooldown).padStart(2, "0")})` : "Dobara bhejein"}
+                  </span>
+                </button>
+              </div>
             </div>
+          )}
 
-            <div className="grid grid-cols-6 gap-2">
-              {otp.map((digit, idx) => (
-                <input
-                  key={idx}
-                  ref={(el) => {
-                    otpRefs.current[idx] = el;
-                  }}
-                  aria-label={`OTP digit ${idx + 1}`}
-                  inputMode="numeric"
-                  maxLength={6}
-                  value={digit}
-                  onChange={(e) => handleOtpChange(idx, e.target.value)}
-                  onKeyDown={(e) => handleOtpKeyDown(idx, e)}
-                  className="h-12 w-full rounded-lg bg-surface-container-lowest text-primary text-center tabular-nums text-[20px] font-semibold outline-none focus:ring-2 focus:ring-primary"
-                />
-              ))}
-            </div>
-
-            <div className="flex items-center justify-between text-[14px]">
-              <span className="text-on-surface-variant">Code nahi mila?</span>
-              <button
-                disabled={cooldown > 0 || sendingCode}
-                onClick={requestOtp}
-                type="button"
-                className="text-[14px] font-semibold text-primary disabled:opacity-60 flex items-center gap-1 hover:underline cursor-pointer"
-              >
-                <RefreshCw className="w-3.5 h-3.5" />
-                <span>
-                  {cooldown > 0 ? `Dobara bhejein (0:${String(cooldown).padStart(2, "0")})` : "Dobara bhejein"}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {error && <p className="text-[14px] font-medium text-error">{error}</p>}
+          {error && (
+            <p id="wizard-form-error" role="alert" className="text-[14px] font-semibold text-error-text">
+              {error}
+            </p>
+          )}
 
           <button
-            disabled={submitting || activated}
+            disabled={submitting || activated || !codeSent}
             onClick={handleActivate}
             type="button"
             className="w-full h-12 bg-primary hover:bg-ink disabled:opacity-70 active:scale-[0.99] transition-all rounded-lg text-on-primary text-[14px] font-semibold flex items-center justify-center gap-2 cursor-pointer"
@@ -635,76 +600,40 @@ export function AlertWizard({
         </div>
       )}
 
-      {/* Push Notification Add-on Card */}
       <div className="bg-surface-container-low p-4 rounded-lg flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-full bg-primary-fixed flex items-center justify-center shrink-0">
-            <Bell className="w-5 h-5 text-primary" />
+            <Bell aria-hidden="true" className="w-5 h-5 text-primary" />
           </div>
           <div className="flex flex-col min-w-0">
-            <h3 className="text-[14px] font-semibold text-on-surface truncate">
-              Mobile Alert
+            <h3 className="text-[14px] font-semibold text-on-surface">
+              Browser notifications
             </h3>
-            <p className="text-[14px] text-on-surface-variant truncate">
-              Job aate hi phone screen par notification
+            <p className="text-[14px] text-on-surface-variant">
+              {pushState === "subscribed"
+                ? "Is browser par push on hai. Email alerts bhi jaari hain."
+                : pushConfigured()
+                  ? "Alert lagne ke baad is browser par notification on karein."
+                  : "Push jald aa raha hai. Abhi tamam alerts email par milenge."}
             </p>
           </div>
         </div>
-        <button
-          onClick={handlePushPermission}
-          type="button"
-          className="shrink-0 bg-primary hover:bg-ink text-on-primary px-4 py-2 rounded-lg text-[14px] font-semibold cursor-pointer"
-        >
-          {pushState === "granted" ? "Allowed" : "Allow"}
-        </button>
+        {pushConfigured() && pushState !== "subscribed" && (
+          <button
+            onClick={handlePushPermission}
+            type="button"
+            className="shrink-0 bg-primary hover:bg-ink text-on-primary px-4 min-h-[44px] rounded-lg text-[14px] font-semibold cursor-pointer"
+          >
+            {pushState === "denied" ? "Settings se Allow" : "Allow"}
+          </button>
+        )}
       </div>
 
-      {/* 5-Item Bundle Promise Preview */}
-      <div className="bg-surface-container-lowest p-4 rounded-lg flex flex-col gap-3">
-        <div className="flex items-center gap-2">
-          <CheckCircle2 className="w-5 h-5 text-primary" />
-          <h3 className="text-[14px] font-semibold text-on-surface">
-            Alert lagne ke baad aap ko yeh 5 sahuliyat milengi:
-          </h3>
-        </div>
-        <div className="flex flex-col gap-2">
-          {[
-            {
-              n: "1.",
-              t: "Nayi job ka alert",
-              d: `Sirf aap ke muntakhab ilaqe (${step1Summary}) aur fields ki posts.`,
-            },
-            {
-              n: "2.",
-              t: "Last date se pehle reminder",
-              d: "Challan jama karwane aur form submit karne ka reminder.",
-            },
-            {
-              n: "3.",
-              t: "Aap ki pasand ke mutabiq jobs",
-              d: "Sirf woh vacancies jo aap ke ilaqe, field aur umar se mutabiq hon.",
-            },
-            {
-              n: "4.",
-              t: "Roll number slip & Test date updates",
-              d: "NTS, PPSC aur FPSC ke imtihanat ki updates.",
-            },
-            {
-              n: "5.",
-              t: "Asal official advert & apply link",
-              d: "Har job ke sath official advert aur apply link.",
-            },
-          ].map((b) => (
-            <div key={b.n} className="flex items-start gap-3 p-2 rounded-lg">
-              <span className="text-[14px] font-bold text-primary mt-1">{b.n}</span>
-              <div className="flex flex-col">
-                <span className="text-[14px] font-semibold text-on-surface">{b.t}</span>
-                <span className="text-[14px] text-on-surface-variant">{b.d}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+      <p className="text-[14px] text-on-surface-variant leading-relaxed px-1">
+        Alert lagne par nayi matching job ka email, last date se pehle reminder, aur
+        roll number slip / test date / result updates milenge — har job ke official
+        link ke sath.
+      </p>
 
       {/* Live Preview Matches */}
       {initialListings.length > 0 && (

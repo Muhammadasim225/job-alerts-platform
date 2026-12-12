@@ -63,7 +63,7 @@ export function HubFilterBar({
   return (
     <div className={`mb-4 transition-opacity ${isPending ? "opacity-70" : "opacity-100"}`}>
       <div className="px-4 md:px-8 mb-2 flex items-center justify-between">
-        <span className="text-[14px] font-semibold uppercase tracking-wider text-on-surface-variant">
+        <span className="text-[14px] font-semibold text-on-surface-variant">
           Taleemi Qabiliyat Filter
         </span>
         {hasFilters && (
@@ -90,7 +90,7 @@ export function HubFilterBar({
           <span>All</span>
           <span
             className={`px-2 py-1 rounded-full text-[14px] ${
-              !hasFilters ? "bg-[#0B3F5C] text-on-primary" : "text-on-surface-variant"
+              !hasFilters ? "bg-ink text-on-primary" : "text-on-surface-variant"
             }`}
           >
             {totalOpen}

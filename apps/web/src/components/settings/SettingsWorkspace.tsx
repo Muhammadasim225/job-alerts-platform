@@ -9,16 +9,14 @@ import {
   Check,
   CheckCircle2,
   ExternalLink,
-  GraduationCap,
   Inbox,
   Info,
-  Mail,
   MapPin,
-  Search,
   ShieldCheck,
   SlidersHorizontal,
   Trash2,
 } from "lucide-react";
+import { pushConfigured, subscribeToPush, type PushResult } from "@/lib/push";
 import type { ListingSummary } from "@/lib/api/types";
 import { formatShortDate, listingHref } from "@/lib/domain/dates";
 import { useUIStore } from "@/lib/store/ui";
@@ -37,27 +35,17 @@ export interface PreferenceOut {
   max_experience_years: number | null;
 }
 
-const LOCATIONS = [
-  "Karachi",
-  "Lahore",
+// Only provinces persist (backend PreferenceIn). City / education / agency /
+// gender / digest controls were removed in pass 3 — they looked saved under
+// a success toast but were silently dropped.
+const PROVINCES = [
   "Punjab",
-  "Islamabad",
-  "Rawalpindi",
-  "Multan",
   "Sindh",
-  "KPK",
+  "Khyber Pakhtunkhwa",
   "Balochistan",
+  "Islamabad",
   "Gilgit-Baltistan",
   "Azad Kashmir",
-] as const;
-
-const EDUCATION = [
-  "Matric",
-  "Intermediate (FA/FSc)",
-  "Bachelor (14/16 Yrs)",
-  "Master / M.Phil",
-  "Diploma / DAE",
-  "Ph.D / Research",
 ] as const;
 
 const FIELDS = [
@@ -69,8 +57,6 @@ const FIELDS = [
   "Clerical / Admin",
   "General Administration",
 ] as const;
-
-const AGENCIES = ["NTS", "PPSC", "FPSC", "SPSC", "KPPSC", "Direct / Walk-in"] as const;
 
 // Backend PreferenceIn enums (apps/api/app/schemas_internal.py). Only these
 // literal values may be sent to PUT /v1/me/preferences.
@@ -88,16 +74,6 @@ const FIELD_LABEL_MAP: Record<string, string> = Object.fromEntries(
   Object.entries(FIELD_VALUE_MAP).map(([label, value]) => [value, label])
 );
 
-const PROVINCE_VALUE_MAP: Record<string, string> = {
-  Punjab: "Punjab",
-  Sindh: "Sindh",
-  KPK: "Khyber Pakhtunkhwa",
-  Balochistan: "Balochistan",
-  Islamabad: "Islamabad",
-  "Gilgit-Baltistan": "Gilgit-Baltistan",
-  "Azad Kashmir": "Azad Kashmir",
-};
-
 function expRangeFromYears(v: number | null | undefined): string {
   if (v === null || v === undefined) return "";
   if (v <= 1) return "0-1";
@@ -108,7 +84,10 @@ function expRangeFromYears(v: number | null | undefined): string {
 function expRangeToYears(v: string): number | null {
   if (v === "0-1") return 1;
   if (v === "2-3") return 3;
-  return null;
+  // 40 = backend cap. "5+ saal" must save explicitly, never silently as
+  // null ("any") the way it did before pass 3.
+  if (v === "5+") return 40;
+  return null; // "any" — chosen explicitly
 }
 
 export function SettingsWorkspace({
@@ -129,25 +108,20 @@ export function SettingsWorkspace({
   const [selectedLocations, setSelectedLocations] = useState<string[]>(
     () => preference?.provinces ?? []
   );
-  const [citySearch, setCitySearch] = useState("");
-  const [selectedEdu, setSelectedEdu] = useState<string>("");
   const [selectedFields, setSelectedFields] = useState<string[]>(() =>
     (preference?.fields ?? [])
       .map((f) => FIELD_LABEL_MAP[f])
       .filter((l): l is string => Boolean(l))
   );
-  const [selectedAgencies, setSelectedAgencies] = useState<string[]>([]);
   const [age, setAge] = useState(
     preference?.age !== null && preference?.age !== undefined
       ? String(preference.age)
       : ""
   );
-  const [genderQuota, setGenderQuota] = useState<"male" | "female" | "any">("any");
   const [expRange, setExpRange] = useState(() =>
     expRangeFromYears(preference?.max_experience_years)
   );
-  const [digestSchedule, setDigestSchedule] = useState<"daily" | "weekly" | "off">("daily");
-  const [webPush, setWebPush] = useState(alertsEnabled);
+  const [pushState, setPushState] = useState<PushResult | "idle">("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, startSave] = useTransition();
 
@@ -158,12 +132,7 @@ export function SettingsWorkspace({
   function handleSave() {
     setSaveError(null);
     startSave(async () => {
-      // Only backend-valid enum values are sent. Cities (Karachi, Lahore,
-      // Rawalpindi, Multan) are not valid provinces in PreferenceIn, so they
-      // cannot be saved; only the province selection persists.
-      const provinces = selectedLocations
-        .map((l) => PROVINCE_VALUE_MAP[l])
-        .filter((v): v is string => Boolean(v));
+      const provinces = selectedLocations;
       const fields = selectedFields
         .map((f) => FIELD_VALUE_MAP[f])
         .filter((v): v is string => Boolean(v));
@@ -192,8 +161,8 @@ export function SettingsWorkspace({
           return;
         }
         pushToast(
-          "Preferences Mehfooz Kar Li Gayin!",
-          "Aap ki alert settings update kar di gayi hain."
+          "Preferences Save Ho Gayin",
+          "Sooba, field, umar aur tajurba update kar diya gaya hai."
         );
       } catch {
         setSaveError("Network error. Dobara koshish karein.");
@@ -201,38 +170,32 @@ export function SettingsWorkspace({
     });
   }
 
-  async function handleTestPush() {
-    if (typeof window === "undefined" || !("Notification" in window)) {
-      pushToast("Push Supported Nahi", "Is browser mein Web Push dastiyab nahi hai.");
-      return;
-    }
-    const perm = await Notification.requestPermission();
-    if (perm === "granted") {
-      setWebPush(true);
-      pushToast("Web Push Active!", "Nayi job aate hi desktop/mobile notification milegi.");
-    } else {
+  async function handleEnablePush() {
+    const result = await subscribeToPush();
+    setPushState(result);
+    if (result === "subscribed") {
+      pushToast("Push Notifications On!", "Is browser par notification milegi. Email alerts bhi jaari hain.");
+    } else if (result === "not-configured") {
+      pushToast("Push Jald Aa Raha Hai", "Abhi tamam alerts aap ke email par milenge.");
+    } else if (result === "denied") {
       pushToast("Permission Blocked", "Browser settings se notifications allow karein.");
+    } else if (result === "unsupported") {
+      pushToast("Push Supported Nahi", "Is browser mein Web Push dastiyab nahi hai. Email alerts jaari hain.");
+    } else {
+      pushToast("Push On Nahi Ho Saka", "Dobara koshish karein. Email alerts jaari hain.");
     }
   }
-
-  const visibleLocations = citySearch.trim()
-    ? LOCATIONS.filter((l) => l.toLowerCase().includes(citySearch.toLowerCase()))
-    : LOCATIONS;
 
   return (
     <div className="max-w-[1140px] mx-auto px-4 md:px-8 py-6 w-full flex flex-col gap-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-outline-variant">
         <div className="max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary-container/30 text-primary text-[14px] font-semibold mb-2">
-            <span className="w-2 h-2 rounded-full bg-primary" />
-            <span>Passwordless Account</span>
-          </div>
           <h1 className="text-[24px] md:text-[30px] font-bold text-ink tracking-tight">
             Settings &amp; Alert Preferences
           </h1>
           <p className="text-[14px] text-on-surface-variant mt-1 leading-relaxed">
-            Apni job alert preferences, email digest frequency, aur saved reminders manage karein. Koi password ya CNIC nahi.
+            Apni job alert preferences aur saved reminders manage karein. Koi password ya CNIC nahi.
           </p>
         </div>
 
@@ -257,7 +220,7 @@ export function SettingsWorkspace({
       </div>
 
       {saveError && (
-        <p className="text-[14px] font-medium text-error" role="alert">
+        <p className="text-[14px] font-semibold text-error-text" role="alert">
           {saveError}
         </p>
       )}
@@ -281,83 +244,40 @@ export function SettingsWorkspace({
                 <p className="text-[14px] text-on-surface-variant mt-2">
                   Aap ko sirf in filters ke mutabiq nayi jobs aur last-date se pehle reminders milenge.
                 </p>
-                <p className="text-[14px] text-on-surface-variant mt-2">
-                  Note: Taleem, testing agency aur digest frequency ki pasand is waqt save nahi hoti. Sirf ilaqa (province), field, umar aur tajurba save hota hai. Shehar (Karachi, Lahore, Rawalpindi, Multan) ki pasand bhi save nahi hoti, sirf province.
-                </p>
               </div>
-              <span className="px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container text-[14px] font-bold shrink-0">
-                Active Rules
-              </span>
             </div>
 
             <div className="mt-5 flex flex-col gap-6">
-              {/* Location */}
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-[14px] font-bold text-on-surface flex items-center gap-2">
-                    <MapPin className="w-4 h-4 text-primary" />
-                    <span>Shehar / Sooba (Location Filter)</span>
+                  <span className="text-[14px] font-bold text-on-surface flex items-center gap-2" id="settings-province-label">
+                    <MapPin aria-hidden="true" className="w-4 h-4 text-primary" />
+                    <span>Sooba (Province)</span>
                   </span>
                   <span className="text-[14px] text-on-surface-variant">
                     {selectedLocations.length} Selected
                   </span>
                 </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {visibleLocations.map((loc) => {
+                <p className="text-[14px] text-on-surface-variant">
+                  Khali chhorein to All Pakistan ki jobs milengi.
+                </p>
+                <div aria-labelledby="settings-province-label" className="flex flex-wrap gap-2" role="group">
+                  {PROVINCES.map((loc) => {
                     const active = selectedLocations.includes(loc);
                     return (
                       <button
                         key={loc}
+                        aria-pressed={active}
                         type="button"
                         onClick={() => toggleList(selectedLocations, loc, setSelectedLocations)}
-                        className={`inline-flex items-center gap-1 px-3 py-2 rounded-full text-[14px] font-semibold transition-colors cursor-pointer ${
+                        className={`inline-flex items-center gap-1 px-3 min-h-[44px] rounded-full text-[14px] font-semibold transition-colors cursor-pointer ${
                           active
                             ? "bg-primary text-on-primary hover:bg-ink"
-                            : "bg-surface-container-low text-on-surface hover:bg-surface-container-low"
+                            : "bg-surface-container-low text-on-surface hover:bg-surface-container"
                         }`}
                       >
-                        {active && <Check className="w-3.5 h-3.5" />}
-                        <span>{active ? loc : `+ ${loc}`}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="relative">
-                  <Search className="w-4 h-4 text-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={citySearch}
-                    onChange={(e) => setCitySearch(e.target.value)}
-                    placeholder="Shehar talash karein (e.g. Faisalabad, Quetta, Peshawar)..."
-                    className="w-full h-11 pl-9 pr-3 rounded-lg bg-surface-container-low text-[14px] text-on-surface placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:ring-1 focus:ring-primary focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Taleem */}
-              <div className="flex flex-col gap-3 pt-4 border-t border-outline-variant">
-                <span className="text-[14px] font-bold text-on-surface flex items-center gap-2">
-                  <GraduationCap className="w-4 h-4 text-primary" />
-                  <span>Taleem (Minimum Education Criterion)</span>
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {EDUCATION.map((ed) => {
-                    const active = selectedEdu === ed;
-                    return (
-                      <button
-                        key={ed}
-                        type="button"
-                        onClick={() => setSelectedEdu(ed)}
-                        className={`inline-flex items-center gap-1 px-3 py-2 rounded-full text-[14px] font-semibold transition-colors cursor-pointer ${
-                          active
-                            ? "bg-primary text-on-primary"
-                            : "bg-surface-container-low text-on-surface hover:bg-surface-container-low"
-                        }`}
-                      >
-                        {active && <Check className="w-3.5 h-3.5" />}
-                        <span>{active ? ed : `+ ${ed}`}</span>
+                        {active && <Check aria-hidden="true" className="w-3.5 h-3.5" />}
+                        <span>{loc}</span>
                       </button>
                     );
                   })}
@@ -376,52 +296,26 @@ export function SettingsWorkspace({
                     return (
                       <button
                         key={f}
+                        aria-pressed={active}
                         type="button"
                         onClick={() => toggleList(selectedFields, f, setSelectedFields)}
-                        className={`inline-flex items-center gap-1 px-3 py-2 rounded-full text-[14px] font-semibold transition-colors cursor-pointer ${
+                        className={`inline-flex items-center gap-1 px-3 min-h-[44px] rounded-full text-[14px] font-semibold transition-colors cursor-pointer ${
                           active
                             ? "bg-primary text-on-primary"
                             : "bg-surface-container-low text-on-surface hover:bg-surface-container-low"
                         }`}
                       >
                         {active && <Check className="w-3.5 h-3.5" />}
-                        <span>{active ? f : `+ ${f}`}</span>
+                        <span>{f}</span>
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Testing Agency */}
-              <div className="flex flex-col gap-3 pt-4 border-t border-outline-variant">
-                <span className="text-[14px] font-bold text-on-surface">
-                  Testing Agency / Commission
-                </span>
-                <div className="flex flex-wrap gap-2">
-                  {AGENCIES.map((a) => {
-                    const active = selectedAgencies.includes(a);
-                    return (
-                      <button
-                        key={a}
-                        type="button"
-                        onClick={() => toggleList(selectedAgencies, a, setSelectedAgencies)}
-                        className={`inline-flex items-center gap-1 px-3 py-2 rounded-full text-[14px] font-semibold transition-colors cursor-pointer ${
-                          active
-                            ? "bg-primary text-on-primary"
-                            : "bg-surface-container-low text-on-surface hover:bg-surface-container-low"
-                        }`}
-                      >
-                        {active && <Check className="w-3.5 h-3.5" />}
-                        <span>{active ? a : `+ ${a}`}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Age, Gender Quota & Experience */}
+              {/* Age & Experience */}
               <div className="flex flex-col gap-4 pt-4 border-t border-outline-variant">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4">
                   <div className="p-4 rounded-lg bg-surface-container-low flex flex-col gap-2">
                     <label
                       htmlFor="settings-age-input"
@@ -447,32 +341,9 @@ export function SettingsWorkspace({
                     </div>
                   </div>
 
-                  <div className="p-4 rounded-lg bg-surface-container-low flex flex-col justify-between gap-2">
-                    <span className="text-[14px] font-semibold text-on-surface-variant">
-                      Gender &amp; Quota Priority
-                    </span>
-                    <div className="inline-flex p-1 bg-surface-container rounded-lg gap-1">
-                      {[
-                        { value: "male" as const, label: "Male" },
-                        { value: "female" as const, label: "Female (Quota)" },
-                        { value: "any" as const, label: "Any" },
-                      ].map((g) => (
-                        <button
-                          key={g.value}
-                          type="button"
-                          onClick={() => setGenderQuota(g.value)}
-                          className={`flex-1 py-2 text-center text-[14px] font-semibold rounded-lg cursor-pointer transition-colors ${
-                            genderQuota === g.value
-                              ? "bg-surface-container-lowest text-primary font-bold"
-                              : "text-on-surface-variant hover:text-on-surface"
-                          }`}
-                        >
-                          {g.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
                 </div>
+
+                <div className="flex flex-col gap-2">                </div>
 
                 <div className="flex flex-col gap-2">
                   <span className="text-[14px] font-semibold text-on-surface-variant">
@@ -483,12 +354,14 @@ export function SettingsWorkspace({
                       { value: "0-1", label: "Fresh / 0-1 Saal" },
                       { value: "2-3", label: "2-3 Saal" },
                       { value: "5+", label: "5+ Saal" },
+                      { value: "", label: "Koi Bhi (Any)" },
                     ].map((exp) => (
                       <button
-                        key={exp.value}
+                        key={exp.label}
+                        aria-pressed={expRange === exp.value}
                         type="button"
                         onClick={() => setExpRange(exp.value)}
-                        className={`px-4 py-2 rounded-lg text-[14px] font-semibold cursor-pointer transition-colors ${
+                        className={`px-4 min-h-[44px] rounded-lg text-[14px] font-semibold cursor-pointer transition-colors ${
                           expRange === exp.value
                             ? "bg-primary text-on-primary"
                             : "bg-surface-container-low text-on-surface hover:bg-surface-container-low"
@@ -503,101 +376,53 @@ export function SettingsWorkspace({
             </div>
           </section>
 
-          {/* Card 2: Notification Delivery & Digest Frequency */}
-          <section className="bg-surface-container-lowest rounded-lg p-5 sm:p-6 border border-outline-variant space-y-5">
-            <div className="flex items-start justify-between gap-4 pb-4 border-b border-outline-variant">
+          <section className="bg-surface-container-lowest rounded-lg p-5 sm:p-6 border border-outline-variant space-y-4">
+            <h2 className="text-[18px] md:text-[20px] font-bold text-on-surface">
+              Notification Delivery
+            </h2>
+            <div className="flex items-start justify-between gap-4">
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="w-8 h-8 rounded-lg bg-tertiary-fixed text-tertiary flex items-center justify-center">
-                    <Mail className="w-4 h-4" />
-                  </span>
-                  <h2 className="text-[18px] md:text-[20px] font-bold text-on-surface">
-                    Notification Delivery &amp; Digest Frequency
-                  </h2>
-                </div>
-                <p className="text-[14px] text-on-surface-variant mt-2">
-                  Aap ke inbox ka ehtiram: koi promotional spam nahi, sirf deadline alerts.
+                <p className="text-[16px] font-bold text-on-surface">Email alerts</p>
+                <p className="text-[14px] text-on-surface-variant mt-1 leading-relaxed">
+                  {alertsEnabled
+                    ? "Aap ke email par matching jobs aur last-date reminders bheje jate hain. Band karna ho to kisi bhi email ke aakhir mein unsubscribe link hai."
+                    : "Email alerts is waqt band hain."}
                 </p>
               </div>
-              <span className="px-3 py-1 rounded-full bg-surface-container-low text-primary text-[14px] font-bold shrink-0">
-                Email Digest
+              <span className="px-2 py-1 rounded-full text-[14px] font-bold bg-primary/10 text-primary shrink-0">
+                {alertsEnabled ? "Active" : "Band"}
               </span>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {[
-                {
-                  id: "daily" as const,
-                  badge: "Recommended",
-                  title: "Rozana Subah Digest",
-                  desc: "Har subah aap ki preferences ke mutabiq nayi jobs aur reminders.",
-                },
-                {
-                  id: "weekly" as const,
-                  badge: "Weekly",
-                  title: "Haftawar Summary",
-                  desc: "Peechle hafte ki tamam open jobs aur aane wale tests ka weekly digest.",
-                },
-                {
-                  id: "off" as const,
-                  badge: "Silent Mode",
-                  title: "Band (Off)",
-                  desc: "Email digest pause karein. Sirf urgent deadline reminders bhejein.",
-                },
-              ].map((opt) => {
-                const active = digestSchedule === opt.id;
-                return (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() => setDigestSchedule(opt.id)}
-                    className={`text-left flex flex-col p-4 rounded-lg border-2 cursor-pointer transition-colors ${
-                      active
-                        ? "bg-surface-container-low border-primary"
-                        : "bg-surface-container-lowest border-outline-variant hover:bg-surface-container-low"
-                    }`}
-                  >
-                    <span
-                      className={`text-[14px] font-bold mb-2 ${
-                        active ? "text-primary" : "text-on-surface-variant"
-                      }`}
-                    >
-                      {opt.badge}
-                    </span>
-                    <span className="text-[16px] font-bold text-on-surface">{opt.title}</span>
-                    <p className="text-[14px] text-on-surface-variant mt-2 leading-relaxed">
-                      {opt.desc}
-                    </p>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Instant Browser Push */}
-            <div className="p-4 rounded-lg bg-surface-container-low flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="pt-4 border-t border-outline-variant flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-start gap-3">
                 <span className="w-10 h-10 rounded-full bg-secondary-container text-primary flex items-center justify-center shrink-0">
-                  <BellRing className="w-5 h-5" />
+                  <BellRing aria-hidden="true" className="w-5 h-5" />
                 </span>
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-[16px] font-bold text-on-surface">Browser Web Push</span>
-                    <span className="px-2 py-1 rounded-full text-[14px] font-bold bg-primary/10 text-primary">
-                      {webPush ? "Active" : "Paused"}
+                    <span className="px-2 py-1 rounded-full text-[14px] font-bold bg-surface-container-low text-on-surface-variant">
+                      {pushState === "subscribed" ? "Active" : pushConfigured() ? "Off" : "Jald Aa Raha Hai"}
                     </span>
                   </div>
-                  <p className="text-[14px] text-on-surface-variant mt-1">
-                    Nayi job announce hote hi desktop aur mobile screen par notification paayein.
+                  <p className="text-[14px] text-on-surface-variant mt-1 leading-relaxed">
+                    {pushState === "subscribed"
+                      ? "Is browser par push notifications on hain."
+                      : pushConfigured()
+                        ? "On karein to nayi job par is browser mein notification milegi."
+                        : "Push notifications abhi live nahi hain. Tamam alerts email par milenge."}
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={handleTestPush}
-                className="h-11 px-4 rounded-lg bg-surface-container-lowest hover:bg-surface-container text-on-surface text-[14px] font-semibold border border-outline-variant cursor-pointer shrink-0 transition-colors"
-              >
-                Test Push Bhejein
-              </button>
+              {pushConfigured() && pushState !== "subscribed" && (
+                <button
+                  type="button"
+                  onClick={handleEnablePush}
+                  className="h-11 px-4 rounded-lg bg-primary hover:bg-ink text-on-primary text-[14px] font-semibold cursor-pointer shrink-0 transition-colors"
+                >
+                  Push On Karein
+                </button>
+              )}
             </div>
           </section>
 
@@ -665,7 +490,7 @@ export function SettingsWorkspace({
           {/* Account Card */}
           <div className="bg-surface-container-lowest rounded-lg p-5 border border-outline-variant space-y-3">
             <div className="flex items-center justify-between pb-3 border-b border-outline-variant">
-              <span className="text-[14px] font-bold text-on-surface-variant tracking-wider uppercase">
+              <span className="text-[14px] font-bold text-on-surface-variant ">
                 Candidate Profile
               </span>
               <span className="w-2.5 h-2.5 rounded-full bg-primary" />

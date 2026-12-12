@@ -91,13 +91,14 @@ export function PoliceJobsFeed({ listings }: { listings: ListingSummary[] }) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label="Police jobs talash karein"
             placeholder="Search by District, Post, Force (e.g. Lahore Constable, Karachi SPU, Traffic Warden)..."
-            className="w-full h-12 pl-11 pr-4 rounded-lg bg-surface-container-low text-on-surface text-[14px] placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary-container transition-all"
+            className="w-full h-12 pl-11 pr-4 rounded-lg bg-surface-container-low text-on-surface text-[16px] placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary-container transition-all"
           />
         </div>
 
         <div className="flex flex-col gap-2">
-          <span className="text-[14px] font-semibold text-on-surface-variant uppercase tracking-wider">
+          <span className="text-[14px] font-semibold text-on-surface-variant ">
             Regional Force Filter:
           </span>
           <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
@@ -203,11 +204,11 @@ export function PoliceJobsFeed({ listings }: { listings: ListingSummary[] }) {
                 </div>
 
                 <div>
-                  <h3 className="text-[18px] font-bold text-on-surface leading-snug">
+                  <h2 className="text-[18px] font-bold text-on-surface leading-snug">
                     <Link href={listingHref(item)} className="hover:text-primary transition-colors">
                       {item.title}
                     </Link>
-                  </h3>
+                  </h2>
                   <div className="flex flex-wrap items-center gap-3 text-[14px] font-semibold text-primary mt-1">
                     {item.posts_count > 0 && <span>{item.posts_count.toLocaleString()} Vacancies</span>}
                     {bpsText && <span className="tabular-nums">{bpsText}</span>}
